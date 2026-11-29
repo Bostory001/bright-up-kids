@@ -55,6 +55,7 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
     fullName: optStr(body.fullName, 80),
     grade: grade as Grade,
     school: optStr(body.school, 80),
+    targetSchool: optStr(body.targetSchool, 80),
     parentName,
     phone,
     subject: SUBJECT,
@@ -77,7 +78,7 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
       title: p.title,
       teach: p.teach ?? [],
       // ไม่ส่ง answerIndex/explain ออกไป
-      questions: p.questions.map((q) => ({ prompt: q.prompt, choices: q.choices })),
+      questions: p.questions.map((q) => ({ prompt: q.prompt, choices: q.choices, ...(q.passage ? { passage: q.passage } : {}) })),
     })),
   };
 });
@@ -134,6 +135,7 @@ async function guestRows(store: Store) {
       fullName: s.fullName ?? "",
       grade: s.grade,
       school: s.school ?? "",
+      targetSchool: s.targetSchool ?? "",
       parentName: s.parentName,
       phone: s.phone,
       status: s.status,

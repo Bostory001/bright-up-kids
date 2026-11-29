@@ -8,10 +8,10 @@ interface Part {
   exerciseId: string;
   title: string;
   teach: { title: string; text: string; example?: string }[];
-  questions: { prompt: string; choices: string[] }[];
+  questions: { prompt: string; choices: string[]; passage?: { title?: string; text: string } }[];
 }
 
-const EMPTY = { nickname: "", fullName: "", grade: "3", school: "", parentName: "", phone: "" };
+const EMPTY = { nickname: "", fullName: "", grade: "3", school: "", targetSchool: "", parentName: "", phone: "" };
 const LABELS = ["ก", "ข", "ค", "ง"];
 
 // Pre-test อังกฤษ สำหรับน้องที่ยังไม่ได้เป็นนักเรียน — ไม่ต้องล็อกอิน · น้องไม่เห็นคะแนน ครูเป็นคนดูผลและติดต่อกลับ
@@ -37,7 +37,9 @@ export default function PretestPage() {
       const res = await api<{ submissionId: string; nickname: string; parts: Part[] }>("public/pretest/start", { ...form, grade: Number(form.grade), consent });
       setSession(res);
       setPartIdx(0);
-      setReading(true);
+      setReading(false); // ข้อสอบเรียงข้อ 1-20 ต่อเนื่อง เรื่องให้อ่านอยู่ในโจทย์ข้อที่เกี่ยวข้อง
+      setQIdx(0);
+      setAnswers([]);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -61,7 +63,7 @@ export default function PretestPage() {
       await api("public/pretest/part", { submissionId: session.submissionId, exerciseId: part.exerciseId, answers: nextAnswers });
       if (partIdx + 1 < session.parts.length) {
         setPartIdx(partIdx + 1);
-        setReading(true);
+        setReading(false);
         setQIdx(0);
         setAnswers([]);
       } else {
@@ -113,11 +115,17 @@ export default function PretestPage() {
     const last = qIdx + 1 === part.questions.length;
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-28 sm:p-6">
-        <p className="text-sm font-bold text-gray-600">ส่วนที่ {partIdx + 1} · ข้อ {qIdx + 1} / {part.questions.length}</p>
+        <p className="text-sm font-bold text-gray-600">ข้อ {qIdx + 1} / {part.questions.length}</p>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-amber-100">
           <div className="h-full bg-amber-500" style={{ width: `${((qIdx + (selected !== null ? 1 : 0)) / part.questions.length) * 100}%` }} />
         </div>
         <Card className="mt-3">
+          {q.passage && (
+            <div className="mb-3 max-h-60 overflow-y-auto whitespace-pre-line rounded-2xl border-2 border-sky-200 bg-sky-50 p-3 text-base leading-relaxed" tabIndex={0} aria-label="เรื่องให้อ่าน เลื่อนอ่านได้">
+              {q.passage.title && <p className="mb-1 font-bold text-sky-900">📖 {q.passage.title}</p>}
+              {q.passage.text}
+            </div>
+          )}
           <h1 className="whitespace-pre-line text-xl font-bold leading-relaxed sm:text-2xl">{q.prompt}</h1>
           <div className="mt-4 grid gap-3 sm:grid-cols-2" role="group" aria-label="ตัวเลือกคำตอบ">
             {q.choices.map((c, i) => (
@@ -136,7 +144,7 @@ export default function PretestPage() {
         <ErrorText>{error}</ErrorText>
         <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-amber-50 p-4">
           <Button className="mx-auto block w-full max-w-2xl py-3 text-base" disabled={busy || selected === null} onClick={next}>
-            {busy ? "กำลังส่ง..." : last ? "ส่งส่วนนี้ ✓" : "ข้อต่อไป →"}
+            {busy ? "กำลังส่ง..." : last ? "ส่งข้อสอบ ✓" : "ข้อต่อไป →"}
           </Button>
         </div>
       </main>
@@ -164,6 +172,9 @@ export default function PretestPage() {
           </Field>
           <Field label="โรงเรียน (ไม่บังคับ)">
             <Input value={form.school} onChange={set("school")} />
+          </Field>
+          <Field label="โรงเรียนมัธยมที่อยากสอบเข้า (ไม่บังคับ)">
+            <Input value={form.targetSchool} onChange={set("targetSchool")} placeholder="เช่น โรงเรียนที่แข่งขันสูง" />
           </Field>
           <Field label="ชื่อผู้ปกครอง">
             <Input value={form.parentName} onChange={set("parentName")} required />

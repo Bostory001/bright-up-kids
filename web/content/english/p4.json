@@ -6,28 +6,23 @@
       "term": 1,
       "unit": "Pre-test ภาษาอังกฤษ ป.4-6",
       "order": 1,
-      "title": "Pre-test อังกฤษ ป.4-6 ส่วนที่ 1: บทสนทนา + เรื่อง Fox (ข้อ 1-8)",
+      "title": "Pre-test อังกฤษ ป.4-6 (ข้อ 1-20)",
       "topic": "Pre-test",
       "teach": [
         {
           "title": "Pre-test คืออะไร",
-          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids ดูว่าน้องอ่านและใช้ภาษาอังกฤษได้แค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่ใกล้เคียงที่สุดได้เลย",
-          "example": "ทั้งชุด 20 ข้อ แบ่ง 2 ส่วน ส่วนนี้คือข้อ 1-8"
+          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids ดูว่าน้องรู้ภาษาอังกฤษแค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่ใกล้เคียงที่สุดได้เลย ไม่ต้องกลัวผิด",
+          "example": "ทั้งชุด 20 ข้อ ทำต่อเนื่องจากข้อ 1 ถึงข้อ 20"
         },
         {
-          "title": "เรื่อง A Fox and A Crow (1)",
-          "text": "A Fox and A Crow\nLine 1 One day a crow flew past a window. The crow saw a piece of cheese. It took the\nLine 2 cheese. The crow flew to the top of the tree with the cheese.\nLine 3 A fox saw the crow and the piece of cheese. The fox was hungry. It wanted the cheese.",
-          "example": "ข้อ 1-5 เป็นบทสนทนา อ่านจากโจทย์ได้เลย · ข้อ 6-8 ถามเรื่องนี้"
+          "title": "ข้อที่มีเรื่องให้อ่าน",
+          "text": "บางข้อจะมีกล่องสีฟ้า 📖 อยู่เหนือโจทย์ เป็นเรื่องให้อ่านก่อนตอบ ถ้าเรื่องยาว ให้ใช้นิ้วเลื่อนอ่านในกล่องนั้นได้เลย",
+          "example": "เรื่องเดียวกันจะแสดงในทุกข้อที่ถามถึงเรื่องนั้น"
         },
         {
-          "title": "เรื่อง A Fox and A Crow (2)",
-          "text": "Line 4 It called to the crow, \"Crow, your wings are so beautiful. You fly faster than any other birds.\nLine 5 Your claws are prettier than any other birds' claws. Your beak is the most beautiful beak in the\nLine 6 world. But you cannot sing.\"",
-          "example": "ข้อ 7 ถามคำว่า It ใน Line 4"
-        },
-        {
-          "title": "เรื่อง A Fox and A Crow (3)",
-          "text": "Line 7 The crow was very happy to hear the fox's words. But the crow wanted the fox to hear\nLine 8 it sing. So the crow opened its beak to sing. The cheese fell out. The fox picked up the cheese\nLine 9 and ran away with it.\nLine 10 The fox said the crow was beautiful. It did not say the crow was intelligent.",
-          "example": "ข้อ 8 ถามความรู้สึกของอีกา"
+          "title": "ทำจบแล้ว",
+          "text": "พอทำจบ ครูจะเป็นคนตรวจผลและแจ้งน้องภายหลัง ระบบจะไม่บอกคะแนนตอนนี้ และไม่มีเฉลยให้ดูทันที",
+          "example": "ตั้งใจทำให้เต็มที่นะ"
         }
       ],
       "questions": [
@@ -87,7 +82,7 @@
           "explain": "เคทอยากดู Harry Potter ส่วนไมค์อยากดู Transformer แต่ Transformer ฉายตอน 4 ทุ่ม ดึกไป และไมค์ไม่เห็นด้วยกับ Harry Potter ทั้งคู่จึงตกลงไปดูโปรแกรมหนังเรื่องอื่น = Another movie"
         },
         {
-          "prompt": "6. (อ่านเรื่อง A Fox and A Crow ในการ์ดก่อน)\nWhere was the crow after it took the cheese?\nIt was ______________",
+          "prompt": "6. Where was the crow after it took the cheese?\nIt was ______________",
           "choices": [
             "in a tree",
             "near the house",
@@ -95,7 +90,11 @@
             "under a tree"
           ],
           "answerIndex": 0,
-          "explain": "ในเรื่อง Line 2 The crow flew to the top of the tree with the cheese = อีกาบินขึ้นไปบนยอดไม้ จึงอยู่ in a tree (บนต้นไม้)"
+          "explain": "ในเรื่อง Line 2 The crow flew to the top of the tree with the cheese = อีกาบินขึ้นไปบนยอดไม้ จึงอยู่ in a tree (บนต้นไม้)",
+          "passage": {
+            "title": "A Fox and A Crow",
+            "text": "Line 1 One day a crow flew past a window. The crow saw a piece of cheese. It took the\nLine 2 cheese. The crow flew to the top of the tree with the cheese.\nLine 3 A fox saw the crow and the piece of cheese. The fox was hungry. It wanted the cheese.\nLine 4 It called to the crow, \"Crow, your wings are so beautiful. You fly faster than any other birds.\nLine 5 Your claws are prettier than any other birds' claws. Your beak is the most beautiful beak in the\nLine 6 world. But you cannot sing.\"\nLine 7 The crow was very happy to hear the fox's words. But the crow wanted the fox to hear\nLine 8 it sing. So the crow opened its beak to sing. The cheese fell out. The fox picked up the cheese\nLine 9 and ran away with it.\nLine 10 The fox said the crow was beautiful. It did not say the crow was intelligent."
+          }
         },
         {
           "prompt": "7. The word \"It\" (Line 4) refers to a ______________",
@@ -106,7 +105,11 @@
             "crow"
           ],
           "answerIndex": 1,
-          "explain": "Line 3-4: A fox saw the crow... It called to the crow ผู้พูดกับอีกาคือสุนัขจิ้งจอก (fox) จึง It = fox"
+          "explain": "Line 3-4: A fox saw the crow... It called to the crow ผู้พูดกับอีกาคือสุนัขจิ้งจอก (fox) จึง It = fox",
+          "passage": {
+            "title": "A Fox and A Crow",
+            "text": "Line 1 One day a crow flew past a window. The crow saw a piece of cheese. It took the\nLine 2 cheese. The crow flew to the top of the tree with the cheese.\nLine 3 A fox saw the crow and the piece of cheese. The fox was hungry. It wanted the cheese.\nLine 4 It called to the crow, \"Crow, your wings are so beautiful. You fly faster than any other birds.\nLine 5 Your claws are prettier than any other birds' claws. Your beak is the most beautiful beak in the\nLine 6 world. But you cannot sing.\"\nLine 7 The crow was very happy to hear the fox's words. But the crow wanted the fox to hear\nLine 8 it sing. So the crow opened its beak to sing. The cheese fell out. The fox picked up the cheese\nLine 9 and ran away with it.\nLine 10 The fox said the crow was beautiful. It did not say the crow was intelligent."
+          }
         },
         {
           "prompt": "8. How did the crow feel when she heard the fox's words?",
@@ -117,36 +120,14 @@
             "happy"
           ],
           "answerIndex": 3,
-          "explain": "Line 7 The crow was very happy to hear the fox's words = อีกาดีใจมากที่ได้ยินคำชม จึงรู้สึก happy"
-        }
-      ]
-    },
-    {
-      "term": 1,
-      "unit": "Pre-test ภาษาอังกฤษ ป.4-6",
-      "order": 2,
-      "title": "Pre-test อังกฤษ ป.4-6 ส่วนที่ 2: อ่านเรื่อง + ไวยากรณ์ (ข้อ 9-20)",
-      "topic": "Pre-test",
-      "teach": [
-        {
-          "title": "เรื่อง The crow and the pitcher (1)",
-          "text": "The crow and the pitcher\nOne hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.",
-          "example": "อ่านแล้วตอบข้อ 9-12"
+          "explain": "Line 7 The crow was very happy to hear the fox's words = อีกาดีใจมากที่ได้ยินคำชม จึงรู้สึก happy",
+          "passage": {
+            "title": "A Fox and A Crow",
+            "text": "Line 1 One day a crow flew past a window. The crow saw a piece of cheese. It took the\nLine 2 cheese. The crow flew to the top of the tree with the cheese.\nLine 3 A fox saw the crow and the piece of cheese. The fox was hungry. It wanted the cheese.\nLine 4 It called to the crow, \"Crow, your wings are so beautiful. You fly faster than any other birds.\nLine 5 Your claws are prettier than any other birds' claws. Your beak is the most beautiful beak in the\nLine 6 world. But you cannot sing.\"\nLine 7 The crow was very happy to hear the fox's words. But the crow wanted the fox to hear\nLine 8 it sing. So the crow opened its beak to sing. The cheese fell out. The fox picked up the cheese\nLine 9 and ran away with it.\nLine 10 The fox said the crow was beautiful. It did not say the crow was intelligent."
+          }
         },
         {
-          "title": "เรื่อง The crow and the pitcher (2)",
-          "text": "Crow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.",
-          "example": "ข้อ 10 ถามว่าอีกาทิ้งอะไรลงไป"
-        },
-        {
-          "title": "เรื่อง The crow and the pitcher (3)",
-          "text": "Crow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty.",
-          "example": "ข้อ 12 ถามนิสัยของอีกา"
-        }
-      ],
-      "questions": [
-        {
-          "prompt": "9. (อ่านเรื่อง The crow and the pitcher ในการ์ดก่อน)\nWhat was inside the pitcher?",
+          "prompt": "9. What was inside the pitcher?",
           "choices": [
             "a crow",
             "some water",
@@ -154,7 +135,11 @@
             "a pebble"
           ],
           "answerIndex": 1,
-          "explain": "ในเรื่อง The pitcher had once been full but now only some water remained at the bottom = ในเหยือกเหลือน้ำอยู่ก้นเหยือกเล็กน้อย (some water)"
+          "explain": "ในเรื่อง The pitcher had once been full but now only some water remained at the bottom = ในเหยือกเหลือน้ำอยู่ก้นเหยือกเล็กน้อย (some water)",
+          "passage": {
+            "title": "The crow and the pitcher",
+            "text": "One hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.\nCrow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.\nCrow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty."
+          }
         },
         {
           "prompt": "10. The crow dropped some ________ into the pitcher.",
@@ -165,7 +150,11 @@
             "roses"
           ],
           "answerIndex": 2,
-          "explain": "อีกาทิ้งก้อนกรวด (pebbles) ลงไปในเหยือกทีละก้อน ทำให้ระดับน้ำสูงขึ้นจนดื่มได้"
+          "explain": "อีกาทิ้งก้อนกรวด (pebbles) ลงไปในเหยือกทีละก้อน ทำให้ระดับน้ำสูงขึ้นจนดื่มได้",
+          "passage": {
+            "title": "The crow and the pitcher",
+            "text": "One hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.\nCrow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.\nCrow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty."
+          }
         },
         {
           "prompt": "11. Which word has the same meaning with \"pitcher\"?",
@@ -176,7 +165,11 @@
             "jug"
           ],
           "answerIndex": 3,
-          "explain": "pitcher = เหยือกน้ำ คำที่ความหมายเหมือนกันคือ jug ส่วน bowl = ชาม, pool = สระ, pot = หม้อ"
+          "explain": "pitcher = เหยือกน้ำ คำที่ความหมายเหมือนกันคือ jug ส่วน bowl = ชาม, pool = สระ, pot = หม้อ",
+          "passage": {
+            "title": "The crow and the pitcher",
+            "text": "One hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.\nCrow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.\nCrow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty."
+          }
         },
         {
           "prompt": "12. What was the characteristic of the crow?",
@@ -187,7 +180,11 @@
             "selfish"
           ],
           "answerIndex": 2,
-          "explain": "อีกาคิดวิธีหากรวดมาใส่ให้น้ำสูงขึ้นจนดื่มได้ แสดงว่าฉลาด (clever) ไม่ใช่ขยัน (work hard) ขี้เกียจ (lazy) หรือเห็นแก่ตัว (selfish)"
+          "explain": "อีกาคิดวิธีหากรวดมาใส่ให้น้ำสูงขึ้นจนดื่มได้ แสดงว่าฉลาด (clever) ไม่ใช่ขยัน (work hard) ขี้เกียจ (lazy) หรือเห็นแก่ตัว (selfish)",
+          "passage": {
+            "title": "The crow and the pitcher",
+            "text": "One hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.\nCrow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.\nCrow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty."
+          }
         },
         {
           "prompt": "13. A few best students ________ in my class, and Tom ________ one of them.",

@@ -282,6 +282,8 @@ export interface Question {
   visual?: Visual;
   /** รูปภาพประกอบโจทย์ที่ gen มา (ไม่บังคับ) */
   image?: LessonImage;
+  /** เรื่องให้อ่านประกอบโจทย์ (ข้อสอบอ่านจับใจความ) — แสดงในกล่องเลื่อนอ่านได้เหนือโจทย์ */
+  passage?: { title?: string; text: string };
 }
 
 /**
@@ -523,6 +525,8 @@ export interface PretestSubmission {
   fullName?: string;
   grade: Grade;
   school?: string;
+  /** โรงเรียนมัธยมที่ตั้งใจสอบเข้า (ไม่บังคับ เช่น โรงเรียนที่แข่งขันสูง) */
+  targetSchool?: string;
   parentName: string;
   phone: string;
   subject: Subject;

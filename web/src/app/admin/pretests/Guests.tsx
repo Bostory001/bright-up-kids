@@ -17,6 +17,7 @@ interface Guest {
   fullName: string;
   grade: number;
   school: string;
+  targetSchool: string;
   parentName: string;
   phone: string;
   status: "started" | "finished";
@@ -65,6 +66,7 @@ export function Guests() {
                     <b>{r.nickname}</b>
                     {r.fullName ? <div className="text-xs text-gray-500">{r.fullName}</div> : null}
                     {r.school ? <div className="text-xs text-gray-500">{r.school}</div> : null}
+                    {r.targetSchool ? <div className="text-xs font-bold text-amber-700">🎯 อยากสอบเข้า: {r.targetSchool}</div> : null}
                   </td>
                   <td className="px-3 py-2">ป.{r.grade}</td>
                   <td className="px-3 py-2">

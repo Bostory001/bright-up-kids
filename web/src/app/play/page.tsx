@@ -141,7 +141,7 @@ interface Run {
   title: string;
   teach: TeachCard[];
   teachIndex: number;
-  questions: { prompt: string; choices: string[]; visual?: Visual; image?: { src: string; alt: string; caption?: string } }[];
+  questions: { prompt: string; choices: string[]; visual?: Visual; image?: { src: string; alt: string; caption?: string }; passage?: { title?: string; text: string } }[];
   index: number;
   feedback: { picked: number; correct: boolean; answerIndex: number; explain?: string } | null;
 }
@@ -594,7 +594,13 @@ export default function PlayPage() {
                     <p className="text-sm font-bold text-amber-700">ครูถาม</p>
                     <button onClick={() => speak(`${q.prompt}. ${q.choices.map((c, i) => ["ก", "ข", "ค", "ง"][i] + " " + c).join(", ")}`)} className="min-h-10 rounded-full bg-amber-500 px-4 text-sm font-bold text-gray-950 active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">🔊 ฟังครูอ่าน</button>
                   </div>
-                  <h1 ref={questionHeading} tabIndex={-1} className="mt-1 text-2xl font-bold outline-none sm:text-3xl">{q.prompt}</h1>
+                  {q.passage && (
+                    <div className="mt-2 max-h-56 overflow-y-auto whitespace-pre-line rounded-2xl border-2 border-sky-200 bg-sky-50 p-3 text-base leading-relaxed" tabIndex={0} aria-label="เรื่องให้อ่าน เลื่อนอ่านได้">
+                      {q.passage.title && <p className="mb-1 font-bold text-sky-900">📖 {q.passage.title}</p>}
+                      {q.passage.text}
+                    </div>
+                  )}
+                  <h1 ref={questionHeading} tabIndex={-1} className="mt-1 whitespace-pre-line text-2xl font-bold outline-none sm:text-3xl">{q.prompt}</h1>
                   {q.image && <LessonImageView img={q.image} />}
                   {q.visual && <div className="mt-3"><VisualView v={q.visual} /></div>}
                   <p id="choice-help" className="sr-only">แตะคำตอบที่เลือก แล้วกด ยืนยันคำตอบ</p>

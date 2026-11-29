@@ -6,23 +6,23 @@
       "term": 1,
       "unit": "Pre-test ภาษาอังกฤษ ป.1-3",
       "order": 1,
-      "title": "Pre-test อังกฤษ ป.1-3 ส่วนที่ 1: ไวยากรณ์ (ข้อ 1-8)",
+      "title": "Pre-test อังกฤษ ป.1-3 (ข้อ 1-20)",
       "topic": "Pre-test",
       "teach": [
         {
           "title": "Pre-test คืออะไร",
-          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids เพื่อดูว่าน้องรู้ภาษาอังกฤษแค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่คิดว่าใกล้เคียงที่สุดได้เลย",
-          "example": "ทั้งชุดมี 20 ข้อ แบ่งเป็น 2 ส่วน ส่วนนี้คือข้อ 1-8"
+          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids ดูว่าน้องรู้ภาษาอังกฤษแค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่ใกล้เคียงที่สุดได้เลย ไม่ต้องกลัวผิด",
+          "example": "ทั้งชุด 20 ข้อ ทำต่อเนื่องจากข้อ 1 ถึงข้อ 20"
         },
         {
-          "title": "วิธีทำ",
-          "text": "อ่านประโยคให้จบ ดูช่องว่าง แล้วเลือกคำที่เติมได้ถูกที่สุดจาก 4 ตัวเลือก ดูคำบอกเวลา เช่น yesterday, last Christmas, at this moment ช่วยบอกว่าต้องใช้กริยาแบบไหน",
-          "example": "yesterday → อดีต · at this moment → กำลังทำอยู่"
+          "title": "ข้อที่มีเรื่องให้อ่าน",
+          "text": "บางข้อจะมีกล่องสีฟ้า 📖 อยู่เหนือโจทย์ เป็นเรื่องให้อ่านก่อนตอบ ถ้าเรื่องยาว ให้ใช้นิ้วเลื่อนอ่านในกล่องนั้นได้เลย",
+          "example": "เรื่องเดียวกันจะแสดงในทุกข้อที่ถามถึงเรื่องนั้น"
         },
         {
           "title": "ทำจบแล้ว",
-          "text": "พอทำจบ ครูจะเป็นคนตรวจผลและแจ้งน้องภายหลัง ระบบจะไม่บอกคะแนนตอนนี้ แล้วทำส่วนที่ 2 (อ่านเรื่องแล้วตอบ) ต่อได้เลย",
-          "example": "ส่วนที่ 2: ข้อ 9-20"
+          "text": "พอทำจบ ครูจะเป็นคนตรวจผลและแจ้งน้องภายหลัง ระบบจะไม่บอกคะแนนตอนนี้ และไม่มีเฉลยให้ดูทันที",
+          "example": "ตั้งใจทำให้เต็มที่นะ"
         }
       ],
       "questions": [
@@ -113,35 +113,9 @@
           ],
           "answerIndex": 2,
           "explain": "ความจริงทางวิทยาศาสตร์ ใช้ปัจจุบันง่าย: Water boils at 100°C (น้ำเดือดที่ 100 องศา) water เป็นเอกพจน์ จึงเติม s = boils"
-        }
-      ]
-    },
-    {
-      "term": 1,
-      "unit": "Pre-test ภาษาอังกฤษ ป.1-3",
-      "order": 2,
-      "title": "Pre-test อังกฤษ ป.1-3 ส่วนที่ 2: อ่านเรื่อง (ข้อ 9-20)",
-      "topic": "Pre-test",
-      "teach": [
-        {
-          "title": "เรื่องที่ 1: Dang (ตอนเช้า)",
-          "text": "On Saturday, Dang gets up at 9 o'clock. Then, he reads newspaper before he has breakfast in the kitchen at 9.30. After his breakfast, he phones his mother in Chonburi.",
-          "example": "อ่านแล้วตอบข้อ 9-11"
         },
         {
-          "title": "เรื่องที่ 1: Dang (ตอนบ่ายถึงเย็น)",
-          "text": "In the afternoon, at 3.00, Dang plays tennis with his sister and after that, they eat dinner at a restaurant. At 6.00, Dang swims for two hours and then he rides on a bike to his brother's house. They talk and listen to music together. Dang watches television in the evening and drinks a glass of soy milk. He goes to bed at 22.00.",
-          "example": "ข้อ 9-11 ถามเรื่อง Dang"
-        },
-        {
-          "title": "เรื่องที่ 2: Bangkok",
-          "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market.",
-          "example": "อ่านแล้วตอบข้อ 12-15 ส่วนข้อ 16-20 ไม่ต้องอ่านเรื่อง"
-        }
-      ],
-      "questions": [
-        {
-          "prompt": "9. Where does Dang have breakfast? (อ่านเรื่อง Dang ในการ์ดก่อนตอบ)",
+          "prompt": "9. Where does Dang have breakfast?",
           "choices": [
             "At his house.",
             "At the restaurant.",
@@ -149,10 +123,14 @@
             "At his friend's house."
           ],
           "answerIndex": 0,
-          "explain": "ในเรื่องบอกว่า he has breakfast in the kitchen (กินอาหารเช้าในครัว) ครัวอยู่ในบ้าน จึงตอบ At his house."
+          "explain": "ในเรื่องบอกว่า he has breakfast in the kitchen (กินอาหารเช้าในครัว) ครัวอยู่ในบ้าน จึงตอบ At his house.",
+          "passage": {
+            "title": "Dang",
+            "text": "On Saturday, Dang gets up at 9 o'clock. Then, he reads newspaper before he has breakfast in the kitchen at 9.30. After his breakfast, he phones his mother in Chonburi.\nIn the afternoon, at 3.00, Dang plays tennis with his sister and after that, they eat dinner at a restaurant. At 6.00, Dang swims for two hours and then he rides on a bike to his brother's house. They talk and listen to music together. Dang watches television in the evening and drinks a glass of soy milk. He goes to bed at 22.00."
+          }
         },
         {
-          "prompt": "10. Where does his mother live? (เรื่อง Dang)",
+          "prompt": "10. Where does his mother live?",
           "choices": [
             "In Bangkok.",
             "In Chonburi",
@@ -160,10 +138,14 @@
             "In Ubon Ratchathani."
           ],
           "answerIndex": 1,
-          "explain": "เรื่องบอกว่า he phones his mother in Chonburi (โทรหาแม่ที่ชลบุรี) แม่จึงอยู่ที่ Chonburi"
+          "explain": "เรื่องบอกว่า he phones his mother in Chonburi (โทรหาแม่ที่ชลบุรี) แม่จึงอยู่ที่ Chonburi",
+          "passage": {
+            "title": "Dang",
+            "text": "On Saturday, Dang gets up at 9 o'clock. Then, he reads newspaper before he has breakfast in the kitchen at 9.30. After his breakfast, he phones his mother in Chonburi.\nIn the afternoon, at 3.00, Dang plays tennis with his sister and after that, they eat dinner at a restaurant. At 6.00, Dang swims for two hours and then he rides on a bike to his brother's house. They talk and listen to music together. Dang watches television in the evening and drinks a glass of soy milk. He goes to bed at 22.00."
+          }
         },
         {
-          "prompt": "11. How long does Dang swim? (เรื่อง Dang)",
+          "prompt": "11. How long does Dang swim?",
           "choices": [
             "One hour",
             "Three hours",
@@ -171,10 +153,14 @@
             "Four hours"
           ],
           "answerIndex": 2,
-          "explain": "ในเรื่อง At 6.00, Dang swims for two hours = ว่ายน้ำ 2 ชั่วโมง (for + ระยะเวลา บอกว่านานเท่าไร)"
+          "explain": "ในเรื่อง At 6.00, Dang swims for two hours = ว่ายน้ำ 2 ชั่วโมง (for + ระยะเวลา บอกว่านานเท่าไร)",
+          "passage": {
+            "title": "Dang",
+            "text": "On Saturday, Dang gets up at 9 o'clock. Then, he reads newspaper before he has breakfast in the kitchen at 9.30. After his breakfast, he phones his mother in Chonburi.\nIn the afternoon, at 3.00, Dang plays tennis with his sister and after that, they eat dinner at a restaurant. At 6.00, Dang swims for two hours and then he rides on a bike to his brother's house. They talk and listen to music together. Dang watches television in the evening and drinks a glass of soy milk. He goes to bed at 22.00."
+          }
         },
         {
-          "prompt": "12. Bangkok is the ______________ of Thailand (เรื่อง Bangkok)",
+          "prompt": "12. Bangkok is the ______________ of Thailand",
           "choices": [
             "country",
             "village",
@@ -182,10 +168,14 @@
             "capital"
           ],
           "answerIndex": 3,
-          "explain": "ในเรื่อง Bangkok is the capital of Thailand = กรุงเทพฯ เป็นเมืองหลวงของประเทศไทย capital = เมืองหลวง ส่วน country = ประเทศ, village = หมู่บ้าน, district = เขต/อำเภอ"
+          "explain": "ในเรื่อง Bangkok is the capital of Thailand = กรุงเทพฯ เป็นเมืองหลวงของประเทศไทย capital = เมืองหลวง ส่วน country = ประเทศ, village = หมู่บ้าน, district = เขต/อำเภอ",
+          "passage": {
+            "title": "Bangkok",
+            "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market."
+          }
         },
         {
-          "prompt": "13. Dusit zoo is in ______________ (เรื่อง Bangkok)",
+          "prompt": "13. Dusit zoo is in ______________",
           "choices": [
             "Bangkok",
             "Trang",
@@ -193,10 +183,14 @@
             "Pathumtanee"
           ],
           "answerIndex": 0,
-          "explain": "เรื่องบอกว่ากรุงเทพฯ มีสถานที่น่าสนใจ เช่น Wat Prakaew, JJ market และ Dusit Zoo สวนสัตว์ดุสิตจึงอยู่ใน Bangkok"
+          "explain": "เรื่องบอกว่ากรุงเทพฯ มีสถานที่น่าสนใจ เช่น Wat Prakaew, JJ market และ Dusit Zoo สวนสัตว์ดุสิตจึงอยู่ใน Bangkok",
+          "passage": {
+            "title": "Bangkok",
+            "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market."
+          }
         },
         {
-          "prompt": "14. What place isn't in Bangkok? (เรื่อง Bangkok)",
+          "prompt": "14. What place isn't in Bangkok?",
           "choices": [
             "Wat Prakaew",
             "JJ market",
@@ -204,10 +198,14 @@
             "Saiyok Waterfall"
           ],
           "answerIndex": 3,
-          "explain": "Wat Prakaew, JJ market และ Dusit Zoo มีในกรุงเทพฯ ตามเรื่อง ส่วน Saiyok Waterfall (น้ำตกไทรโยค) ไม่ได้กล่าวถึงว่าอยู่ในกรุงเทพฯ จึงเป็นข้อที่ไม่ใช่"
+          "explain": "Wat Prakaew, JJ market และ Dusit Zoo มีในกรุงเทพฯ ตามเรื่อง ส่วน Saiyok Waterfall (น้ำตกไทรโยค) ไม่ได้กล่าวถึงว่าอยู่ในกรุงเทพฯ จึงเป็นข้อที่ไม่ใช่",
+          "passage": {
+            "title": "Bangkok",
+            "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market."
+          }
         },
         {
-          "prompt": "15. What is the best title of this story? (เรื่อง Bangkok)",
+          "prompt": "15. What is the best title of this story?",
           "choices": [
             "Interesting Places in Bangkok",
             "Interesting Food in Bangkok",
@@ -215,7 +213,11 @@
             "Interesting Animals in Bangkok"
           ],
           "answerIndex": 0,
-          "explain": "เรื่องพูดถึงสถานที่น่าสนใจในกรุงเทพฯ (วัดพระแก้ว ตลาด JJ สวนสัตว์ดุสิต) ชื่อเรื่องที่เหมาะที่สุดคือ Interesting Places in Bangkok"
+          "explain": "เรื่องพูดถึงสถานที่น่าสนใจในกรุงเทพฯ (วัดพระแก้ว ตลาด JJ สวนสัตว์ดุสิต) ชื่อเรื่องที่เหมาะที่สุดคือ Interesting Places in Bangkok",
+          "passage": {
+            "title": "Bangkok",
+            "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market."
+          }
         },
         {
           "prompt": "16. Q : How do you do?\nA : ______________",

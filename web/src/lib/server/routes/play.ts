@@ -113,6 +113,15 @@ function lessonFields(body: Ctx["body"], prev?: Exercise): Pick<Exercise, "term"
   return out;
 }
 
+/** เรื่องให้อ่านประกอบโจทย์ (ไม่บังคับ) */
+function passageFrom(v: unknown): { passage?: { title?: string; text: string } } {
+  if (v === undefined || v === null) return {};
+  if (typeof v !== "object" || Array.isArray(v)) throw new HttpError(400, "passage ต้องเป็นออบเจ็กต์");
+  const p = v as Record<string, unknown>;
+  const title = optStr(p.title, 60);
+  return { passage: { ...(title ? { title } : {}), text: str(p.text, "เรื่องให้อ่าน", 1500) } };
+}
+
 function exerciseFrom(body: Ctx["body"], id: string, createdAt: string, prev?: Exercise): Exercise {
   const raw: unknown[] = Array.isArray(body.questions) ? body.questions : [];
   if (raw.length < 1 || raw.length > 50) throw new HttpError(400, "ต้องมีโจทย์ 1-50 ข้อ");
@@ -133,6 +142,7 @@ function exerciseFrom(body: Ctx["body"], id: string, createdAt: string, prev?: E
       explain: optStr(item.explain, 500),
       visual: visualFrom(item.visual, `ข้อ ${i + 1}`),
       image: imageFrom(item.image, `ข้อ ${i + 1}`),
+      ...passageFrom(item.passage),
     };
   });
   return {
@@ -295,7 +305,7 @@ route("POST", "play/start", STUDENT, async (ctx) => {
     title: exercise.title,
     teach: exercise.teach ?? [],
     // ไม่ส่ง answerIndex ให้เครื่องนักเรียน
-    questions: picked.map((q) => ({ prompt: q.prompt, choices: q.choices, ...(q.visual ? { visual: q.visual } : {}), ...(q.image ? { image: q.image } : {}) })),
+    questions: picked.map((q) => ({ prompt: q.prompt, choices: q.choices, ...(q.visual ? { visual: q.visual } : {}), ...(q.image ? { image: q.image } : {}), ...(q.passage ? { passage: q.passage } : {}) })),
   };
 });
 

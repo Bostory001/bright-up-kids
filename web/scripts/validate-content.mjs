@@ -83,11 +83,14 @@ export function validateFile(file) {
       checkVisual(c.visual, `teach ${i + 1}`, e);
     });
     const qs = Array.isArray(l.questions) ? l.questions : [];
-    if (qs.length < 8 || qs.length > 12) e(`questions ต้อง 8-12 ข้อ (มี ${qs.length})`);
+    // Pre-test ฉบับเต็ม (20 ข้อ) ไม่แยกส่วน จึงให้เกิน 12 ได้
+    const maxQ = l.topic === "Pre-test" ? 30 : 12;
+    if (qs.length < 8 || qs.length > maxQ) e(`questions ต้อง 8-${maxQ} ข้อ (มี ${qs.length})`);
     const prompts = new Set();
     const spread = new Set();
     qs.forEach((q, i) => {
       const qe = (m) => e(`ข้อ ${i + 1}: ${m}`);
+      if (q.passage !== undefined && (!q.passage || typeof q.passage.text !== "string" || !q.passage.text || q.passage.text.length > 1500)) qe("passage.text ว่างหรือยาวเกิน 1500");
       if (!q.prompt || q.prompt.length > 500) qe("prompt ว่างหรือยาวเกิน 500");
       else if (prompts.has(q.prompt)) qe("prompt ซ้ำ");
       else prompts.add(q.prompt);
