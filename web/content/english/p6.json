@@ -1,0 +1,283 @@
+{
+  "grade": 6,
+  "subject": "english",
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "Pre-test ภาษาอังกฤษ ป.4-6",
+      "order": 1,
+      "title": "Pre-test อังกฤษ ป.4-6 ส่วนที่ 1: บทสนทนา + เรื่อง Fox (ข้อ 1-8)",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "Pre-test คืออะไร",
+          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids ดูว่าน้องอ่านและใช้ภาษาอังกฤษได้แค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่ใกล้เคียงที่สุดได้เลย",
+          "example": "ทั้งชุด 20 ข้อ แบ่ง 2 ส่วน ส่วนนี้คือข้อ 1-8"
+        },
+        {
+          "title": "เรื่อง A Fox and A Crow (1)",
+          "text": "A Fox and A Crow\nLine 1 One day a crow flew past a window. The crow saw a piece of cheese. It took the\nLine 2 cheese. The crow flew to the top of the tree with the cheese.\nLine 3 A fox saw the crow and the piece of cheese. The fox was hungry. It wanted the cheese.",
+          "example": "ข้อ 1-5 เป็นบทสนทนา อ่านจากโจทย์ได้เลย · ข้อ 6-8 ถามเรื่องนี้"
+        },
+        {
+          "title": "เรื่อง A Fox and A Crow (2)",
+          "text": "Line 4 It called to the crow, \"Crow, your wings are so beautiful. You fly faster than any other birds.\nLine 5 Your claws are prettier than any other birds' claws. Your beak is the most beautiful beak in the\nLine 6 world. But you cannot sing.\"",
+          "example": "ข้อ 7 ถามคำว่า It ใน Line 4"
+        },
+        {
+          "title": "เรื่อง A Fox and A Crow (3)",
+          "text": "Line 7 The crow was very happy to hear the fox's words. But the crow wanted the fox to hear\nLine 8 it sing. So the crow opened its beak to sing. The cheese fell out. The fox picked up the cheese\nLine 9 and ran away with it.\nLine 10 The fox said the crow was beautiful. It did not say the crow was intelligent.",
+          "example": "ข้อ 8 ถามความรู้สึกของอีกา"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "1. Situation: At a bus stop.\nThe woman: Excuse me. When is the next bus coming?\nNittaya: It's about 20 minutes.\nThe woman: Well, what time is it now?\nNittaya: It is 11.30 a.m.\nThe woman: ____________________, right?",
+          "choices": [
+            "The bus will come before noon",
+            "The bus won't stop here",
+            "You arrive at 11.50 a.m.",
+            "I will wait for the bus"
+          ],
+          "answerIndex": 0,
+          "explain": "รถจะมาในอีกประมาณ 20 นาที ตอนนี้ 11.30 น. อีก 20 นาทีคือ 11.50 น. ซึ่งก่อนเที่ยง (noon) ผู้หญิงจึงสรุปว่า The bus will come before noon ส่วนข้ออื่นไม่ตรงกับบทสนทนา"
+        },
+        {
+          "prompt": "2. Situation: On 'A Big Cleaning Day' at their school after floods\nLadda: ____________________?\nHer friend: Well, we should clean our classroom.\nLadda: Ok, Let's do it now.",
+          "choices": [
+            "Who will clean first",
+            "Where should we go first",
+            "What should we do first",
+            "Where are our class members"
+          ],
+          "answerIndex": 2,
+          "explain": "เพื่อนตอบว่า we should clean our classroom (เราควรทำความสะอาดห้องเรียน) แสดงว่าคำถามถามว่า \"ควรทำอะไรก่อน\" = What should we do first? ถ้าถามว่า Who/Where คำตอบจะเป็นชื่อคนหรือสถานที่"
+        },
+        {
+          "prompt": "3. Situation: Prakit and Wirat are singing karaoke.\nPrakit: I don't like this song, please skip.\nWirat: Ok, what about this song?\nPrakit: That's great, I like it. Let's sing together.\nWirat: ____________________",
+          "choices": [
+            "Ok, I will.",
+            "I don't like the D.J.",
+            "Don't you like this song",
+            "Why don't you sing this song"
+          ],
+          "answerIndex": 0,
+          "explain": "ประกิจชวนร้องเพลงด้วยกัน (Let's sing together) วิรัตน์ตอบรับว่า Ok, I will. = ตกลง ฉันจะร้อง ส่วนข้ออื่นไม่เข้ากับบทสนทนาที่ประกิจเพิ่งบอกว่าชอบเพลงนี้"
+        },
+        {
+          "prompt": "4. Situation: Tin will buy a talking dictionary\nTin: Excuse me, I'm looking for a dictionary.\nStorekeeper: We have two dictionaries. One is 580 baht and the other is 300.\nTin: I want the cheaper one. Here is 1000 baht.\nStorekeeper: Thank you, ____________________.",
+          "choices": [
+            "Here is your 420 baht change",
+            "Here is your 700 baht change",
+            "Take your change please",
+            "Have a nice day"
+          ],
+          "answerIndex": 1,
+          "explain": "ทินเลือกเล่มที่ถูกกว่า = 300 บาท จ่าย 1000 บาท เงินทอน 1000 − 300 = 700 บาท จึงตอบ Here is your 700 baht change ถ้าทอน 420 เท่ากับ 1000 − 580 ซึ่งเป็นราคาเล่มที่แพงกว่า"
+        },
+        {
+          "prompt": "5. Situation: At the cinema\nKate: I would like to watch Harry Potter.\nMike: Well hey, I think Transformer is better.\nKate: But I'm afraid we can't. It starts at 11 p.m. It's very late night.\nMike: If you say Harry Potter, I won't agree.\nKate: Well, better look at other movie programs then.\nMike: Good idea.\nWhat movie will they probably watch?",
+          "choices": [
+            "Harry potter",
+            "Transformer",
+            "Both of them",
+            "Another movie"
+          ],
+          "answerIndex": 3,
+          "explain": "เคทอยากดู Harry Potter ส่วนไมค์อยากดู Transformer แต่ Transformer ฉายตอน 4 ทุ่ม ดึกไป และไมค์ไม่เห็นด้วยกับ Harry Potter ทั้งคู่จึงตกลงไปดูโปรแกรมหนังเรื่องอื่น = Another movie"
+        },
+        {
+          "prompt": "6. (อ่านเรื่อง A Fox and A Crow ในการ์ดก่อน)\nWhere was the crow after it took the cheese?\nIt was ______________",
+          "choices": [
+            "in a tree",
+            "near the house",
+            "at a window",
+            "under a tree"
+          ],
+          "answerIndex": 0,
+          "explain": "ในเรื่อง Line 2 The crow flew to the top of the tree with the cheese = อีกาบินขึ้นไปบนยอดไม้ จึงอยู่ in a tree (บนต้นไม้)"
+        },
+        {
+          "prompt": "7. The word \"It\" (Line 4) refers to a ______________",
+          "choices": [
+            "window",
+            "fox",
+            "piece of cheese",
+            "crow"
+          ],
+          "answerIndex": 1,
+          "explain": "Line 3-4: A fox saw the crow... It called to the crow ผู้พูดกับอีกาคือสุนัขจิ้งจอก (fox) จึง It = fox"
+        },
+        {
+          "prompt": "8. How did the crow feel when she heard the fox's words?",
+          "choices": [
+            "sad",
+            "angry",
+            "hungry",
+            "happy"
+          ],
+          "answerIndex": 3,
+          "explain": "Line 7 The crow was very happy to hear the fox's words = อีกาดีใจมากที่ได้ยินคำชม จึงรู้สึก happy"
+        }
+      ]
+    },
+    {
+      "term": 1,
+      "unit": "Pre-test ภาษาอังกฤษ ป.4-6",
+      "order": 2,
+      "title": "Pre-test อังกฤษ ป.4-6 ส่วนที่ 2: อ่านเรื่อง + ไวยากรณ์ (ข้อ 9-20)",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "เรื่อง The crow and the pitcher (1)",
+          "text": "The crow and the pitcher\nOne hot, dry and sunny day, Crow could find nothing at all to drink. He was dying of thirst when he came upon a pitcher. The pitcher had once been full but now only some water remained at the bottom.",
+          "example": "อ่านแล้วตอบข้อ 9-12"
+        },
+        {
+          "title": "เรื่อง The crow and the pitcher (2)",
+          "text": "Crow looked about. He saw that the ground was covered with several pebbles of all shapes and sizes on the grass. An idea came to him. He dropped one, two, three pebbles into the pitcher. The water rose a few centimeters.",
+          "example": "ข้อ 10 ถามว่าอีกาทิ้งอะไรลงไป"
+        },
+        {
+          "title": "เรื่อง The crow and the pitcher (3)",
+          "text": "Crow dropped many more pebbles into the pitcher. The water rose higher. Then, he poked his beak into the pitcher and started to drink. At last, Crow was no longer thirsty.",
+          "example": "ข้อ 12 ถามนิสัยของอีกา"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "9. (อ่านเรื่อง The crow and the pitcher ในการ์ดก่อน)\nWhat was inside the pitcher?",
+          "choices": [
+            "a crow",
+            "some water",
+            "some grass",
+            "a pebble"
+          ],
+          "answerIndex": 1,
+          "explain": "ในเรื่อง The pitcher had once been full but now only some water remained at the bottom = ในเหยือกเหลือน้ำอยู่ก้นเหยือกเล็กน้อย (some water)"
+        },
+        {
+          "prompt": "10. The crow dropped some ________ into the pitcher.",
+          "choices": [
+            "water",
+            "grass",
+            "pebbles",
+            "roses"
+          ],
+          "answerIndex": 2,
+          "explain": "อีกาทิ้งก้อนกรวด (pebbles) ลงไปในเหยือกทีละก้อน ทำให้ระดับน้ำสูงขึ้นจนดื่มได้"
+        },
+        {
+          "prompt": "11. Which word has the same meaning with \"pitcher\"?",
+          "choices": [
+            "bowl",
+            "pool",
+            "pot",
+            "jug"
+          ],
+          "answerIndex": 3,
+          "explain": "pitcher = เหยือกน้ำ คำที่ความหมายเหมือนกันคือ jug ส่วน bowl = ชาม, pool = สระ, pot = หม้อ"
+        },
+        {
+          "prompt": "12. What was the characteristic of the crow?",
+          "choices": [
+            "work hard",
+            "lazy",
+            "clever",
+            "selfish"
+          ],
+          "answerIndex": 2,
+          "explain": "อีกาคิดวิธีหากรวดมาใส่ให้น้ำสูงขึ้นจนดื่มได้ แสดงว่าฉลาด (clever) ไม่ใช่ขยัน (work hard) ขี้เกียจ (lazy) หรือเห็นแก่ตัว (selfish)"
+        },
+        {
+          "prompt": "13. A few best students ________ in my class, and Tom ________ one of them.",
+          "choices": [
+            "is, is",
+            "is, are",
+            "are, are",
+            "are, is"
+          ],
+          "answerIndex": 3,
+          "explain": "A few best students เป็นพหูพจน์ ใช้ are ส่วน Tom เป็นเอกพจน์ ใช้ is จึงได้ are, is"
+        },
+        {
+          "prompt": "14. You haven't got ________ luggage, have you?",
+          "choices": [
+            "many",
+            "much",
+            "a few",
+            "few"
+          ],
+          "answerIndex": 1,
+          "explain": "luggage (สัมภาระ) เป็นนามนับไม่ได้ ประโยคปฏิเสธใช้ much ส่วน many และ a few/few ใช้กับนามนับได้"
+        },
+        {
+          "prompt": "15. Every night for the last two years Peter ________ in this restaurant.",
+          "choices": [
+            "is working",
+            "works",
+            "worked",
+            "has worked"
+          ],
+          "answerIndex": 3,
+          "explain": "for the last two years = ตลอด 2 ปีที่ผ่านมาจนถึงตอนนี้ ใช้ปัจจุบันสมบูรณ์ has worked"
+        },
+        {
+          "prompt": "16. They all laughed because the film was very ________.",
+          "choices": [
+            "amuse",
+            "amused",
+            "amusement",
+            "amusing"
+          ],
+          "answerIndex": 3,
+          "explain": "ขยายสิ่งของ/เรื่อง (film) ที่ทำให้คนรู้สึกขำ ใช้ amusing (ตลก ชวนขำ) ส่วน amused ใช้บอกความรู้สึกของคน"
+        },
+        {
+          "prompt": "17. My friend passed the examination ________ his laziness.",
+          "choices": [
+            "because of",
+            "in spite of",
+            "instead of",
+            "in case of"
+          ],
+          "answerIndex": 1,
+          "explain": "เพื่อนขี้เกียจแต่ก็สอบผ่าน ความหมายขัดแย้งกัน ใช้ in spite of (ทั้งที่/ทั้งๆ ที่) ส่วน because of = เพราะ, instead of = แทนที่จะ, in case of = ในกรณีที่"
+        },
+        {
+          "prompt": "18. I was ________ to see the cat playing with the dog.",
+          "choices": [
+            "surprise",
+            "to surprise",
+            "surprised",
+            "surprising"
+          ],
+          "answerIndex": 2,
+          "explain": "บอกความรู้สึกของผู้พูด (I was ...) ใช้ adjective แบบ -ed = surprised (แปลกใจ) ส่วน surprising ใช้กับสิ่งที่ทำให้แปลกใจ"
+        },
+        {
+          "prompt": "19. This student cannot avoid ________ mistakes.",
+          "choices": [
+            "makes",
+            "made",
+            "to make",
+            "making"
+          ],
+          "answerIndex": 3,
+          "explain": "กริยา avoid ตามด้วย V-ing เสมอ จึงใช้ making (avoid making mistakes = หลีกเลี่ยงการทำผิดพลาด)"
+        },
+        {
+          "prompt": "20. Not only my son but also, I ________ tired from walking so far.",
+          "choices": [
+            "am",
+            "are",
+            "is",
+            "were"
+          ],
+          "answerIndex": 0,
+          "explain": "โครงสร้าง Not only A but also B กริยาต้องสอดคล้องกับ B (ที่อยู่ใกล้กริยา) B คือ I จึงใช้ am"
+        }
+      ]
+    }
+  ]
+}
