@@ -48,6 +48,8 @@ function studentExtras(body: Ctx["body"]) {
     source: optStr(body.source, 80),
     formNo: optStr(body.formNo, 20),
     note: optStr(body.note, 500),
+    referredBy: optStr(body.referredBy, 100),
+    referralDiscount: optStr(body.referredBy, 100) ? num(body.referralDiscount === "" || body.referralDiscount == null ? 500 : body.referralDiscount, "ส่วนลดแนะนำเพื่อน", 0, 100000) : undefined,
   };
 }
 
@@ -322,6 +324,30 @@ route("GET", "admin/students", STAFF, async ({ store }) => {
         parentPhone: parents.find((p) => p.id === s.parentId)?.phone,
       })),
   };
+});
+
+// ตารางเรียนของนักเรียน 1 คน (ไว้ส่งให้ผู้ปกครอง)
+route("GET", "admin/students/:id/schedule", STAFF, async ({ store, params }) => {
+  const student = await store.get<Student>("students", params.id);
+  if (!student) throw new HttpError(404, "ไม่พบนักเรียน");
+  const enrollments = (await store.list<Enrollment>("enrollments", { studentId: student.id })).filter((e) => e.status === "active");
+  const items = [];
+  for (const e of enrollments) {
+    const c = await store.get<Course>("courses", e.courseId);
+    if (!c) continue;
+    items.push({
+      name: c.name,
+      term: e.term,
+      weekday: c.weekday,
+      startTime: c.startTime,
+      endTime: c.endTime,
+      startDate: c.startDate,
+      sessions: e.sessionsPaid ?? c.weeks,
+      online: c.online === true,
+    });
+  }
+  items.sort((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime));
+  return { student: { nickname: student.nickname, fullName: student.fullName, grade: student.grade }, items };
 });
 
 // เพิ่มนักเรียนเอง (กรณีสมัครหน้าร้าน ผู้ปกครองเซ็นยินยอมบนกระดาษ)

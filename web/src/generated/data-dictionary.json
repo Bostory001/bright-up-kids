@@ -470,6 +470,18 @@
         "description": ""
       },
       {
+        "name": "referredBy",
+        "type": "string",
+        "required": false,
+        "description": "แนะนำเพื่อน: ชื่อ/รหัสของน้องที่แนะนำเด็กคนนี้มาสมัคร (พิมพ์เอง เช่น \"น้องมีมี่ BUK0003\")"
+      },
+      {
+        "name": "referralDiscount",
+        "type": "number",
+        "required": false,
+        "description": "ส่วนลดแนะนำเพื่อน (บาท) ที่ให้กับเด็กคนนี้ — ปกติ 500"
+      },
+      {
         "name": "parentId",
         "type": "string",
         "required": false,
@@ -1472,6 +1484,127 @@
         "name": "createdAt",
         "type": "string",
         "required": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "collection": "pretest_submissions",
+    "name": "PretestSubmission",
+    "description": "ผล Pre-test ของน้องที่ทำผ่านลิงก์สาธารณะ /pretest (อาจยังไม่ได้เป็นนักเรียน) — เด็กไม่เห็นคะแนน ครูดูและประเมิน\r\nเก็บข้อมูลติดต่อไว้ติดตาม และสร้าง Lead ให้อัตโนมัติ",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "nickname",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "fullName",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "grade",
+        "type": "Grade",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "school",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "targetSchool",
+        "type": "string",
+        "required": false,
+        "description": "โรงเรียนมัธยมที่ตั้งใจสอบเข้า (ไม่บังคับ เช่น โรงเรียนที่แข่งขันสูง)"
+      },
+      {
+        "name": "parentName",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "phone",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "subject",
+        "type": "Subject",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "exerciseIds",
+        "type": "string[]",
+        "required": true,
+        "description": "ชุดข้อสอบที่ให้ทำ (เรียงตามส่วน)"
+      },
+      {
+        "name": "answers",
+        "type": "Record<string, (number | null)[]>",
+        "required": true,
+        "description": "คำตอบรายส่วน: exerciseId → ตัวเลือกที่เลือกแต่ละข้อ (null = ข้าม)"
+      },
+      {
+        "name": "status",
+        "type": "\"started\" | \"finished\"",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "correct",
+        "type": "number",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "teacherNote",
+        "type": "string",
+        "required": false,
+        "description": "ความเห็นครู"
+      },
+      {
+        "name": "leadId",
+        "type": "string",
+        "required": false,
+        "description": "Lead ที่สร้างให้อัตโนมัติ"
+      },
+      {
+        "name": "consentAt",
+        "type": "string",
+        "required": true,
+        "description": "ผู้ปกครองยินยอมให้เก็บข้อมูลและติดต่อกลับ"
+      },
+      {
+        "name": "createdAt",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "finishedAt",
+        "type": "string",
+        "required": false,
         "description": ""
       }
     ]

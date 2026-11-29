@@ -21,18 +21,43 @@ interface Row {
   parentPhone?: string;
   /** หมายเหตุของครู/แอดมิน */
   note?: string;
+  referredBy?: string;
+  referralDiscount?: number;
 }
 type Extras = {
   englishName: string; birthDate: string; program: string; targetSchool: string;
   addressLine: string; subdistrict: string; district: string; province: string; postcode: string;
   lineId: string; facebook: string; source: string; formNo: string; note: string;
   parentName: string; parentPhone: string;
+  referredBy: string; referralDiscount: number | string;
 };
+interface Schedule {
+  student: { nickname: string; fullName: string; grade: number };
+  items: { name: string; weekday: number; startTime: string; endTime: string; startDate?: string; sessions?: number; online: boolean }[];
+}
+const DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const clock = (t: string) => t.replace(":", ".");
+// ข้อความตารางเรียนพร้อมก๊อปส่ง LINE ผู้ปกครอง
+function scheduleText(s: Schedule): string {
+  const head = `ตารางเรียน น้อง${s.student.nickname} ชั้น${gradeLabel(s.student.grade)}`;
+  if (s.items.length === 0) return `${head}\n\n(ยังไม่ได้ลงคอร์ส)`;
+  const blocks = s.items.map((i) => {
+    const lines = [`${i.name}${i.sessions ? ` ${i.sessions} ครั้ง` : ""}`, `วัน${DAYS[i.weekday]} ${clock(i.startTime)}-${clock(i.endTime)}${i.online ? " (ออนไลน์)" : ""}`];
+    if (i.startDate) {
+      const [, m, d] = i.startDate.split("-").map(Number);
+      lines.push(`เริ่ม วัน${DAYS[i.weekday]}ที่ ${d} ${MONTHS[m - 1]}`);
+    }
+    return lines.join("\n");
+  });
+  return `${head}\n\n${blocks.join("\n\n")}`;
+}
 type Editing = { id?: string; nickname: string; fullName: string; grade: number; extraGrades: number[]; school: string; active: boolean; courseIds: string[]; pdpaConsent: boolean } & Extras;
 const EMPTY_EXTRAS: Extras = {
   englishName: "", birthDate: "", program: "", targetSchool: "",
   addressLine: "", subdistrict: "", district: "", province: "", postcode: "",
   lineId: "", facebook: "", source: "", formNo: "", note: "", parentName: "", parentPhone: "",
+  referredBy: "", referralDiscount: 500,
 };
 const EMPTY: Editing = { nickname: "", fullName: "", grade: 1, extraGrades: [], school: "", active: true, courseIds: [], pdpaConsent: false, ...EMPTY_EXTRAS };
 
@@ -44,6 +69,12 @@ export default function StudentsPage() {
   const [card, setCard] = useState<{ row: Row; qr: string } | null>(null);
   const [formError, setFormError] = useState("");
   const [search, setSearch] = useState("");
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+
+  const showSchedule = (row: Row) =>
+    run(async () => {
+      setSchedule(await api(`admin/students/${row.id}/schedule`));
+    });
 
   async function run(fn: () => Promise<void>) {
     setFormError("");
@@ -81,7 +112,7 @@ export default function StudentsPage() {
       setCard({ row, qr: await QRCode.toDataURL(url, { margin: 1, width: 280 }) });
     });
 
-  const rows = (data?.students ?? []).filter((s) => `${s.code} ${s.nickname} ${s.fullName} ${s.note ?? ""}`.toLowerCase().includes(search.toLowerCase()));
+  const rows = (data?.students ?? []).filter((s) => `${s.code} ${s.nickname} ${s.fullName} ${s.note ?? ""} ${s.referredBy ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   const courseName = (id: string) => courses.data?.courses.find((c) => c.id === id)?.name ?? "";
 
   return (
@@ -103,6 +134,17 @@ export default function StudentsPage() {
           ]}
           onClose={() => setSecret(null)}
         />
+      )}
+
+      {schedule && (
+        <Card className="mx-auto w-full max-w-md">
+          <pre className="whitespace-pre-wrap font-sans text-base leading-relaxed">{scheduleText(schedule)}</pre>
+          <div className="mt-3 flex gap-2 print:hidden">
+            <Button onClick={() => navigator.clipboard.writeText(scheduleText(schedule))}>ก๊อปข้อความ</Button>
+            <Button variant="ghost" onClick={() => window.print()}>พิมพ์</Button>
+            <Button variant="ghost" onClick={() => setSchedule(null)}>ปิด</Button>
+          </div>
+        </Card>
       )}
 
       {card && (
@@ -159,6 +201,14 @@ export default function StudentsPage() {
           <Field label="เบอร์ผู้ปกครอง (ใช้เข้าระบบผู้ปกครอง)">
             <Input value={editing.parentPhone} onChange={(e) => setEditing({ ...editing, parentPhone: e.target.value })} inputMode="tel" placeholder="08xxxxxxxx" />
           </Field>
+          <div className="grid gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:col-span-2 sm:grid-cols-2">
+            <Field label="แนะนำโดย (ชื่อ/รหัสน้องที่แนะนำเพื่อนมา)">
+              <Input value={editing.referredBy} onChange={(e) => setEditing({ ...editing, referredBy: e.target.value })} placeholder="เช่น น้องมีมี่ BUK0003" />
+            </Field>
+            <Field label="ส่วนลดแนะนำเพื่อน (บาท)">
+              <Input type="number" value={editing.referralDiscount} onChange={(e) => setEditing({ ...editing, referralDiscount: e.target.value })} inputMode="numeric" />
+            </Field>
+          </div>
           <div className="sm:col-span-2">
             <Field label="หมายเหตุ (Remark)">
               <textarea
@@ -268,11 +318,17 @@ export default function StudentsPage() {
               <td>
                 {s.parentName} {s.parentPhone}
               </td>
-              <td className="max-w-48 truncate text-xs text-gray-600" title={s.note ?? ""}>{s.note ?? ""}</td>
+              <td className="max-w-48 truncate text-xs text-gray-600" title={s.note ?? ""}>
+                {s.referredBy && <div className="text-amber-700">แนะนำโดย {s.referredBy} (ลด {s.referralDiscount ?? 500})</div>}
+                {s.note ?? ""}
+              </td>
               <td>{s.active ? <Badge color="green">เรียนอยู่</Badge> : <Badge>พัก/ออก</Badge>}</td>
               <td className="flex gap-1">
-                <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, ...s, extraGrades: s.extraGrades ?? [], school: s.school ?? "", parentName: s.parentName ?? "", parentPhone: s.parentPhone ?? "" })}>
+                <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, ...s, referredBy: s.referredBy ?? "", referralDiscount: s.referralDiscount ?? 500, extraGrades: s.extraGrades ?? [], school: s.school ?? "", parentName: s.parentName ?? "", parentPhone: s.parentPhone ?? "" })}>
                   แก้ไข
+                </Button>
+                <Button variant="ghost" onClick={() => showSchedule(s)}>
+                  ตารางเรียน
                 </Button>
                 <Button variant="ghost" onClick={() => showCard(s)}>
                   บัตร
