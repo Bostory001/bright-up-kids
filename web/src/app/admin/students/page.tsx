@@ -19,6 +19,8 @@ interface Row {
   courseIds: string[];
   parentName?: string;
   parentPhone?: string;
+  /** หมายเหตุของครู/แอดมิน */
+  note?: string;
 }
 type Extras = {
   englishName: string; birthDate: string; program: string; targetSchool: string;
@@ -79,7 +81,7 @@ export default function StudentsPage() {
       setCard({ row, qr: await QRCode.toDataURL(url, { margin: 1, width: 280 }) });
     });
 
-  const rows = (data?.students ?? []).filter((s) => `${s.code} ${s.nickname} ${s.fullName}`.toLowerCase().includes(search.toLowerCase()));
+  const rows = (data?.students ?? []).filter((s) => `${s.code} ${s.nickname} ${s.fullName} ${s.note ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   const courseName = (id: string) => courses.data?.courses.find((c) => c.id === id)?.name ?? "";
 
   return (
@@ -157,6 +159,18 @@ export default function StudentsPage() {
           <Field label="เบอร์ผู้ปกครอง (ใช้เข้าระบบผู้ปกครอง)">
             <Input value={editing.parentPhone} onChange={(e) => setEditing({ ...editing, parentPhone: e.target.value })} inputMode="tel" placeholder="08xxxxxxxx" />
           </Field>
+          <div className="sm:col-span-2">
+            <Field label="หมายเหตุ (Remark)">
+              <textarea
+                value={editing.note}
+                onChange={(e) => setEditing({ ...editing, note: e.target.value })}
+                rows={3}
+                maxLength={500}
+                placeholder="เช่น แพ้อาหาร · ผู้ปกครองรับส่งเอง · ต้องการเน้นไวยากรณ์ · จ่ายเงินสด"
+                className="w-full rounded-xl border border-gray-300 bg-white p-2 text-sm"
+              />
+            </Field>
+          </div>
           <details className="sm:col-span-2">
             <summary className="cursor-pointer text-sm font-medium text-gray-600">ข้อมูลจากใบสมัคร (ไม่บังคับ)</summary>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -204,9 +218,6 @@ export default function StudentsPage() {
               <Field label="Facebook">
                 <Input value={editing.facebook} onChange={(e) => setEditing({ ...editing, facebook: e.target.value })} />
               </Field>
-              <Field label="หมายเหตุ">
-                <Input value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })} />
-              </Field>
             </div>
           </details>
           <div className="sm:col-span-2">
@@ -246,7 +257,7 @@ export default function StudentsPage() {
       )}
 
       <div className="print:hidden">
-        <Table head={["รหัส", "ชื่อเล่น", "ชื่อ-นามสกุล", "ชั้น", "คอร์ส", "ผู้ปกครอง", "สถานะ", ""]}>
+        <Table head={["รหัส", "ชื่อเล่น", "ชื่อ-นามสกุล", "ชั้น", "คอร์ส", "ผู้ปกครอง", "หมายเหตุ", "สถานะ", ""]}>
           {rows.map((s) => (
             <tr key={s.id}>
               <td className="font-mono">{s.code}</td>
@@ -257,6 +268,7 @@ export default function StudentsPage() {
               <td>
                 {s.parentName} {s.parentPhone}
               </td>
+              <td className="max-w-48 truncate text-xs text-gray-600" title={s.note ?? ""}>{s.note ?? ""}</td>
               <td>{s.active ? <Badge color="green">เรียนอยู่</Badge> : <Badge>พัก/ออก</Badge>}</td>
               <td className="flex gap-1">
                 <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, ...s, extraGrades: s.extraGrades ?? [], school: s.school ?? "", parentName: s.parentName ?? "", parentPhone: s.parentPhone ?? "" })}>
