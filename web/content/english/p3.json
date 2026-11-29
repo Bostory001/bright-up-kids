@@ -1,0 +1,164 @@
+{
+  "grade": 3,
+  "subject": "english",
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "Pre-test",
+      "order": 1,
+      "title": "Pre-test อังกฤษ ป.3",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "Pre-test คืออะไร",
+          "text": "Pre-test คือแบบทดสอบสั้น ๆ ก่อนเริ่มเรียน เพื่อให้ครูรู้ว่าน้องรู้อะไรแล้ว และควรเริ่มเรียนจากตรงไหน ไม่มีผิดไม่มีถูกในแง่ว่าเก่งหรือไม่เก่ง",
+          "example": "ข้อไหนไม่รู้ เดาได้เลย ไม่ต้องกลัว"
+        },
+        {
+          "title": "วิธีทำ",
+          "text": "อ่านโจทย์ให้จบ ดูตัวเลือกทั้ง 4 ข้อ แล้วเลือกคำตอบที่คิดว่าใช่ที่สุด กดปุ่ม 🔊 ฟังครูอ่านโจทย์ได้",
+          "example": "มี 12 ข้อ ใช้เวลาประมาณ 10 นาที"
+        },
+        {
+          "title": "ทำเสร็จแล้วได้อะไร",
+          "text": "พอทำจบ ระบบจะบอกคะแนน ครูจะดูผลเพื่อเลือกบทเรียนที่เหมาะกับน้องที่สุด",
+          "example": "ป.3 เน้น ไวยากรณ์พื้นฐาน คำถาม และอ่านประโยค"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "He ___ a student. (เขาเป็นนักเรียน)",
+          "choices": [
+            "am",
+            "are",
+            "be",
+            "is"
+          ],
+          "answerIndex": 3,
+          "explain": "กับ he/she/it ใช้ is: He is a student. ส่วน am ใช้กับ I, are ใช้กับ you/we/they"
+        },
+        {
+          "prompt": "They ___ playing football. (พวกเขากำลังเล่นฟุตบอล)",
+          "choices": [
+            "is",
+            "am",
+            "are",
+            "do"
+          ],
+          "answerIndex": 2,
+          "explain": "They เป็นพหูพจน์ ใช้ are + ...ing = กำลังทำ"
+        },
+        {
+          "prompt": "I ___ swim. (ฉันว่ายน้ำได้)",
+          "choices": [
+            "cans",
+            "can",
+            "am",
+            "is"
+          ],
+          "answerIndex": 1,
+          "explain": "can + กริยาช่อง 1 = สามารถ/ได้ ไม่ต้องเติม s: I can swim."
+        },
+        {
+          "prompt": "___ is your birthday? — It is in May.",
+          "choices": [
+            "When",
+            "Who",
+            "Where",
+            "What"
+          ],
+          "answerIndex": 0,
+          "explain": "ถามเวลา/วัน ใช้ When (เมื่อไร) ตอบ in May ส่วน Who = ใคร Where = ที่ไหน"
+        },
+        {
+          "prompt": "She ___ milk every day. (เธอดื่มนม ทุกวัน)",
+          "choices": [
+            "drink",
+            "drinking",
+            "drank",
+            "drinks"
+          ],
+          "answerIndex": 3,
+          "explain": "เธอ = she ประโยคบอกกิจวัตร ใช้ drinks (เติม s ตามประธาน he/she/it)"
+        },
+        {
+          "prompt": "ตรงข้ามกับ big คือ?",
+          "choices": [
+            "tall",
+            "long",
+            "small",
+            "fast"
+          ],
+          "answerIndex": 2,
+          "explain": "big (ใหญ่) ตรงข้ามกับ small (เล็ก) ส่วน tall = สูง long = ยาว fast = เร็ว"
+        },
+        {
+          "prompt": "Where is the book? — It is ___ the table. (บนโต๊ะ)",
+          "choices": [
+            "in",
+            "on",
+            "at",
+            "from"
+          ],
+          "answerIndex": 1,
+          "explain": "บนพื้นผิว ใช้ on: on the table ส่วน in = ใน at = ที่ from = จาก"
+        },
+        {
+          "prompt": "Tom has a dog. It is brown. สุนัขของ Tom สีอะไร?",
+          "choices": [
+            "brown",
+            "black",
+            "white",
+            "yellow"
+          ],
+          "answerIndex": 0,
+          "explain": "อ่านประโยค It is brown. It = dog จึงเป็นสีน้ำตาล (brown)"
+        },
+        {
+          "prompt": "Do you like fish? ตอบว่า \"ชอบ\" พูดว่า?",
+          "choices": [
+            "Yes, I am.",
+            "No, I can't.",
+            "Yes, it is.",
+            "Yes, I do."
+          ],
+          "answerIndex": 3,
+          "explain": "คำถามขึ้นต้นด้วย Do ตอบด้วย Yes, I do. (ชอบ) หรือ No, I don't."
+        },
+        {
+          "prompt": "ข้อไหนเรียงถูกต้อง?",
+          "choices": [
+            "Like I ice cream.",
+            "Ice I like cream.",
+            "I like ice cream.",
+            "Cream like I ice."
+          ],
+          "answerIndex": 2,
+          "explain": "ลำดับประโยคอังกฤษ: ประธาน + กริยา + กรรม = I like ice cream."
+        },
+        {
+          "prompt": "What time is it? ⏰ 3:00",
+          "choices": [
+            "It is three days.",
+            "It is three o'clock.",
+            "It is Monday.",
+            "It is three pens."
+          ],
+          "answerIndex": 1,
+          "explain": "ถามเวลา ตอบ It is ... o'clock. 3:00 = three o'clock"
+        },
+        {
+          "prompt": "My mother is a doctor. She works at a ___.",
+          "choices": [
+            "hospital",
+            "school",
+            "market",
+            "farm"
+          ],
+          "answerIndex": 0,
+          "explain": "doctor (แพทย์) ทำงานที่ hospital (โรงพยาบาล) ส่วน school = โรงเรียน market = ตลาด farm = ฟาร์ม"
+        }
+      ]
+    }
+  ]
+}

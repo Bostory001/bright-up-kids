@@ -1,0 +1,164 @@
+{
+  "grade": 1,
+  "subject": "english",
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "Pre-test",
+      "order": 1,
+      "title": "Pre-test อังกฤษ ป.1",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "Pre-test คืออะไร",
+          "text": "Pre-test คือแบบทดสอบสั้น ๆ ก่อนเริ่มเรียน เพื่อให้ครูรู้ว่าน้องรู้อะไรแล้ว และควรเริ่มเรียนจากตรงไหน ไม่มีผิดไม่มีถูกในแง่ว่าเก่งหรือไม่เก่ง",
+          "example": "ข้อไหนไม่รู้ เดาได้เลย ไม่ต้องกลัว"
+        },
+        {
+          "title": "วิธีทำ",
+          "text": "อ่านโจทย์ให้จบ ดูตัวเลือกทั้ง 4 ข้อ แล้วเลือกคำตอบที่คิดว่าใช่ที่สุด กดปุ่ม 🔊 ฟังครูอ่านโจทย์ได้",
+          "example": "มี 12 ข้อ ใช้เวลาประมาณ 10 นาที"
+        },
+        {
+          "title": "ทำเสร็จแล้วได้อะไร",
+          "text": "พอทำจบ ระบบจะบอกคะแนน ครูจะดูผลเพื่อเลือกบทเรียนที่เหมาะกับน้องที่สุด",
+          "example": "ป.1 เน้นตัวอักษร สี สัตว์ ตัวเลข"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "🐱 คำว่า cat แปลว่าอะไร?",
+          "choices": [
+            "หมา",
+            "แมว",
+            "นก",
+            "ปลา"
+          ],
+          "answerIndex": 1,
+          "explain": "cat อ่านว่า แคท แปลว่า แมว ส่วน dog = หมา, bird = นก, fish = ปลา"
+        },
+        {
+          "prompt": "ตัวอักษรตัวแรกของ Apple คือตัวไหน?",
+          "choices": [
+            "A",
+            "B",
+            "P",
+            "E"
+          ],
+          "answerIndex": 0,
+          "explain": "Apple ขึ้นต้นด้วย A (เอ) ส่วน B คือ Ball, P คือ Pen, E คือ Egg"
+        },
+        {
+          "prompt": "🔴 สีนี้ภาษาอังกฤษคืออะไร?",
+          "choices": [
+            "blue",
+            "green",
+            "yellow",
+            "red"
+          ],
+          "answerIndex": 3,
+          "explain": "🔴 คือสีแดง = red ส่วน blue = สีน้ำเงิน, green = สีเขียว, yellow = สีเหลือง"
+        },
+        {
+          "prompt": "Three คือเลขอะไร?",
+          "choices": [
+            "2",
+            "5",
+            "3",
+            "8"
+          ],
+          "answerIndex": 2,
+          "explain": "three = 3 ส่วน two = 2, five = 5, eight = 8"
+        },
+        {
+          "prompt": "ทักทายตอนเช้า พูดว่าอะไร?",
+          "choices": [
+            "Good night",
+            "Good morning",
+            "Goodbye",
+            "Thank you"
+          ],
+          "answerIndex": 1,
+          "explain": "Good morning = สวัสดีตอนเช้า ส่วน Good night = ราตรีสวัสดิ์ Goodbye = ลาก่อน Thank you = ขอบคุณ"
+        },
+        {
+          "prompt": "🍌 สิ่งนี้คืออะไร?",
+          "choices": [
+            "banana",
+            "apple",
+            "orange",
+            "mango"
+          ],
+          "answerIndex": 0,
+          "explain": "🍌 คือกล้วย = banana ส่วน apple = แอปเปิล orange = ส้ม mango = มะม่วง"
+        },
+        {
+          "prompt": "Hello! What is your name? ตอบว่าอย่างไร?",
+          "choices": [
+            "I am five.",
+            "I like cats.",
+            "Good night.",
+            "My name is Mimi."
+          ],
+          "answerIndex": 3,
+          "explain": "What is your name? แปลว่า คุณชื่ออะไร ตอบว่า My name is ... (ฉันชื่อ ...) ส่วน I am five บอกอายุ"
+        },
+        {
+          "prompt": "Eye คือส่วนไหนของร่างกาย?",
+          "choices": [
+            "หู",
+            "จมูก",
+            "ตา",
+            "ปาก"
+          ],
+          "answerIndex": 2,
+          "explain": "eye = ตา ส่วน ear = หู, nose = จมูก, mouth = ปาก"
+        },
+        {
+          "prompt": "🐶 dog ทำเสียงว่าอะไร (ภาษาไทย)?",
+          "choices": [
+            "เหมียว",
+            "โฮ่ง โฮ่ง",
+            "กุ๊ก กุ๊ก",
+            "ซี้ด ซี้ด"
+          ],
+          "answerIndex": 1,
+          "explain": "dog = หมา ร้อง โฮ่ง โฮ่ง ส่วนเหมียวคือแมว (cat)"
+        },
+        {
+          "prompt": "Seven คือเลขอะไร?",
+          "choices": [
+            "7",
+            "6",
+            "9",
+            "10"
+          ],
+          "answerIndex": 0,
+          "explain": "seven = 7 ส่วน six = 6, nine = 9, ten = 10"
+        },
+        {
+          "prompt": "ข้อไหนคือ ตัวอักษรเล็กของ B?",
+          "choices": [
+            "d",
+            "p",
+            "q",
+            "b"
+          ],
+          "answerIndex": 3,
+          "explain": "ตัวพิมพ์เล็กของ B คือ b ตัว d p q หน้าตาคล้ายกัน แต่เป็นคนละตัว"
+        },
+        {
+          "prompt": "Sit down, please. แปลว่าอะไร?",
+          "choices": [
+            "ยืนขึ้นด้วย",
+            "เปิดประตูด้วย",
+            "นั่งลงด้วยครับ/ค่ะ",
+            "เงียบ ๆ หน่อย"
+          ],
+          "answerIndex": 2,
+          "explain": "sit down = นั่งลง please = กรุณา ส่วน stand up = ยืนขึ้น"
+        }
+      ]
+    }
+  ]
+}

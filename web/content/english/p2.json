@@ -1,0 +1,164 @@
+{
+  "grade": 2,
+  "subject": "english",
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "Pre-test",
+      "order": 1,
+      "title": "Pre-test อังกฤษ ป.2",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "Pre-test คืออะไร",
+          "text": "Pre-test คือแบบทดสอบสั้น ๆ ก่อนเริ่มเรียน เพื่อให้ครูรู้ว่าน้องรู้อะไรแล้ว และควรเริ่มเรียนจากตรงไหน ไม่มีผิดไม่มีถูกในแง่ว่าเก่งหรือไม่เก่ง",
+          "example": "ข้อไหนไม่รู้ เดาได้เลย ไม่ต้องกลัว"
+        },
+        {
+          "title": "วิธีทำ",
+          "text": "อ่านโจทย์ให้จบ ดูตัวเลือกทั้ง 4 ข้อ แล้วเลือกคำตอบที่คิดว่าใช่ที่สุด กดปุ่ม 🔊 ฟังครูอ่านโจทย์ได้",
+          "example": "มี 12 ข้อ ใช้เวลาประมาณ 10 นาที"
+        },
+        {
+          "title": "ทำเสร็จแล้วได้อะไร",
+          "text": "พอทำจบ ระบบจะบอกคะแนน ครูจะดูผลเพื่อเลือกบทเรียนที่เหมาะกับน้องที่สุด",
+          "example": "ป.2 เน้นครอบครัว ผลไม้ ของใช้ ประโยคสั้น ๆ"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Mother คือใคร?",
+          "choices": [
+            "พ่อ",
+            "พี่สาว",
+            "แม่",
+            "ย่า"
+          ],
+          "answerIndex": 2,
+          "explain": "mother = แม่ ส่วน father = พ่อ, sister = พี่/น้องสาว, grandmother = ย่า/ยาย"
+        },
+        {
+          "prompt": "This is an ___. (🍎)",
+          "choices": [
+            "banana",
+            "apple",
+            "pencil",
+            "chair"
+          ],
+          "answerIndex": 1,
+          "explain": "🍎 คือแอปเปิล ประโยคเต็มคือ This is an apple. (ใช้ an เพราะขึ้นต้นด้วยเสียงสระ a)"
+        },
+        {
+          "prompt": "I ___ a book. (ฉันมีหนังสือหนึ่งเล่ม)",
+          "choices": [
+            "have",
+            "has",
+            "am",
+            "is"
+          ],
+          "answerIndex": 0,
+          "explain": "กับประธาน I ใช้ have ส่วน has ใช้กับ he/she/it"
+        },
+        {
+          "prompt": "Monday ถัดไปคือวันอะไร?",
+          "choices": [
+            "Sunday",
+            "Friday",
+            "Saturday",
+            "Tuesday"
+          ],
+          "answerIndex": 3,
+          "explain": "ลำดับวัน: Monday → Tuesday → Wednesday ... Tuesday คือวันอังคาร"
+        },
+        {
+          "prompt": "The cat is ___ the box. (แมวอยู่ใน กล่อง)",
+          "choices": [
+            "on",
+            "under",
+            "in",
+            "behind"
+          ],
+          "answerIndex": 2,
+          "explain": "in = ใน on = บน under = ใต้ behind = ข้างหลัง แมวอยู่ข้างใน = in"
+        },
+        {
+          "prompt": "two pens: ข้อไหนถูก?",
+          "choices": [
+            "two pen",
+            "two pens",
+            "two pens's",
+            "twos pen"
+          ],
+          "answerIndex": 1,
+          "explain": "มากกว่า 1 อัน เติม s ท้ายคำนาม = pens"
+        },
+        {
+          "prompt": "She is my ___. (เธอเป็นพี่สาวของฉัน)",
+          "choices": [
+            "sister",
+            "brother",
+            "father",
+            "uncle"
+          ],
+          "answerIndex": 0,
+          "explain": "sister = พี่/น้องสาว ส่วน brother = พี่/น้องชาย"
+        },
+        {
+          "prompt": "What color is the sky? ตอบอย่างไร?",
+          "choices": [
+            "It is red.",
+            "It is black.",
+            "It is pink.",
+            "It is blue."
+          ],
+          "answerIndex": 3,
+          "explain": "ท้องฟ้าตอนกลางวันสีฟ้า = blue ส่วน red = แดง black = ดำ pink = ชมพู"
+        },
+        {
+          "prompt": "ข้อไหนเป็นผลไม้?",
+          "choices": [
+            "table",
+            "shoe",
+            "mango",
+            "pencil"
+          ],
+          "answerIndex": 2,
+          "explain": "mango = มะม่วง เป็นผลไม้ ส่วน table = โต๊ะ shoe = รองเท้า pencil = ดินสอ"
+        },
+        {
+          "prompt": "How many? 🍎🍎🍎🍎🍎",
+          "choices": [
+            "four",
+            "five",
+            "six",
+            "three"
+          ],
+          "answerIndex": 1,
+          "explain": "นับได้ 5 ผล = five ส่วน four = 4, six = 6, three = 3"
+        },
+        {
+          "prompt": "ข้อไหนคือของใช้ในห้องเรียน?",
+          "choices": [
+            "ruler",
+            "spoon",
+            "pillow",
+            "towel"
+          ],
+          "answerIndex": 0,
+          "explain": "ruler = ไม้บรรทัด ใช้ในห้องเรียน ส่วน spoon = ช้อน pillow = หมอน towel = ผ้าเช็ดตัว"
+        },
+        {
+          "prompt": "I ___ happy. (ฉันมีความสุข)",
+          "choices": [
+            "is",
+            "are",
+            "be",
+            "am"
+          ],
+          "answerIndex": 3,
+          "explain": "กับ I ใช้ am: I am happy. ส่วน is ใช้กับ he/she/it, are ใช้กับ you/we/they"
+        }
+      ]
+    }
+  ]
+}
