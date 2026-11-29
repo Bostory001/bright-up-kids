@@ -4,159 +4,273 @@
   "lessons": [
     {
       "term": 1,
-      "unit": "Pre-test",
+      "unit": "Pre-test ภาษาอังกฤษ ป.1-3",
       "order": 1,
-      "title": "Pre-test อังกฤษ ป.3",
+      "title": "Pre-test อังกฤษ ป.1-3 ส่วนที่ 1: ไวยากรณ์ (ข้อ 1-8)",
       "topic": "Pre-test",
       "teach": [
         {
           "title": "Pre-test คืออะไร",
-          "text": "Pre-test คือแบบทดสอบสั้น ๆ ก่อนเริ่มเรียน เพื่อให้ครูรู้ว่าน้องรู้อะไรแล้ว และควรเริ่มเรียนจากตรงไหน ไม่มีผิดไม่มีถูกในแง่ว่าเก่งหรือไม่เก่ง",
-          "example": "ข้อไหนไม่รู้ เดาได้เลย ไม่ต้องกลัว"
+          "text": "แบบทดสอบก่อนเรียนของ Bright Up Kids เพื่อดูว่าน้องรู้ภาษาอังกฤษแค่ไหน ครูจะได้เลือกบทเรียนที่เหมาะ ข้อไหนไม่แน่ใจ เลือกคำตอบที่คิดว่าใกล้เคียงที่สุดได้เลย",
+          "example": "ทั้งชุดมี 20 ข้อ แบ่งเป็น 2 ส่วน ส่วนนี้คือข้อ 1-8"
         },
         {
           "title": "วิธีทำ",
-          "text": "อ่านโจทย์ให้จบ ดูตัวเลือกทั้ง 4 ข้อ แล้วเลือกคำตอบที่คิดว่าใช่ที่สุด กดปุ่ม 🔊 ฟังครูอ่านโจทย์ได้",
-          "example": "มี 12 ข้อ ใช้เวลาประมาณ 10 นาที"
+          "text": "อ่านประโยคให้จบ ดูช่องว่าง แล้วเลือกคำที่เติมได้ถูกที่สุดจาก 4 ตัวเลือก ดูคำบอกเวลา เช่น yesterday, last Christmas, at this moment ช่วยบอกว่าต้องใช้กริยาแบบไหน",
+          "example": "yesterday → อดีต · at this moment → กำลังทำอยู่"
         },
         {
-          "title": "ทำเสร็จแล้วได้อะไร",
-          "text": "พอทำจบ ระบบจะบอกคะแนน ครูจะดูผลเพื่อเลือกบทเรียนที่เหมาะกับน้องที่สุด",
-          "example": "ป.3 เน้น ไวยากรณ์พื้นฐาน คำถาม และอ่านประโยค"
+          "title": "ทำจบแล้ว",
+          "text": "พอทำจบระบบจะบอกคะแนนและเฉลยพร้อมคำอธิบายทุกข้อ แล้วทำส่วนที่ 2 (อ่านเรื่องแล้วตอบ) ต่อได้เลย",
+          "example": "ส่วนที่ 2: ข้อ 9-20"
         }
       ],
       "questions": [
         {
-          "prompt": "He ___ a student. (เขาเป็นนักเรียน)",
+          "prompt": "1. Listen to the birds! They ______________.",
           "choices": [
-            "am",
-            "are",
-            "be",
-            "is"
-          ],
-          "answerIndex": 3,
-          "explain": "กับ he/she/it ใช้ is: He is a student. ส่วน am ใช้กับ I, are ใช้กับ you/we/they"
-        },
-        {
-          "prompt": "They ___ playing football. (พวกเขากำลังเล่นฟุตบอล)",
-          "choices": [
-            "is",
-            "am",
-            "are",
-            "do"
-          ],
-          "answerIndex": 2,
-          "explain": "They เป็นพหูพจน์ ใช้ are + ...ing = กำลังทำ"
-        },
-        {
-          "prompt": "I ___ swim. (ฉันว่ายน้ำได้)",
-          "choices": [
-            "cans",
-            "can",
-            "am",
-            "is"
-          ],
-          "answerIndex": 1,
-          "explain": "can + กริยาช่อง 1 = สามารถ/ได้ ไม่ต้องเติม s: I can swim."
-        },
-        {
-          "prompt": "___ is your birthday? — It is in May.",
-          "choices": [
-            "When",
-            "Who",
-            "Where",
-            "What"
+            "are singing",
+            "will sing",
+            "sings",
+            "sing"
           ],
           "answerIndex": 0,
-          "explain": "ถามเวลา/วัน ใช้ When (เมื่อไร) ตอบ in May ส่วน Who = ใคร Where = ที่ไหน"
+          "explain": "Listen! = ฟังสิ แปลว่าเกิดขึ้นตอนนี้ ใช้ are + ...ing (are singing = กำลังร้อง) ส่วน will sing = จะร้อง, sings ใช้กับเอกพจน์ (He sings), sing ต้องมี are/will นำหน้า"
         },
         {
-          "prompt": "She ___ milk every day. (เธอดื่มนม ทุกวัน)",
+          "prompt": "2. Rosita ______________ her mother in the kitchen yesterday.",
           "choices": [
-            "drink",
-            "drinking",
-            "drank",
-            "drinks"
+            "will help",
+            "is helping",
+            "helps",
+            "helped"
           ],
           "answerIndex": 3,
-          "explain": "เธอ = she ประโยคบอกกิจวัตร ใช้ drinks (เติม s ตามประธาน he/she/it)"
+          "explain": "yesterday = เมื่อวาน เหตุการณ์จบไปแล้ว ใช้อดีต helped ส่วน will help = จะช่วย (อนาคต), is helping = กำลังช่วย, helps = ช่วยเป็นประจำ"
         },
         {
-          "prompt": "ตรงข้ามกับ big คือ?",
+          "prompt": "3. I ______________ my sister last Christmas.",
           "choices": [
-            "tall",
-            "long",
-            "small",
-            "fast"
+            "was seeing",
+            "have seen",
+            "didn't see",
+            "were seen"
           ],
           "answerIndex": 2,
-          "explain": "big (ใหญ่) ตรงข้ามกับ small (เล็ก) ส่วน tall = สูง long = ยาว fast = เร็ว"
+          "explain": "last Christmas = คริสต์มาสที่แล้ว (อดีต) ประโยคปฏิเสธอดีตใช้ didn't + กริยาช่อง 1 = didn't see ส่วน was seeing/have seen/were seen ใช้ไม่ถูกกับประโยคนี้"
         },
         {
-          "prompt": "Where is the book? — It is ___ the table. (บนโต๊ะ)",
+          "prompt": "4. Can I have ______________ oranges, please?",
           "choices": [
-            "in",
+            "any",
+            "some",
+            "a little",
+            "little"
+          ],
+          "answerIndex": 1,
+          "explain": "ประโยคขอ (Can I have ...?) ใช้ some กับนามนับได้พหูพจน์ ส่วน any ใช้ในประโยคปฏิเสธ/คำถามทั่วไป, a little และ little ใช้กับนามนับไม่ได้ (oranges นับได้)"
+        },
+        {
+          "prompt": "5. Do you have ______________ papayas?",
+          "choices": [
+            "any",
+            "some",
+            "a little",
+            "little"
+          ],
+          "answerIndex": 0,
+          "explain": "คำถามทั่วไป (Do you have ...?) ใช้ any กับนามนับได้พหูพจน์ ส่วน some มักใช้ในประโยคบอกเล่า/ประโยคขอ, a little/little ใช้กับนามนับไม่ได้ (papayas นับได้)"
+        },
+        {
+          "prompt": "6. Susan is nice, ______________?",
+          "choices": [
+            "is Susan",
+            "isn't Susan",
+            "is she",
+            "isn't she"
+          ],
+          "answerIndex": 3,
+          "explain": "คำถามท้าย (question tag) ประโยคบอกเล่า is → tag ปฏิเสธ isn't และใช้สรรพนามแทนชื่อ she จึงได้ isn't she? (Susan is nice, isn't she?)"
+        },
+        {
+          "prompt": "7. Frank is good ______________ English.",
+          "choices": [
+            "of",
             "on",
             "at",
-            "from"
-          ],
-          "answerIndex": 1,
-          "explain": "บนพื้นผิว ใช้ on: on the table ส่วน in = ใน at = ที่ from = จาก"
-        },
-        {
-          "prompt": "Tom has a dog. It is brown. สุนัขของ Tom สีอะไร?",
-          "choices": [
-            "brown",
-            "black",
-            "white",
-            "yellow"
-          ],
-          "answerIndex": 0,
-          "explain": "อ่านประโยค It is brown. It = dog จึงเป็นสีน้ำตาล (brown)"
-        },
-        {
-          "prompt": "Do you like fish? ตอบว่า \"ชอบ\" พูดว่า?",
-          "choices": [
-            "Yes, I am.",
-            "No, I can't.",
-            "Yes, it is.",
-            "Yes, I do."
-          ],
-          "answerIndex": 3,
-          "explain": "คำถามขึ้นต้นด้วย Do ตอบด้วย Yes, I do. (ชอบ) หรือ No, I don't."
-        },
-        {
-          "prompt": "ข้อไหนเรียงถูกต้อง?",
-          "choices": [
-            "Like I ice cream.",
-            "Ice I like cream.",
-            "I like ice cream.",
-            "Cream like I ice."
+            "under"
           ],
           "answerIndex": 2,
-          "explain": "ลำดับประโยคอังกฤษ: ประธาน + กริยา + กรรม = I like ice cream."
+          "explain": "good at = เก่งด้าน... (Frank is good at English = แฟรงก์เก่งภาษาอังกฤษ) ส่วน of/on/under ไม่ใช้กับ good ในความหมายนี้"
         },
         {
-          "prompt": "What time is it? ⏰ 3:00",
+          "prompt": "8. Water ______________ at 100°C.",
           "choices": [
-            "It is three days.",
-            "It is three o'clock.",
-            "It is Monday.",
-            "It is three pens."
+            "is boiling",
+            "will boil",
+            "boils",
+            "boil"
           ],
-          "answerIndex": 1,
-          "explain": "ถามเวลา ตอบ It is ... o'clock. 3:00 = three o'clock"
+          "answerIndex": 2,
+          "explain": "ความจริงทางวิทยาศาสตร์ ใช้ปัจจุบันง่าย: Water boils at 100°C (น้ำเดือดที่ 100 องศา) water เป็นเอกพจน์ จึงเติม s = boils"
+        }
+      ]
+    },
+    {
+      "term": 1,
+      "unit": "Pre-test ภาษาอังกฤษ ป.1-3",
+      "order": 2,
+      "title": "Pre-test อังกฤษ ป.1-3 ส่วนที่ 2: อ่านเรื่อง (ข้อ 9-20)",
+      "topic": "Pre-test",
+      "teach": [
+        {
+          "title": "เรื่องที่ 1: Dang (ตอนเช้า)",
+          "text": "On Saturday, Dang gets up at 9 o'clock. Then, he reads newspaper before he has breakfast in the kitchen at 9.30. After his breakfast, he phones his mother in Chonburi.",
+          "example": "อ่านแล้วตอบข้อ 9-11"
         },
         {
-          "prompt": "My mother is a doctor. She works at a ___.",
+          "title": "เรื่องที่ 1: Dang (ตอนบ่ายถึงเย็น)",
+          "text": "In the afternoon, at 3.00, Dang plays tennis with his sister and after that, they eat dinner at a restaurant. At 6.00, Dang swims for two hours and then he rides on a bike to his brother's house. They talk and listen to music together. Dang watches television in the evening and drinks a glass of soy milk. He goes to bed at 22.00.",
+          "example": "ข้อ 9-11 ถามเรื่อง Dang"
+        },
+        {
+          "title": "เรื่องที่ 2: Bangkok",
+          "text": "Bangkok is the capital of Thailand. There are many interesting places, such as Wat Prakaew, JJ market and Dusit Zoo. They are famous places in Thailand. People love to go there, especially Dusit zoo. Children like to see the animals. If you want to shopping, you have to go to JJ market.",
+          "example": "อ่านแล้วตอบข้อ 12-15 ส่วนข้อ 16-20 ไม่ต้องอ่านเรื่อง"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "9. Where does Dang have breakfast? (อ่านเรื่อง Dang ในการ์ดก่อนตอบ)",
           "choices": [
-            "hospital",
-            "school",
-            "market",
-            "farm"
+            "At his house.",
+            "At the restaurant.",
+            "At school.",
+            "At his friend's house."
           ],
           "answerIndex": 0,
-          "explain": "doctor (แพทย์) ทำงานที่ hospital (โรงพยาบาล) ส่วน school = โรงเรียน market = ตลาด farm = ฟาร์ม"
+          "explain": "ในเรื่องบอกว่า he has breakfast in the kitchen (กินอาหารเช้าในครัว) ครัวอยู่ในบ้าน จึงตอบ At his house."
+        },
+        {
+          "prompt": "10. Where does his mother live? (เรื่อง Dang)",
+          "choices": [
+            "In Bangkok.",
+            "In Chonburi",
+            "In Pattaya.",
+            "In Ubon Ratchathani."
+          ],
+          "answerIndex": 1,
+          "explain": "เรื่องบอกว่า he phones his mother in Chonburi (โทรหาแม่ที่ชลบุรี) แม่จึงอยู่ที่ Chonburi"
+        },
+        {
+          "prompt": "11. How long does Dang swim? (เรื่อง Dang)",
+          "choices": [
+            "One hour",
+            "Three hours",
+            "Two hours",
+            "Four hours"
+          ],
+          "answerIndex": 2,
+          "explain": "ในเรื่อง At 6.00, Dang swims for two hours = ว่ายน้ำ 2 ชั่วโมง (for + ระยะเวลา บอกว่านานเท่าไร)"
+        },
+        {
+          "prompt": "12. Bangkok is the ______________ of Thailand (เรื่อง Bangkok)",
+          "choices": [
+            "country",
+            "village",
+            "district",
+            "capital"
+          ],
+          "answerIndex": 3,
+          "explain": "ในเรื่อง Bangkok is the capital of Thailand = กรุงเทพฯ เป็นเมืองหลวงของประเทศไทย capital = เมืองหลวง ส่วน country = ประเทศ, village = หมู่บ้าน, district = เขต/อำเภอ"
+        },
+        {
+          "prompt": "13. Dusit zoo is in ______________ (เรื่อง Bangkok)",
+          "choices": [
+            "Bangkok",
+            "Trang",
+            "Nakhonsawon",
+            "Pathumtanee"
+          ],
+          "answerIndex": 0,
+          "explain": "เรื่องบอกว่ากรุงเทพฯ มีสถานที่น่าสนใจ เช่น Wat Prakaew, JJ market และ Dusit Zoo สวนสัตว์ดุสิตจึงอยู่ใน Bangkok"
+        },
+        {
+          "prompt": "14. What place isn't in Bangkok? (เรื่อง Bangkok)",
+          "choices": [
+            "Wat Prakaew",
+            "JJ market",
+            "Dusit Zoo",
+            "Saiyok Waterfall"
+          ],
+          "answerIndex": 3,
+          "explain": "Wat Prakaew, JJ market และ Dusit Zoo มีในกรุงเทพฯ ตามเรื่อง ส่วน Saiyok Waterfall (น้ำตกไทรโยค) ไม่ได้กล่าวถึงว่าอยู่ในกรุงเทพฯ จึงเป็นข้อที่ไม่ใช่"
+        },
+        {
+          "prompt": "15. What is the best title of this story? (เรื่อง Bangkok)",
+          "choices": [
+            "Interesting Places in Bangkok",
+            "Interesting Food in Bangkok",
+            "Interesting Fruits in Bangkok",
+            "Interesting Animals in Bangkok"
+          ],
+          "answerIndex": 0,
+          "explain": "เรื่องพูดถึงสถานที่น่าสนใจในกรุงเทพฯ (วัดพระแก้ว ตลาด JJ สวนสัตว์ดุสิต) ชื่อเรื่องที่เหมาะที่สุดคือ Interesting Places in Bangkok"
+        },
+        {
+          "prompt": "16. Q : How do you do?\nA : ______________",
+          "choices": [
+            "I am doing my homework.",
+            "How do you do?",
+            "I am fine.",
+            "How is everything?"
+          ],
+          "answerIndex": 1,
+          "explain": "How do you do? เป็นคำทักทายเวลาพบกันครั้งแรก ตอบด้วยประโยคเดียวกันคือ How do you do? ส่วน I am fine ใช้ตอบ How are you?"
+        },
+        {
+          "prompt": "17. Dang has 3 ______________.",
+          "choices": [
+            "child",
+            "childs",
+            "children",
+            "childes"
+          ],
+          "answerIndex": 2,
+          "explain": "child (เด็ก) เป็นพหูพจน์ไม่ปกติ ไม่เติม s แต่เปลี่ยนเป็น children"
+        },
+        {
+          "prompt": "18. I ate 2 ______________ yesterday. (ปลา 2 ตัว ชนิดเดียวกัน)",
+          "choices": [
+            "fish",
+            "fishs",
+            "fishes",
+            "fishies"
+          ],
+          "answerIndex": 0,
+          "explain": "fish เมื่อหมายถึงปลาชนิดเดียวกันหลายตัว รูปพหูพจน์เหมือนเอกพจน์ คือ fish (ถ้าปลาหลายชนิดจึงใช้ fishes) fishs/fishies ไม่มีในภาษาอังกฤษ"
+        },
+        {
+          "prompt": "19. Teachers ______________ students at this moment.",
+          "choices": [
+            "teach",
+            "taught",
+            "is teaching",
+            "are teaching"
+          ],
+          "answerIndex": 3,
+          "explain": "at this moment = ตอนนี้ ใช้ปัจจุบันกำลังทำ Teachers เป็นพหูพจน์ ใช้ are + ...ing = are teaching ส่วน is ใช้กับเอกพจน์"
+        },
+        {
+          "prompt": "20. Which word is not a part of body?",
+          "choices": [
+            "nosebridge",
+            "forehead",
+            "eyelid",
+            "calendar"
+          ],
+          "answerIndex": 3,
+          "explain": "nosebridge = สันจมูก, forehead = หน้าผาก, eyelid = เปลือกตา เป็นส่วนของร่างกาย ส่วน calendar = ปฏิทิน ไม่ใช่ส่วนของร่างกาย"
         }
       ]
     }
