@@ -11,7 +11,8 @@ interface Part {
   questions: { prompt: string; choices: string[]; passage?: { title?: string; text: string } }[];
 }
 
-const EMPTY = { nickname: "", fullName: "", grade: "3", school: "", targetSchool: "", parentName: "", phone: "" };
+const SUBJECT_LABEL: Record<string, string> = { english: "ภาษาอังกฤษ", math: "คณิตศาสตร์", science: "วิทยาศาสตร์" };
+const EMPTY = { nickname: "", fullName: "", subject: "english", grade: "3", school: "", targetSchool: "", parentName: "", phone: "" };
 const LABELS = ["ก", "ข", "ค", "ง"];
 
 // Pre-test อังกฤษ สำหรับน้องที่ยังไม่ได้เป็นนักเรียน — ไม่ต้องล็อกอิน · น้องไม่เห็นคะแนน ครูเป็นคนดูผลและติดต่อกลับ
@@ -20,7 +21,7 @@ export default function PretestPage() {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [session, setSession] = useState<{ submissionId: string; nickname: string; parts: Part[] } | null>(null);
+  const [session, setSession] = useState<{ submissionId: string; nickname: string; subject?: string; parts: Part[] } | null>(null);
   const [partIdx, setPartIdx] = useState(0);
   const [reading, setReading] = useState(true); // true = อ่านการ์ดก่อนเริ่มส่วนนี้
   const [qIdx, setQIdx] = useState(0);
@@ -34,7 +35,7 @@ export default function PretestPage() {
     setError("");
     setBusy(true);
     try {
-      const res = await api<{ submissionId: string; nickname: string; parts: Part[] }>("public/pretest/start", { ...form, grade: Number(form.grade), consent });
+      const res = await api<{ submissionId: string; nickname: string; subject?: string; parts: Part[] }>("public/pretest/start", { ...form, grade: Number(form.grade), consent });
       setSession(res);
       setPartIdx(0);
       setReading(false); // ข้อสอบเรียงข้อ 1-20 ต่อเนื่อง เรื่องให้อ่านอยู่ในโจทย์ข้อที่เกี่ยวข้อง
@@ -84,6 +85,9 @@ export default function PretestPage() {
           <div className="text-5xl">🎉</div>
           <h1 className="mt-2 text-xl font-bold">ส่งข้อสอบแล้ว เก่งมากน้อง{session.nickname}!</h1>
           <p className="mt-2 text-gray-600">ครูจะตรวจผลและติดต่อผู้ปกครองกลับ เพื่อแนะนำบทเรียนที่เหมาะกับน้องค่ะ</p>
+          <Button className="mt-4 w-full py-3 text-base" onClick={() => { setDone(false); setSession(null); setPartIdx(0); setQIdx(0); setAnswers([]); setSelected(null); setError(""); }}>
+            ทำวิชาอื่นต่อ (ข้อมูลเดิมไม่ต้องกรอกใหม่)
+          </Button>
         </Card>
       </main>
     );
@@ -115,7 +119,7 @@ export default function PretestPage() {
     const last = qIdx + 1 === part.questions.length;
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-28 sm:p-6">
-        <p className="text-sm font-bold text-gray-600">ข้อ {qIdx + 1} / {part.questions.length}</p>
+        <p className="text-sm font-bold text-gray-600">{SUBJECT_LABEL[form.subject]} · ข้อ {qIdx + 1} / {part.questions.length}</p>
         <div className="mt-1 h-2 overflow-hidden rounded-full bg-amber-100">
           <div className="h-full bg-amber-500" style={{ width: `${((qIdx + (selected !== null ? 1 : 0)) / part.questions.length) * 100}%` }} />
         </div>
@@ -153,10 +157,17 @@ export default function PretestPage() {
 
   return (
     <main className="mx-auto w-full max-w-md flex-1 p-6">
-      <h1 className="text-2xl font-bold text-amber-600">Pre-test ภาษาอังกฤษ</h1>
-      <p className="mt-1 text-gray-600">แบบทดสอบวัดระดับก่อนเรียน ใช้เวลาประมาณ 15–20 นาที ไม่ต้องกลัวผิด ข้อไหนไม่รู้เดาได้เลย ครูจะดูผลและแนะนำบทเรียนที่เหมาะกับน้อง</p>
+      <h1 className="text-2xl font-bold text-amber-600">Pre-test วัดระดับก่อนเรียน</h1>
+      <p className="mt-1 text-gray-600">เลือกวิชาที่อยากทดสอบ (ทำได้ทีละวิชา) ใช้เวลาประมาณ 15–30 นาทีต่อวิชา ไม่ต้องกลัวผิด ข้อไหนไม่รู้เดาได้เลย ครูจะดูผลและแนะนำบทเรียนที่เหมาะกับน้อง</p>
       <form onSubmit={start} className="mt-4 grid gap-3">
         <Card className="grid gap-3">
+          <Field label="วิชาที่ทดสอบ">
+            <Select value={form.subject} onChange={set("subject")}>
+              <option value="english">ภาษาอังกฤษ</option>
+              <option value="math">คณิตศาสตร์</option>
+              {Number(form.grade) >= 4 && <option value="science">วิทยาศาสตร์ (ป.4-6)</option>}
+            </Select>
+          </Field>
           <Field label="ชื่อเล่นน้อง">
             <Input value={form.nickname} onChange={set("nickname")} required />
           </Field>
@@ -164,7 +175,7 @@ export default function PretestPage() {
             <Input value={form.fullName} onChange={set("fullName")} />
           </Field>
           <Field label="ชั้นที่เรียนอยู่">
-            <Select value={form.grade} onChange={set("grade")}>
+            <Select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value, subject: Number(e.target.value) < 4 && form.subject === "science" ? "english" : form.subject })}>
               {[1, 2, 3, 4, 5, 6].map((g) => (
                 <option key={g} value={g}>ป.{g}</option>
               ))}

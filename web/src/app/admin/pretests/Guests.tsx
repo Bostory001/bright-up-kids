@@ -16,6 +16,7 @@ interface Guest {
   nickname: string;
   fullName: string;
   grade: number;
+  subject: string;
   school: string;
   targetSchool: string;
   parentName: string;
@@ -68,7 +69,7 @@ export function Guests() {
                     {r.school ? <div className="text-xs text-gray-500">{r.school}</div> : null}
                     {r.targetSchool ? <div className="text-xs font-bold text-amber-700">🎯 อยากสอบเข้า: {r.targetSchool}</div> : null}
                   </td>
-                  <td className="px-3 py-2">ป.{r.grade}</td>
+                  <td className="px-3 py-2">ป.{r.grade}<div className="text-xs text-gray-500">{({ english: "อังกฤษ", math: "คณิต", science: "วิทย์" } as Record<string, string>)[r.subject] ?? r.subject}</div></td>
                   <td className="px-3 py-2">
                     {r.parentName}
                     <div className="text-xs text-gray-500">{r.phone}</div>

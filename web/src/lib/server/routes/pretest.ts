@@ -2,13 +2,14 @@ import "server-only";
 import type { Exercise, Grade, Lead, PretestSubmission } from "../../types";
 import { OWNER, route, STAFF } from "../router";
 import type { Store } from "../store";
-import { HttpError, newId, nowIso, optStr, rateLimit, str, bkkDate } from "../util";
+import { HttpError, newId, nowIso, oneOf, optStr, rateLimit, str, bkkDate } from "../util";
 
 // ---------- Pre-test ผ่านลิงก์สาธารณะ /pretest ----------
 // น้องที่ยังไม่ได้เป็นนักเรียนก็ทำได้ · เก็บข้อมูลติดต่อ+คำตอบไว้ให้ครู · เด็กไม่เห็นคะแนนหรือเฉลย
 // ชุดข้อสอบ = ชุดวิชาอังกฤษที่หัวข้อ "Pre-test" ของชั้น ป.1 (ใช้กับ ป.1-3) หรือ ป.4 (ใช้กับ ป.4-6)
 
-const SUBJECT = "english" as const;
+const SUBJECTS = ["english", "math", "science"] as const; // ข้อสอบแฟรนไช: อังกฤษ/คณิต ป.1-6 · วิทย์ ป.4-6
+type PretestSubject = (typeof SUBJECTS)[number];
 const isPretest = (e: Pick<Exercise, "topic">) => e.topic === "Pre-test";
 
 function cleanPhone(v: unknown): string {
@@ -17,10 +18,10 @@ function cleanPhone(v: unknown): string {
   return phone;
 }
 
-async function partsFor(store: Store, grade: number): Promise<Exercise[]> {
+async function partsFor(store: Store, subject: PretestSubject, grade: number): Promise<Exercise[]> {
   const rep = grade <= 3 ? 1 : 4; // ข้อสอบแฟรนไชแบ่งเป็น 2 ระดับ: ป.1-3 และ ป.4-6
   return (await store.list<Exercise>("exercises"))
-    .filter((e) => e.subject === SUBJECT && isPretest(e) && e.grade === rep)
+    .filter((e) => e.subject === subject && isPretest(e) && e.grade === rep)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
@@ -29,7 +30,9 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
   if (body.consent !== true) throw new HttpError(400, "ต้องยินยอมให้สถาบันเก็บข้อมูลและติดต่อกลับก่อน");
   const grade = Number(body.grade);
   if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new HttpError(400, "ตอนนี้มีข้อสอบสำหรับ ป.1-ป.6");
-  const parts = await partsFor(store, grade);
+  const subject = oneOf(body.subject ?? "english", SUBJECTS, "วิชา") as PretestSubject;
+  if (subject === "science" && grade < 4) throw new HttpError(400, "วิทยาศาสตร์มีข้อสอบสำหรับ ป.4-ป.6");
+  const parts = await partsFor(store, subject, grade);
   if (!parts.length) throw new HttpError(404, "ยังไม่มีข้อสอบสำหรับชั้นนี้");
 
   const now = nowIso();
@@ -44,7 +47,7 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
     childNickname: nickname,
     grade: grade as Grade,
     source: "Pre-test ออนไลน์",
-    note: "ทำ Pre-test อังกฤษผ่านลิงก์ (ดูผลที่ ผล Pre-test)",
+    note: "ทำ Pre-test ออนไลน์ผ่านลิงก์ (ดูผลที่ ผล Pre-test)",
     status: "new",
     consentAt: now,
     createdAt: now,
@@ -58,7 +61,7 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
     targetSchool: optStr(body.targetSchool, 80),
     parentName,
     phone,
-    subject: SUBJECT,
+    subject,
     exerciseIds: parts.map((p) => p.id),
     answers: {},
     status: "started",
@@ -68,11 +71,15 @@ route("POST", "public/pretest/start", "public", async ({ store, body, req }) => 
     consentAt: now,
     createdAt: now,
   };
-  await store.set("leads", lead);
+  // น้องคนเดิม (เบอร์+ชื่อเล่นเดียวกัน) ทำหลายวิชา → ใช้ Lead เดิม ไม่สร้างซ้ำ
+  const existing = (await store.list<Lead>("leads")).find((l) => l.phone === phone && l.childNickname === nickname && l.source === lead.source);
+  if (existing) submission.leadId = existing.id;
+  else await store.set("leads", lead);
   await store.set("pretest_submissions", submission);
   return {
     submissionId,
     nickname,
+    subject,
     parts: parts.map((p) => ({
       exerciseId: p.id,
       title: p.title,
@@ -134,6 +141,7 @@ async function guestRows(store: Store) {
       nickname: s.nickname,
       fullName: s.fullName ?? "",
       grade: s.grade,
+      subject: s.subject,
       school: s.school ?? "",
       targetSchool: s.targetSchool ?? "",
       parentName: s.parentName,
