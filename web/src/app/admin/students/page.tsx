@@ -57,7 +57,7 @@ const EMPTY_EXTRAS: Extras = {
   englishName: "", birthDate: "", program: "", targetSchool: "",
   addressLine: "", subdistrict: "", district: "", province: "", postcode: "",
   lineId: "", facebook: "", source: "", formNo: "", note: "", parentName: "", parentPhone: "",
-  referredBy: "", referralDiscount: 500,
+  referredBy: "", referralDiscount: 200,
 };
 const EMPTY: Editing = { nickname: "", fullName: "", grade: 1, extraGrades: [], school: "", active: true, courseIds: [], pdpaConsent: false, ...EMPTY_EXTRAS };
 
@@ -319,12 +319,12 @@ export default function StudentsPage() {
                 {s.parentName} {s.parentPhone}
               </td>
               <td className="max-w-48 truncate text-xs text-gray-600" title={s.note ?? ""}>
-                {s.referredBy && <div className="text-amber-700">แนะนำโดย {s.referredBy} (ลด {s.referralDiscount ?? 500})</div>}
+                {s.referredBy && <div className="text-amber-700">แนะนำโดย {s.referredBy} (ลด {s.referralDiscount ?? 200})</div>}
                 {s.note ?? ""}
               </td>
               <td>{s.active ? <Badge color="green">เรียนอยู่</Badge> : <Badge>พัก/ออก</Badge>}</td>
               <td className="flex gap-1">
-                <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, ...s, referredBy: s.referredBy ?? "", referralDiscount: s.referralDiscount ?? 500, extraGrades: s.extraGrades ?? [], school: s.school ?? "", parentName: s.parentName ?? "", parentPhone: s.parentPhone ?? "" })}>
+                <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, ...s, referredBy: s.referredBy ?? "", referralDiscount: s.referralDiscount ?? 200, extraGrades: s.extraGrades ?? [], school: s.school ?? "", parentName: s.parentName ?? "", parentPhone: s.parentPhone ?? "" })}>
                   แก้ไข
                 </Button>
                 <Button variant="ghost" onClick={() => showSchedule(s)}>

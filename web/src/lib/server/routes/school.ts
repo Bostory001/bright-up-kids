@@ -49,7 +49,7 @@ function studentExtras(body: Ctx["body"]) {
     formNo: optStr(body.formNo, 20),
     note: optStr(body.note, 500),
     referredBy: optStr(body.referredBy, 100),
-    referralDiscount: optStr(body.referredBy, 100) ? num(body.referralDiscount === "" || body.referralDiscount == null ? 500 : body.referralDiscount, "ส่วนลดแนะนำเพื่อน", 0, 100000) : undefined,
+    referralDiscount: optStr(body.referredBy, 100) ? num(body.referralDiscount === "" || body.referralDiscount == null ? 200 : body.referralDiscount, "ส่วนลดแนะนำเพื่อน", 0, 100000) : undefined,
   };
 }
 
