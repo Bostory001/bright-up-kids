@@ -146,6 +146,8 @@ interface Run {
   feedback: { picked: number; correct: boolean; answerIndex: number; explain?: string } | null;
 }
 interface Result {
+  /** Pre-test: ไม่มีคะแนน/เฉลยฝั่งเด็ก */
+  pretest?: boolean;
   exerciseId: string;
   mini: boolean;
   title: string;
@@ -373,7 +375,16 @@ export default function PlayPage() {
     act(async () => {
       if (!run || run.feedback || run.selected === null) return;
       const choice = run.selected;
-      const res = await api<{ correct: boolean; answerIndex: number; explain?: string }>("play/answer", { attemptId: run.attemptId, index: run.index, choice });
+      const res = await api<{ correct: boolean; answerIndex: number; explain?: string; pretest?: boolean }>("play/answer", { attemptId: run.attemptId, index: run.index, choice });
+      if (res.pretest) {
+        // Pre-test: ไม่เฉลย ไปข้อต่อไปเลย ข้อสุดท้ายส่งข้อสอบ ครูจะเป็นคนดูผล
+        if (run.index + 1 < run.questions.length) return setRun({ ...run, index: run.index + 1, selected: null, feedback: null });
+        const outcome = await api("play/finish", { attemptId: run.attemptId });
+        setResult({ ...outcome, pretest: true, exerciseId: run.exerciseId, mini: false, title: run.title, review: [] });
+        setRun(null);
+        home.reload();
+        return;
+      }
       const question = run.questions[run.index];
       setRun({ ...run, feedback: { picked: choice, ...res }, review: [...run.review, {
         prompt: question.prompt,
@@ -430,6 +441,17 @@ export default function PlayPage() {
   const shown = visibleExercises(h.exercises, subject, filter, search);
 
   // ---------- สรุปผล ----------
+  if (result?.pretest) {
+    return (
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4 p-6 text-center">
+        <p className="text-6xl" aria-hidden="true">✅</p>
+        <h1 className="text-2xl font-bold">ส่งข้อสอบแล้ว เก่งมาก!</h1>
+        <p className="text-sm font-bold text-gray-600">{result.title}</p>
+        <p className="text-lg text-gray-700">ครูจะตรวจผลแล้วแจ้งน้องภายหลัง ถ้ายังมีส่วนอื่นของ Pre-test อยู่ ทำต่อได้เลย</p>
+        <button onClick={() => { setResult(null); setError(""); }} className={BIG + " w-full bg-amber-500 text-gray-950"}>กลับไปเลือกชุด</button>
+      </main>
+    );
+  }
   if (result) {
     return (
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4 p-6 text-center">

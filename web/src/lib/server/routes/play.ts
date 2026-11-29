@@ -20,6 +20,8 @@ import { bkkDate, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../u
 const STUDENT = ["student"] as const;
 // รายชื่อวิชาอยู่ที่ lib/grade.ts ที่เดียว (SUBJECT_KEYS)
 const SLOTS: AvatarSlot[] = ["background", "outfit", "hat", "pet"];
+// Pre-test (ชุดที่หัวข้อ = "Pre-test"): เด็กไม่เห็นเฉลย/คะแนน ไม่ได้ XP — ผลเก็บไว้ให้ครูดูที่ /admin/pretests
+const isPretest = (e: Pick<Exercise, "topic">) => e.topic === "Pre-test";
 const MAX_RUN_SECONDS = 30 * 60; // กันเปิดทิ้งไว้แล้วเวลาวิ่งจนชนลิมิต
 
 async function getProfile(store: Store, studentId: string): Promise<PlayerProfile> {
@@ -216,6 +218,7 @@ route("GET", "play/home", STUDENT, async (ctx) => {
     dailyLimitQuestions: settings.dailyLimitQuestions,
     today,
     recentAttempts: [...attempts]
+      .filter((a) => { const e = exercises.find((x) => x.id === a.exerciseId); return !(e && isPretest(e)); })
       .sort((a, b) => (b.finishedAt ?? b.startedAt).localeCompare(a.finishedAt ?? a.startedAt) || b.id.localeCompare(a.id))
       .slice(0, 10)
       .map((a) => ({
@@ -242,7 +245,7 @@ route("GET", "play/home", STUDENT, async (ctx) => {
         unit: e.unit ?? null,
         order: e.order ?? null,
         hasTeach: Boolean(e.teach?.length),
-        best: mine.length ? Math.max(...mine.map((a) => a.correct)) : null,
+        best: !isPretest(e) && mine.length ? Math.max(...mine.map((a) => a.correct)) : null,
       };
     }),
     achievements: ACHIEVEMENTS.map((a) => ({ ...omit(a, ["check"]), done: profile.achievementIds.includes(a.id) })),
@@ -316,6 +319,7 @@ route("POST", "play/answer", STUDENT, async (ctx) => {
     return a;
   });
   if (!saved) throw new HttpError(400, "ข้อนี้ตอบไปแล้ว");
+  if (isPretest(exercise!)) return { pretest: true }; // บันทึกคำตอบอย่างเดียว ไม่เฉลย
   return { correct: choice === question.answerIndex, answerIndex: question.answerIndex, explain: question.explain };
 });
 
@@ -340,6 +344,11 @@ route("POST", "play/finish", STUDENT, async (ctx) => {
 
   const correct = closed.answers.filter((ans, i) => ans === exercise.questions[closed.questionOrder?.[i] ?? i]?.answerIndex).length;
   const durationSec = Math.min(MAX_RUN_SECONDS, Math.max(0, Math.round((Date.parse(finishedAt) - Date.parse(closed.startedAt)) / 1000)));
+  if (isPretest(exercise)) {
+    // Pre-test: เก็บคำตอบ+คะแนนไว้ให้ครู ไม่ให้ XP/เหรียญ ไม่กระทบสตรีค และไม่ส่งคะแนนกลับไปที่เครื่องเด็ก
+    await ctx.store.set("attempts", { ...closed, correct, durationSec, counted: false, xpEarned: 0, coinsEarned: 0 });
+    return { pretest: true, total: closed.total };
+  }
   const today = bkkDate();
 
   const settings = await getSettings(ctx.store);
@@ -362,6 +371,39 @@ route("POST", "play/finish", STUDENT, async (ctx) => {
     newAchievements: ACHIEVEMENTS.filter((a) => run.newAchievementIds.includes(a.id)).map((a) => ({ name: a.name, emoji: a.emoji })),
     newItems: AVATAR_ITEMS.filter((i) => run.newItemIds.includes(i.id)).map((i) => ({ name: i.name, emoji: i.emoji })),
   };
+});
+
+// ผล Pre-test ของนักเรียนทุกคน — ครูดูและประเมิน (เด็กไม่เห็น)
+route("GET", "admin/pretests", STAFF, async ({ store }) => {
+  const [attempts, students, exercises] = await Promise.all([store.list<Attempt>("attempts", { status: "finished" }), store.list<Student>("students"), store.list<Exercise>("exercises")]);
+  const exMap = new Map(exercises.filter(isPretest).map((e) => [e.id, e]));
+  const stMap = new Map(students.map((s) => [s.id, s]));
+  const rows = attempts
+    .filter((a) => exMap.has(a.exerciseId) && stMap.has(a.studentId))
+    .sort((a, b) => (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""))
+    .map((a) => {
+      const e = exMap.get(a.exerciseId)!;
+      const st = stMap.get(a.studentId)!;
+      return {
+        id: a.id,
+        studentId: st.id,
+        code: st.code,
+        nickname: st.nickname,
+        grade: st.grade,
+        exerciseId: e.id,
+        title: e.title,
+        subject: e.subject,
+        date: a.date,
+        correct: a.correct,
+        total: a.total,
+        durationSec: a.durationSec,
+        items: a.answers.map((picked, i) => {
+          const q = e.questions[a.questionOrder?.[i] ?? i];
+          return { prompt: q.prompt, picked: picked === null ? "-" : q.choices[picked], correctAnswer: q.choices[q.answerIndex], correct: picked === q.answerIndex };
+        }),
+      };
+    });
+  return { rows };
 });
 
 route("POST", "play/equip", STUDENT, async (ctx) => {
