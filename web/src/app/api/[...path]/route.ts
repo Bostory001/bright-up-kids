@@ -6,6 +6,7 @@ import "@/lib/server/routes/parent";
 import "@/lib/server/routes/reports";
 import "@/lib/server/routes/ai";
 import "@/lib/server/routes/extras";
+import "@/lib/server/routes/pretest";
 import "@/lib/server/routes/finance";
 import "@/lib/server/routes/assessments";
 import "@/lib/server/routes/calendar";

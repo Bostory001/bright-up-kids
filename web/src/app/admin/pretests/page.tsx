@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { Badge, Button, ErrorText, Table } from "@/components/ui";
 import { api, todayStr, useLoad } from "@/lib/client/api";
 import { gradeLabel } from "@/lib/grade";
+import { Guests } from "./Guests";
 import type { Subject } from "@/lib/types";
 
 interface Item {
@@ -92,6 +93,7 @@ export default function PretestsPage() {
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-bold">ผล Pre-test</h1>
+      <h2 className="text-xl font-bold">นักเรียนในระบบ</h2>
       <p className="text-sm text-gray-600">
         น้องทำ Pre-test แล้วระบบ<b>ไม่แสดงคะแนนหรือเฉลยให้น้อง</b> เก็บคำตอบไว้ที่นี่ให้ครูดูและประเมิน · ข้อสอบหลายส่วนรวมคะแนนให้เป็นชุดเดียวต่อน้อง (ใช้รอบล่าสุดของแต่ละส่วน)
       </p>
@@ -155,6 +157,7 @@ export default function PretestsPage() {
           })}
         </Table>
       )}
+      <Guests />
     </div>
   );
 }

@@ -513,6 +513,37 @@ export interface Lead {
 }
 
 /**
+ * ผล Pre-test ของน้องที่ทำผ่านลิงก์สาธารณะ /pretest (อาจยังไม่ได้เป็นนักเรียน) — เด็กไม่เห็นคะแนน ครูดูและประเมิน
+ * เก็บข้อมูลติดต่อไว้ติดตาม และสร้าง Lead ให้อัตโนมัติ
+ * @collection pretest_submissions
+ */
+export interface PretestSubmission {
+  id: string;
+  nickname: string;
+  fullName?: string;
+  grade: Grade;
+  school?: string;
+  parentName: string;
+  phone: string;
+  subject: Subject;
+  /** ชุดข้อสอบที่ให้ทำ (เรียงตามส่วน) */
+  exerciseIds: string[];
+  /** คำตอบรายส่วน: exerciseId → ตัวเลือกที่เลือกแต่ละข้อ (null = ข้าม) */
+  answers: Record<string, (number | null)[]>;
+  status: "started" | "finished";
+  correct: number;
+  total: number;
+  /** ความเห็นครู */
+  teacherNote?: string;
+  /** Lead ที่สร้างให้อัตโนมัติ */
+  leadId?: string;
+  /** ผู้ปกครองยินยอมให้เก็บข้อมูลและติดต่อกลับ */
+  consentAt: string;
+  createdAt: string;
+  finishedAt?: string;
+}
+
+/**
  * นัดเรียนชดเชยของคาบที่ขาด/ลา (id = attendanceId)
  * @collection makeups
  */
