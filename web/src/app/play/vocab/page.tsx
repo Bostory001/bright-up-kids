@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { HSK1_EXAMPLES } from "@/lib/hsk1-examples";
+import { speakZh } from "@/lib/speak-zh";
 import { HSK1_LESSONS } from "@/lib/hsk1-words";
 
 // คลังคำศัพท์จีน (Vocab Explorer) — เปิดดู ค้นหา ฟังเสียง ทำเครื่องหมาย "รู้แล้ว" ได้ทุกระดับ HSK
@@ -30,20 +31,6 @@ const LEVELS: { id: string; label: string; words: Entry[] | null }[] = [
 const KNOWN_KEY = "buk-vocab-known";
 const noTone = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const plain = (zh: string) => zh.replace(/（.*?）/g, "");
-
-function speakZh(text: string) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(plain(text));
-    u.lang = "zh-CN";
-    u.rate = 0.8;
-    const v = s.getVoices().find((x) => x.lang.toLowerCase().replace("_", "-").startsWith("zh-cn"));
-    if (v) u.voice = v;
-    s.speak(u);
-  } catch { /* เครื่องไม่มีเสียงจีนก็แค่ไม่ดัง */ }
-}
 
 export default function VocabPage() {
   const [levelId, setLevelId] = useState("hsk1");
