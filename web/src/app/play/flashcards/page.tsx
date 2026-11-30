@@ -43,6 +43,13 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
   const card = queue[0];
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // ปุ่มลัดคีย์บอร์ดทั้งหน้า: ← ยังไม่จำ · → จำได้ · Space/Enter พลิก
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keyHandler.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
   function answer(gotIt: boolean) {
     setFlipped(false);
@@ -96,11 +103,15 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
       if (moved.current < 6) flip(); // แตะเฉย ๆ = พลิก
     }
   }
-  function onKey(e: React.KeyboardEvent) {
+  function onKey(e: { key: string; target?: EventTarget | null; preventDefault: () => void }) {
+    const t = e.target as HTMLElement | null;
+    if (t && /^(INPUT|TEXTAREA|SELECT|A)$/.test(t.tagName)) return;
+    if (t?.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return; // ให้ปุ่มทำงานของมันเอง
     if (e.key === "ArrowRight") { e.preventDefault(); commit(true); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); commit(false); }
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
   }
+  useEffect(() => { keyHandler.current = onKey; });
 
   const offset = exit === "right" ? 700 : exit === "left" ? -700 : dx;
   const tilt = offset / 18;
@@ -116,7 +127,7 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
   const thSide = card && <span className="text-3xl font-bold leading-snug text-gray-900">{card.th}</span>;
 
   return (
-    <div className="mx-auto grid max-w-xl gap-4 p-4">
+    <div className="mx-auto grid max-w-xl gap-4 overflow-x-clip p-4">
       <button onClick={onBack} className="justify-self-start text-sky-800 underline">← เลือกบทอื่น</button>
       <div className="flex items-end justify-between gap-2">
         <h1 className="text-xl font-bold">{title}</h1>
@@ -152,7 +163,6 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
-              onKeyDown={onKey}
               className="absolute inset-0 cursor-grab outline-none focus-visible:ring-4 focus-visible:ring-sky-500 active:cursor-grabbing"
               style={{
                 transform: `translateX(${offset}px) rotate(${tilt}deg)`,
