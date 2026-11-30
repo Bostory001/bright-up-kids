@@ -232,6 +232,21 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
 
 export default function FlashcardsPage() {
   const [pick, setPick] = useState<number | "all" | null>(null);
+  const [custom, setCustom] = useState<Card[] | null>(null);
+
+  useEffect(() => {
+    // ชุดการ์ดที่สร้างจากคลังคำศัพท์ (เก็บในเครื่องนี้) — เปิดด้วย ?deck=custom
+    try {
+      if (new URLSearchParams(window.location.search).get("deck") !== "custom") return;
+      const raw = JSON.parse(localStorage.getItem("buk-custom-deck") ?? "[]") as Card[];
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (Array.isArray(raw) && raw.length > 0) setCustom(raw);
+    } catch { /* ไม่มีชุดที่บันทึกไว้ = แสดงหน้าเลือกบทตามปกติ */ }
+  }, []);
+
+  if (custom) {
+    return <Deck key="custom" title={`ชุดที่เลือก (${custom.length} คำ)`} words={custom} onBack={() => { setCustom(null); window.history.replaceState(null, "", "/play/flashcards"); }} />;
+  }
 
   if (pick !== null) {
     const lessons = pick === "all" ? HSK1_LESSONS : [HSK1_LESSONS[pick]];
