@@ -42,6 +42,12 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
   const total = words.length;
   const card = queue[0];
 
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  // เปิดไพ่ใบใหม่ด้านจีน = ออกเสียงให้เลย (ด้านไทยไม่อ่าน เพราะจะเฉลยคำตอบ)
+  useEffect(() => {
+    if (autoSpeak && front === "zh" && card) speakZh(card.zh);
+  }, [card, front, autoSpeak]);
+
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   // ปุ่มลัดคีย์บอร์ดทั้งหน้า: ← ยังไม่จำ · → จำได้ · Space/Enter พลิก
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -144,6 +150,7 @@ function Deck({ title, words, onBack }: { title: string; words: Card[]; onBack: 
           <div className="flex items-center justify-between text-sm font-bold">
             <span className="rounded-full bg-white px-3 py-2 shadow-sm">จำได้ {known} · เหลือ {queue.length} คำ</span>
             <span className="flex gap-2">
+              <button onClick={() => setAutoSpeak(!autoSpeak)} aria-pressed={autoSpeak} className="min-h-10 rounded-full bg-white px-3 shadow-sm">{autoSpeak ? "🔊 อ่านอัตโนมัติ" : "🔇 ปิดเสียงอัตโนมัติ"}</button>
               <button onClick={() => { setFront(front === "zh" ? "th" : "zh"); setFlipped(false); }} className="min-h-10 rounded-full bg-white px-3 shadow-sm" aria-label="สลับด้านหน้าไพ่">🔄 หน้า: {front === "zh" ? "จีน" : "ไทย"}</button>
               <button onClick={() => { setQueue((q) => shuffled(q)); setFlipped(false); }} className="min-h-10 rounded-full bg-white px-3 shadow-sm" aria-label="สุ่มลำดับไพ่">🔀</button>
             </span>

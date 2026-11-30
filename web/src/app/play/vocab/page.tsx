@@ -96,6 +96,12 @@ export default function VocabPage() {
     for (const w of rows) for (const r of new Set(chars(w).map((c) => RADICAL[c]).filter(Boolean))) m.set(r, [...(m.get(r) ?? []), w]);
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
   }, [rows]);
+  // ความหมายของอักษรเดี่ยว (ถ้าอักษรนั้นเป็นคำในรายการเอง) ใช้แสดงในชิปส่วนประกอบ
+  const single = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const w of all) if ([...plain(w.zh)].length === 1) m.set(plain(w.zh), w.th.split(/[,/;（(]/)[0].trim());
+    return m;
+  }, [all]);
   const topics = HSK1_LESSONS.map((l) => ({ unit: l.unit, n: l.words.length }));
   const groups: { key: string; title: string; ws: Entry[] }[] =
     view === "root" ? rootGroups.map(([c, ws]) => ({ key: c, title: `${c} · ${ws.length} คำ`, ws }))
@@ -208,6 +214,15 @@ export default function VocabPage() {
                       </button>
                       <button onClick={() => speakZh(w.zh)} aria-label={`ฟังเสียง ${plain(w.zh)}`} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-lg">🔊</button>
                     </div>
+                    {plain(w.zh).length > 1 && (
+                      <div className="flex flex-wrap gap-1.5 px-3 pb-2 pl-14" aria-label="ส่วนประกอบของคำ">
+                        {chars(w).map((c) => (
+                          <button key={c} onClick={() => { setQ(c); setView("root"); window.scrollTo({ top: 0, behavior: "smooth" }); }} title="ดูคำอื่นที่มีอักษรนี้" className="rounded-lg border border-red-200 bg-red-50 px-2 py-0.5 text-sm">
+                            <b className="text-base">{c}</b>{RADICAL[c] && <span className="ml-1 text-xs text-gray-500">{RADICAL[c]}</span>}{single.get(c) && <span className="ml-1 text-xs text-red-900">{single.get(c)}</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {open === w.zh + w.py && (
                       <div className="mx-3 mb-3 grid gap-1 rounded-xl bg-amber-50 p-3 text-sm">
                         <p>หมวด: <b>{w.unit}</b></p>
