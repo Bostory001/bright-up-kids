@@ -4,17 +4,11 @@ import { findConflicts } from "../../timetable";
 import type { AppUser, Attendance, Budget, Course, Enrollment, Expense, ExpenseCategory, Invoice, Receipt, SupplyItem, SupplyMove } from "../../types";
 import { type Ctx, OWNER, route, STAFF } from "../router";
 import { getSettings } from "../settings";
-import { bkkDate, dateStr, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../util";
+import { monthParam, bkkDate, dateStr, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../util";
 
 // ---------- รายจ่ายของสถาบัน + กำไรขาดทุน ----------
 // ค่าใช้จ่ายดำเนินงาน (ค่าเช่า ค่าจ้างครู RF) และของใช้เบ็ดเตล็ด (กระดาษ ทิชชู น้ำดื่ม) อยู่ collection เดียว
 // แยกด้วย kind เพื่อไม่ให้รายงานนับซ้ำ · รูปใบเสร็จแยกไว้ที่ collection receipts
-
-function monthParam(v: string | null): string {
-  if (!v) return bkkDate().slice(0, 7);
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) throw new HttpError(400, "เดือนไม่ถูกต้อง");
-  return v;
-}
 
 // รับค่าจากฟอร์ม → Expense ที่ตรวจแล้ว · ของใช้เบ็ดเตล็ดคิดยอดจาก จำนวน × ราคาต่อหน่วย
 function readExpense(body: Record<string, unknown>): Omit<Expense, "id" | "createdBy" | "createdAt" | "hasReceipt"> {

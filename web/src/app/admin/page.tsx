@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Card, ErrorText } from "@/components/ui";
-import { useLoad } from "@/lib/client/api";
+import { useState } from "react";
+import { useMe } from "@/components/me";
+import { Button, Card, ErrorText } from "@/components/ui";
+import { monthTh, shiftMonth, useLoad } from "@/lib/client/api";
 
 export default function DashboardPage() {
-  const { data: d, error } = useLoad("admin/dashboard");
+  const { me } = useMe();
+  const [month, setMonth] = useState("");
+  const { data: d, error } = useLoad(`admin/dashboard${month ? `?month=${month}` : ""}`);
   if (error) return <ErrorText>{error}</ErrorText>;
   if (!d) return <p className="text-gray-500">กำลังโหลด...</p>;
 
@@ -15,24 +19,39 @@ export default function DashboardPage() {
     { href: "/admin/invoices", label: "สลิปรอตรวจ", value: d.slipsToCheck, unit: "ใบ", alert: d.slipsToCheck > 0 },
     { href: "/admin/invoices", label: `ค้างชำระ ${d.unpaidCount} ใบ`, value: d.unpaidAmount.toLocaleString(), unit: "บาท" },
     { href: "/admin/rewards", label: "ของรางวัลรอส่งมอบ", value: d.pendingRedemptions, unit: "รายการ", alert: d.pendingRedemptions > 0 },
-    { href: "/admin/rewards", label: "งบของรางวัลเดือนนี้", value: `${d.rewardSpent.toLocaleString()} / ${d.rewardBudget.toLocaleString()}`, unit: "บาท" },
+    { href: "/admin/rewards", label: "งบของรางวัล", value: `${d.rewardSpent.toLocaleString()} / ${d.rewardBudget.toLocaleString()}`, unit: "บาท" },
   ];
-  // การเงินเดือนนี้ — รายรับ − รายจ่าย − royalty (คิดฝั่ง server ที่ lib/finance.ts)
+  // การเงินของเดือนที่เลือก — รายรับ − รายจ่าย − royalty (คิดฝั่ง server ที่ lib/finance.ts)
   const f = d.finance;
   const money = [
-    { href: "/admin/invoices", label: "รายรับค่าเรียนเดือนนี้", value: f.revenue, color: "text-green-700" },
-    { href: "/admin/expenses", label: "รายจ่ายเดือนนี้ (รวมของใช้)", value: f.expense, color: "" },
-    { href: "/admin/expenses", label: "กำไรประมาณการเดือนนี้", value: f.profit, color: f.profit >= 0 ? "text-green-700" : "text-red-600" },
+    { href: "/admin/invoices", label: "รายรับค่าเรียน", value: f.revenue, color: "text-green-700" },
+    { href: "/admin/expenses", label: "รายจ่าย (รวมของใช้)", value: f.expense, color: "" },
+    { href: "/admin/expenses", label: "กำไรประมาณการ", value: f.profit, color: f.profit >= 0 ? "text-green-700" : "text-red-600" },
   ];
   const budget = d.budget;
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">ภาพรวม</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">ภาพรวม</h1>
+        <div className="flex items-center gap-2">
+          {me.role === "owner" && (
+            <Button variant="ghost" aria-label="เดือนก่อน" onClick={() => setMonth(shiftMonth(d.month, -1))}>
+              ‹
+            </Button>
+          )}
+          <span className="min-w-28 text-center font-semibold">{monthTh(d.month)}</span>
+          {me.role === "owner" && (
+            <Button variant="ghost" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(d.month, 1))}>
+              ›
+            </Button>
+          )}
+        </div>
+      </div>
       {budget && (budget.overCount > 0 || budget.warnCount > 0) && (
         <Link href="/admin/budget">
           <Card className={`mb-3 border-2 ${budget.overCount ? "border-red-300" : "border-amber-300"}`}>
             <b className={budget.overCount ? "text-red-700" : "text-amber-700"}>
-              {budget.overCount > 0 ? `เดือนนี้เกินงบ ${budget.overCount} หมวด` : `เดือนนี้ใกล้เต็มงบ ${budget.warnCount} หมวด`}
+              {budget.overCount > 0 ? `เกินงบ ${budget.overCount} หมวด` : `ใกล้เต็มงบ ${budget.warnCount} หมวด`}
             </b>
             <div className="text-sm text-gray-600">
               {budget.lines

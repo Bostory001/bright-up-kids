@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Input } from "@/components/ui";
-import { api, useLoad } from "@/lib/client/api";
+import { api, monthTh, shiftMonth, useLoad } from "@/lib/client/api";
 import type { BudgetStatus, MonthSummary } from "@/lib/finance";
 import type { ExpenseCategory, ExpenseKind } from "@/lib/types";
 
@@ -17,14 +17,6 @@ interface Data {
 }
 
 const baht = (n: number) => n.toLocaleString("th-TH", { maximumFractionDigits: 0 });
-const monthTh = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString("th-TH", { month: "long", year: "numeric" });
-
-function shiftMonth(month: string, by: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + by, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
 export default function BudgetPage() {
   const [month, setMonth] = useState("");
   const { data, error, reload } = useLoad<Data>(`admin/budget${month ? `?month=${month}` : ""}`);

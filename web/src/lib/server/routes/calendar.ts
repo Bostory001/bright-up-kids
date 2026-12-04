@@ -3,16 +3,10 @@ import { quotaOf } from "../../quota";
 import { courseProgress, monthGrid, sessionDates, sessionsInMonth, WEEKDAY_TH } from "../../schedule";
 import type { AppUser, Attendance, Course, Enrollment, Student } from "../../types";
 import { route, STAFF } from "../router";
-import { bkkDate, HttpError } from "../util";
+import { monthParam, bkkDate } from "../util";
 
 // ---------- ปฏิทินการเรียน ----------
 // มุมมองรวมของสถาบัน (ครู/เจ้าของ) — ของผู้ปกครองอยู่ใน parent/overview แยกเฉพาะลูกตัวเอง
-
-function monthParam(v: string | null): string {
-  if (!v) return bkkDate().slice(0, 7);
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) throw new HttpError(400, "เดือนไม่ถูกต้อง");
-  return v;
-}
 
 route("GET", "admin/calendar", STAFF, async ({ store, query }) => {
   const month = monthParam(query.get("month"));

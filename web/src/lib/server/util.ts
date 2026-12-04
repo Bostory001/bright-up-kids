@@ -69,3 +69,9 @@ export function dateStr(v: unknown, field: string): string {
   }
   return v;
 }
+
+export function monthParam(v: string | null): string {
+  if (!v) return bkkDate().slice(0, 7);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) throw new HttpError(400, "เดือนไม่ถูกต้อง");
+  return v;
+}

@@ -10,7 +10,7 @@ import { hashSecret, publicStudent } from "../auth";
 import { notifyParent } from "../notify";
 import { type Ctx, OWNER, route, STAFF, staffUser } from "../router";
 import type { Store } from "../store";
-import { bkkDate, dateStr, HttpError, newId, nowIso, num, oneOf, optStr, randomDigits, str } from "../util";
+import { bkkDate, dateStr, HttpError, monthParam, newId, nowIso, num, oneOf, optStr, randomDigits, str } from "../util";
 
 // ชั้นที่รับ: ป.1-6 และ ม.1-3 (ดู lib/grade.ts)
 const PROGRAMS = ["thai", "ep", "inter"] as const;
@@ -551,8 +551,9 @@ route("GET", "slips/:invoiceId", ["owner", "teacher", "parent"], async ({ store,
 
 // ---------- แดชบอร์ด ----------
 
-route("GET", "admin/dashboard", STAFF, async ({ store }) => {
-  const month = bkkDate().slice(0, 7);
+route("GET", "admin/dashboard", STAFF, async ({ store, query, me }) => {
+  // ดูย้อนหลังได้เฉพาะเจ้าของ — ครูเห็นเดือนปัจจุบันเท่านั้น
+  const month = monthParam(me?.role === "owner" ? query.get("month") : null);
   const [students, applications, invoices, redemptions, expenses, settings] = await Promise.all([
     store.list<Student>("students", { active: true }),
     store.list<Application>("applications", { status: "pending" }),
@@ -563,6 +564,7 @@ route("GET", "admin/dashboard", STAFF, async ({ store }) => {
   ]);
   const open = invoices.filter((i) => i.status === "unpaid" || i.status === "slip_uploaded");
   return {
+    month,
     students: students.length,
     pendingApplications: applications.length,
     unpaidCount: open.length,
@@ -571,7 +573,7 @@ route("GET", "admin/dashboard", STAFF, async ({ store }) => {
     pendingRedemptions: redemptions.filter((r) => r.status === "requested").length,
     rewardSpent: redemptions.filter((r) => r.status === "handed_over" && r.handledDate?.startsWith(month)).reduce((s, r) => s + r.costBaht, 0),
     rewardBudget: settings.rewardBudgetBaht,
-    // การเงินเดือนนี้ — เจ้าของเปิดหน้าเดียวเห็นกำไร
+    // การเงินของเดือนที่ขอ — เจ้าของเปิดหน้าเดียวเห็นกำไร
     finance: summarizeMonth(month, invoices, expenses, settings.royaltyPercent),
     budget: budgetStatus(
       summarizeMonth(month, invoices, expenses, settings.royaltyPercent),

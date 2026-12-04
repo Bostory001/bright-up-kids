@@ -266,6 +266,7 @@ check("เจ้าของลบรายจ่ายได้", (await owner.
 r = await owner.call("admin/expenses");
 check("ลบค่าเช่าแล้ว: จ่าย 1,300 กำไร 2,200", r.data.summary?.expense === 1300 && r.data.summary?.profit === 2200, JSON.stringify(r.data.summary));
 check("แดชบอร์ดแสดงกำไรเดือนนี้", (await owner.call("admin/dashboard")).data.finance?.profit === 2200);
+check("แดชบอร์ดเลือกเดือนย้อนหลังได้", (await owner.call("admin/dashboard?month=2020-01")).data.finance?.revenue === 0);
 r = await owner.call("admin/reports", { dataset: "pl", from: `${today.slice(0, 8)}01`, to: today });
 check("รายงานกำไร–ขาดทุนรายเดือน", r.data.rows?.[0]?.revenue === 3500 && r.data.rows?.[0]?.profit === 2200 && r.data.rows?.[0]?.supply === 600, JSON.stringify(r.data.rows));
 check("ครูดูรายงานกำไรไม่ได้ → 403", (await teacher.call("admin/reports", { dataset: "pl", from: today, to: today })).status === 403);
