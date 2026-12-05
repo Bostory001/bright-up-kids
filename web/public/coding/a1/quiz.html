@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมฝึกคิดลูกศร · Bright Up Kids</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff8e7;color:#3b2f1e;font-family:"Noto Sans Thai","Sarabun",Tahoma,system-ui,sans-serif;font-size:18px}
+main{max-width:520px;margin:0 auto;padding:12px 14px 40px;text-align:center}
+button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:64px;padding:8px 14px;background:#fff;box-shadow:0 3px 0 #f0dcae;text-decoration:none;touch-action:manipulation}
+a.btn{display:inline-flex;align-items:center}
+.list{display:grid;gap:10px}
+.board{display:grid;gap:3px;margin:10px auto;max-width:420px}
+.board button,.board div{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:8px;background:#fff;border:2px solid #f0dcae;box-shadow:none;display:flex;align-items:center;justify-content:center;font-size:30px}
+.board .on{background:#e5484d}
+.board .line{background:#ffd9e6;font-weight:700}
+.cmd{background:#fff;border:3px dashed #f0dcae;border-radius:14px;padding:8px;font-size:28px;font-weight:700;min-height:56px;line-height:1.5;word-spacing:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.pad button{min-width:72px;min-height:72px;font-size:34px;font-weight:700}
+.sel{outline:4px solid #111}
+#msg{min-height:40px;font-weight:700;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">🧠 เกมฝึกคิดลูกศร</h1>
+  <div id="app"></div>
+  <div id="msg" role="status"></div>
+  <div class="row"><button id="home" hidden>⬅ เลือกเกม</button><a class="btn" href="index.html">⭐ เกมไปหาดาว</a></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var N = 5, D = { U: [-1, 0, "↑"], D: [1, 0, "↓"], L: [0, -1, "←"], R: [0, 1, "→"] };
+  var FRIENDS = ["🐶", "🐱", "🐰", "🐸", "🐼", "🐵", "🦊", "🐷"];
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // เดินแบบไม่ทับช่องเดิม คืน {cells: ช่องที่ผ่าน (เลข 0..24), moves: ทิศ}
+  function walk(len) {
+    for (;;) {
+      var p = rnd(N * N), cells = [p], moves = [];
+      while (moves.length < len) {
+        var opts = shuffle(Object.keys(D)).filter(function (k) { var q = step(p, k); return q >= 0 && cells.indexOf(q) < 0; });
+        if (!opts.length) break;
+        p = step(p, opts[0]); cells.push(p); moves.push(opts[0]);
+      }
+      if (moves.length === len) return { cells: cells, moves: moves };
+    }
+  }
+  function step(p, k) {
+    var r = Math.floor(p / N) + D[k][0], c = p % N + D[k][1];
+    return r < 0 || c < 0 || r >= N || c >= N ? -1 : r * N + c;
+  }
+  function end(start, moves) { return moves.reduce(function (p, k) { return p < 0 ? p : step(p, k); }, start); }
+  function arrows(m) { return m.map(function (k) { return D[k][2]; }).join(" "); }
+
+  // ช่องที่เดินผ่านทั้งหมด หรือ null ถ้าตกขอบ
+  function route(start, moves) {
+    var out = [start];
+    for (var i = 0; i < moves.length; i++) { var q = step(out[i], moves[i]); if (q < 0) return null; out.push(q); }
+    return out;
+  }
+  function packed(m) {
+    var out = [];
+    m.forEach(function (k) { var last = out[out.length - 1]; if (last && last[1] === k) last[0]++; else out.push([1, k]); });
+    return out.map(function (x) { return x[0] + D[x[1]][2]; }).join("  ");
+  }
+  function others(used, n) { return shuffle(Array.from({ length: N * N }, function (_, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0; })).slice(0, n); }
+  function reaches(q, m) {
+    var r = route(q.w.cells[0], m);
+    return !!r && r[r.length - 1] === q.w.cells[q.w.cells.length - 1] && !r.some(function (c) { return q.cats.indexOf(c) >= 0; });
+  }
+  var ANIMALS = ["🐤", "🐱", "🐰", "🐭"], SHAPES = ["🔺", "🟩", "🔵", "⭐"], WORDS = ["CAT", "DOG", "FISH", "BIRD", "STAR", "BOOK", "APPLE", "SCHOOL"];
+
+  // ---------- สร้างโจทย์ ----------
+  var COLORS = [["ขาว", "#fff"], ["แดง", "#e5484d"], ["เหลือง", "#f5c400"], ["เขียว", "#22a06b"]];
+  var PICTURES = [
+    ["0000000", "0110110", "1111111", "1111111", "0111110", "0011100", "0001000"], // หัวใจ
+    ["0003000", "0033300", "0333330", "3333333", "0001000", "0001000", "0011100"], // ต้นไม้
+    ["0002000", "0022200", "2222222", "0222220", "0022200", "0220220", "0200020"]  // ดาว
+  ];
+  var make = {
+    pick: function () {
+      var w = walk(5 + rnd(3)), goal = w.cells[w.cells.length - 1], choices = [w.moves], seen = [w.moves.join("")];
+      while (choices.length < 3) {
+        var m = w.moves.slice(); m[rnd(m.length)] = "UDLR"[rnd(4)];
+        var e = end(w.cells[0], m);
+        if (e >= 0 && e !== goal && seen.indexOf(m.join("")) < 0) { choices.push(m); seen.push(m.join("")); }
+      }
+      return { w: w, choices: shuffle(choices), answer: w.moves };
+    },
+    visit: function () {
+      var w = walk(8), on = shuffle(w.cells.slice(1)).slice(0, 2 + rnd(2));
+      var off = shuffle(Array.from({ length: N * N }, function (_, i) { return i; }).filter(function (i) { return w.cells.indexOf(i) < 0; })).slice(0, 2);
+      var icons = shuffle(FRIENDS.slice()), at = {};
+      on.concat(off).forEach(function (cell, i) { at[cell] = icons[i]; });
+      return { w: w, at: at, answer: on.map(function (c) { return at[c]; }) };
+    },
+    trace: function () { return { w: walk(6 + rnd(3)) }; },
+    paint: function () { var w = walk(10); return { w: w, answer: shuffle(w.cells.slice(1)).slice(0, 5) }; },
+    dest: function () {
+      var w = walk(6 + rnd(3)), goal = w.cells[w.cells.length - 1], icons = shuffle(["🏠", "🏫", "🏥", "🏪", "🌳", "⛲"]), at = {};
+      var others = shuffle(Array.from({ length: N * N }, function (_, i) { return i; }).filter(function (i) { return i !== goal && i !== w.cells[0]; })).slice(0, 2);
+      [goal].concat(others).forEach(function (cell, i) { at[cell] = icons[i]; });
+      return { w: w, at: at, answer: at[goal] };
+    },
+    number: function () { return { rows: PICTURES[rnd(PICTURES.length)] }; },
+    draw: function () { return { w: walk(8 + rnd(5)) }; },
+    code: function () {
+      var keys = shuffle(ANIMALS.slice()), values = rnd(2) ? ["⬆️", "⬇️", "⬅️", "➡️"] : SHAPES;
+      var ask = Array.from({ length: 6 }, function () { return rnd(4); });
+      return { keys: keys, values: values, ask: ask };
+    },
+    word: function () {
+      var word = WORDS[rnd(WORDS.length)], w = walk(word.length), at = {};
+      for (var i = 0; i < N * N; i++) at[i] = "ABCDEFGHIKLMNOPRSTUY"[rnd(20)];
+      w.cells.slice(1).forEach(function (cell, j) { at[cell] = word[j]; });
+      return { w: w, at: at, word: word };
+    },
+    order: function () {
+      var w = walk(9), on = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3).sort(function (a, b) { return a - b; }).map(function (i) { return w.cells[i]; });
+      var off = others(w.cells, 1), icons = shuffle(FRIENDS.slice()), at = {}, missed = rnd(2) === 1;
+      on.concat(off).forEach(function (cell, i) { at[cell] = icons[i]; });
+      return { w: w, at: at, missed: missed, answer: missed ? [at[off[0]]] : on.map(function (c) { return at[c]; }) };
+    },
+    who: function () {
+      var goal = rnd(N * N), kids = shuffle(["👦", "👧", "🧒"]), right = rnd(3);
+      var list = others([goal], 3).map(function (start, i) {
+        // ลองสุ่มจนได้โปรแกรมที่ไม่ตกขอบ: คนถูกเดินถึง คนอื่นไม่ถึง
+        for (var n = 0; n < 5000; n++) {
+          var m = Array.from({ length: 5 + rnd(2) }, function () { return "UDLR"[rnd(4)]; }), e = end(start, m);
+          if (e >= 0 && (e === goal) === (i === right)) return { icon: kids[i], start: start, moves: m };
+        }
+        return null; // ระยะไกลเกินไป สุ่มใหม่ทั้งข้อ
+      });
+      return list.every(Boolean) ? { goal: goal, kids: list, answer: kids[right] } : make.who();
+    },
+    shape: function () {
+      var w = walk(7), choices = [w.moves], seen = [w.moves.join("")];
+      while (choices.length < 3) {
+        var m = w.moves.slice(); m[rnd(m.length)] = "UDLR"[rnd(4)];
+        if (seen.indexOf(m.join("")) < 0) { choices.push(m); seen.push(m.join("")); }
+      }
+      return { w: w, choices: shuffle(choices), answer: w.moves };
+    },
+    avoid: function () {
+      for (;;) {
+        var w = walk(6), alt = shuffle(w.moves.slice()), r = route(w.cells[0], alt);
+        if (!r) continue;
+        var blocked = r.filter(function (c) { return w.cells.indexOf(c) < 0; });
+        if (!blocked.length) continue;
+        var q = { w: w, cats: [blocked[0]].concat(others(w.cells.concat(blocked[0]), 2)), answer: w.moves }, choices = [w.moves, alt];
+        while (choices.length < 3) {
+          var m = w.moves.slice(); m[rnd(m.length)] = "UDLR"[rnd(4)];
+          if (!reaches(q, m) && route(w.cells[0], m) && choices.every(function (x) { return x.join("") !== m.join(""); })) choices.push(m);
+        }
+        q.choices = shuffle(choices); return q;
+      }
+    }
+  };
+  var GAMES = {
+    pick: "🎯 โปรแกรมไหนไปถึงดาว",
+    visit: "🐾 เดินแล้วเจอใคร",
+    trace: "✏️ เขียนคำสั่งตามเส้นทาง",
+    paint: "🎨 เดินแล้วระบายสี",
+    dest: "🚗 ไปจบที่ไหน",
+    number: "🔢 ระบายสีตามเลข",
+    draw: "🖍️ ลากเส้นตามคำสั่ง",
+    code: "🔐 ถอดรหัส",
+    word: "🔤 เดินเก็บตัวอักษร",
+    order: "🐾 ใครก่อนใครหลัง",
+    who: "👧 ใครไปถึง",
+    shape: "〰️ คำสั่งไหนตรงกับเส้น",
+    avoid: "🐈 หลบแมวไปหาชีส"
+  };
+
+  // ---------- หน้าจอ ----------
+  var app = document.getElementById("app"), msg = document.getElementById("msg"), score = 0;
+  function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; (parent || app).appendChild(e); return e; }
+  function button(text, fn, parent) { var b = el("button", "", text, parent); b.onclick = fn; return b; }
+  function board(content, onTap) {
+    var b = el("div", "board"); b.style.gridTemplateColumns = "repeat(" + N + ",1fr)";
+    for (var i = 0; i < N * N; i++) {
+      var c = el(onTap ? "button" : "div", "", content[i] || "", b);
+      if (onTap) { c.setAttribute("aria-label", "ช่องแถว " + (Math.floor(i / N) + 1) + " หลัก " + (i % N + 1)); onTap(c, i); }
+    }
+    return b;
+  }
+  function toggle(list, v, node, cls) { var i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); node.classList.toggle(cls, i < 0); node.setAttribute("aria-pressed", i < 0); }
+  function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
+  function result(ok, id) {
+    if (!ok) { msg.textContent = "ยังไม่ถูก ลองไล่ลูกศรทีละอันนะ 🔍"; return; }
+    if (msg.textContent.indexOf("เก่งมาก") === 0) return;
+    msg.textContent = "เก่งมาก! 🎉 ถูก " + (++score) + " ข้อแล้ว";
+    button("ข้อต่อไป ➡", function () { play(id); }, msg);
+  }
+  function play(id) {
+    var q = make[id](), start = q.w ? q.w.cells[0] : -1, c = {};
+    app.textContent = ""; msg.textContent = "";
+    document.getElementById("title").textContent = GAMES[id];
+    document.getElementById("home").hidden = false;
+    if (q.w) c[start] = "🏁";
+    function check(ok) { button("✅ ตรวจคำตอบ", function () { result(ok(), id); }, el("div", "row")); }
+    function options(list, right) {
+      var box = el("div", "list");
+      list.forEach(function (m) { button(arrows(m), function () { result(m === right, id); }, box).className = "cmd"; });
+    }
+    // แตะตามลำดับ: แสดงสิ่งที่แตะ พร้อมปุ่มลบตัวล่าสุด
+    function sequence(items, show) {
+      var got = [], out = el("div", "cmd", ""), pad = el("div", "row pad");
+      function draw() { out.textContent = got.map(show || String).join(" "); }
+      items.forEach(function (v) { button(v, function () { if (got.length < 12) got.push(v); draw(); }, pad); });
+      button("🗑 ลบ", function () { got.pop(); draw(); }, el("div", "row"));
+      return got;
+    }
+    // แตะช่องตามทางเดิน แตะช่องล่าสุดซ้ำเพื่อลบ
+    function tapPath(content, onChange) {
+      var got = [], nodes = [];
+      board(content, function (node, i) {
+        nodes[i] = node;
+        node.onclick = function () {
+          if (got[got.length - 1] === i) { got.pop(); node.classList.remove("line"); }
+          else if (got.indexOf(i) < 0 && i !== start) { got.push(i); node.classList.add("line"); }
+          if (onChange) onChange(got);
+        };
+      });
+      return got;
+    }
+    if (id === "draw") {
+      el("p", "", "เริ่มที่ 🏁 แตะช่องที่เดินผ่านทีละช่องตามคำสั่ง (แตะช่องล่าสุดซ้ำเพื่อลบ)");
+      el("div", "cmd", packed(q.w.moves));
+      var path = tapPath(c);
+      check(function () { return path.join() === q.w.cells.slice(1).join(); });
+    } else if (id === "code") {
+      el("p", "", "ดูตารางรหัส แล้วแปลงแถวสัตว์ให้ถูกตามลำดับ");
+      el("div", "cmd", q.keys.map(function (k, i) { return k + "=" + q.values[i]; }).join("  "));
+      el("p", "", "โจทย์");
+      el("div", "cmd", q.ask.map(function (i) { return q.keys[i]; }).join(" "));
+      var typed = sequence(q.values);
+      check(function () { return typed.join() === q.ask.map(function (i) { return q.values[i]; }).join(); });
+    } else if (id === "word") {
+      el("p", "", "เดินจาก 🏁 ตามลูกศร แตะตัวอักษรทีละช่อง จะได้คำอะไร");
+      el("div", "cmd", arrows(q.w.moves));
+      var cells = Object.assign({}, q.at); cells[start] = "🏁";
+      var spelled = el("div", "cmd", ""), taps = tapPath(cells, function (got) { spelled.textContent = got.map(function (i) { return cells[i]; }).join(""); });
+      app.insertBefore(spelled, app.lastChild.previousSibling);
+      check(function () { return taps.join() === q.w.cells.slice(1).join(); });
+    } else if (id === "order") {
+      Object.assign(c, q.at);
+      el("p", "", q.missed ? "เดินตามลูกศร แล้วแตะตัวที่ ไม่ได้ เดินผ่าน" : "เดินตามลูกศร แล้วแตะเพื่อนตามลำดับที่เจอ");
+      el("div", "cmd", arrows(q.w.moves));
+      board(c);
+      var met = sequence(Object.values(q.at));
+      check(function () { return met.join() === q.answer.join(); });
+    } else if (id === "who") {
+      var map = {}; map[q.goal] = "🌳"; q.kids.forEach(function (k) { map[k.start] = k.icon; });
+      el("p", "", "ใครเดินไปจบที่ 🌳");
+      q.kids.forEach(function (k) { el("div", "cmd", k.icon + "  " + arrows(k.moves)); });
+      board(map);
+      var kids = el("div", "row pad");
+      q.kids.forEach(function (k) { button(k.icon, function () { result(k.icon === q.answer, id); }, kids); });
+    } else if (id === "shape") {
+      q.w.cells.forEach(function (cell, i) { c[cell] = i === 0 ? "🏁" : i === q.w.moves.length ? "⭐" : String(i); });
+      el("p", "", "เดินตามเลข 🏁 → ⭐ ตรงกับคำสั่งข้อไหน");
+      var drawn = board(c);
+      q.w.cells.forEach(function (cell) { drawn.children[cell].className = "line"; });
+      options(q.choices, q.answer);
+    } else if (id === "avoid") {
+      c[start] = "🐭"; c[q.w.cells[q.w.cells.length - 1]] = "🧀";
+      q.cats.forEach(function (cell) { c[cell] = "🐈"; });
+      el("p", "", "คำสั่งไหนพาหนูไปหาชีสโดยไม่เจอแมว");
+      board(c);
+      options(q.choices, q.answer);
+    } else if (id === "number") {
+      el("p", "", "เลือกสี แล้วแตะช่องที่มีเลขตรงกัน (เลข 0 ปล่อยว่าง)");
+      var color = 1, want = q.rows.join("").split("").map(Number), got = want.map(function () { return 0; });
+      var pal = el("div", "row"), picks = [1, 2, 3].map(function (n) {
+        return button(n + " = " + COLORS[n][0], function () { color = n; picks.forEach(function (p, i) { p.classList.toggle("sel", i === n - 1); p.setAttribute("aria-pressed", i === n - 1); }); }, pal);
+      });
+      picks[0].onclick();
+      var g = el("div", "board"); g.style.gridTemplateColumns = "repeat(7,1fr)";
+      want.forEach(function (n, i) {
+        var cell = button(String(n), function () {
+          got[i] = got[i] === color ? 0 : color;
+          cell.style.background = COLORS[got[i]][1];
+          cell.setAttribute("aria-label", "เลข " + n + " สี" + COLORS[got[i]][0]);
+        }, g);
+        cell.style.fontSize = "20px";
+      });
+      button("✅ ตรวจคำตอบ", function () { result(got.join() === want.join(), id); }, el("div", "row"));
+    } else if (id === "dest") {
+      Object.assign(c, q.at);
+      el("p", "", "เดินจาก 🏁 ตามลูกศร จะไปจบที่ไหน");
+      el("div", "cmd", arrows(q.w.moves));
+      board(c);
+      var places = el("div", "row pad");
+      shuffle(Object.values(q.at)).forEach(function (a) { button(a, function () { result(a === q.answer, id); }, places); });
+    } else if (id === "pick") {
+      c[q.w.cells[q.w.cells.length - 1]] = "⭐";
+      el("p", "", "แตะโปรแกรมที่พาจาก 🏁 ไปจบที่ ⭐");
+      board(c);
+      var list = el("div", "list");
+      q.choices.forEach(function (m) { button(arrows(m), function () { result(m === q.answer, id); }, list).className = "cmd"; });
+    } else if (id === "visit") {
+      Object.assign(c, q.at);
+      el("p", "", "เดินจาก 🏁 ตามลูกศร แล้วแตะเพื่อนทุกตัวที่เดินผ่าน");
+      el("div", "cmd", arrows(q.w.moves));
+      board(c);
+      var chosen = [], row = el("div", "row pad");
+      Object.values(q.at).forEach(function (a) { var b = button(a, function () { toggle(chosen, a, b, "sel"); }, row); });
+      button("✅ ตรวจคำตอบ", function () { result(same(chosen, q.answer), id); }, el("div", "row"));
+    } else if (id === "trace") {
+      q.w.cells.forEach(function (cell, i) { c[cell] = i === 0 ? "🏁" : i === q.w.moves.length ? "⭐" : String(i); });
+      el("p", "", "เดินตามเลขจาก 🏁 ถึง ⭐ แล้วเรียงลูกศรให้ตรง");
+      var b = board(c);
+      q.w.cells.forEach(function (cell) { b.children[cell].className = "line"; });
+      var prog = [], out = el("div", "cmd", ""), pad = el("div", "row pad");
+      Object.keys(D).forEach(function (k) { button(D[k][2], function () { if (prog.length < 12) prog.push(k); out.textContent = arrows(prog); }, pad); });
+      var act = el("div", "row");
+      button("🗑 ลบ", function () { prog.pop(); out.textContent = arrows(prog); }, act);
+      button("✅ ตรวจคำตอบ", function () { result(prog.join("") === q.w.moves.join(""), id); }, act);
+    } else {
+      el("p", "", "เดินจาก 🏁 ตามคำสั่ง เจอ 🟥 ให้แตะระบายช่องที่ยืนอยู่");
+      el("div", "cmd", q.w.moves.map(function (k, i) { return D[k][2] + (q.answer.indexOf(q.w.cells[i + 1]) >= 0 ? " 🟥" : ""); }).join(" "));
+      var painted = [];
+      board(c, function (node, i) { node.onclick = function () { toggle(painted, i, node, "on"); }; });
+      button("✅ ตรวจคำตอบ", function () { result(same(painted, q.answer), id); }, el("div", "row"));
+    }
+    window.scrollTo(0, 0);
+  }
+  function home() {
+    app.textContent = ""; msg.textContent = "";
+    document.getElementById("title").textContent = "🧠 เกมฝึกคิดลูกศร";
+    document.getElementById("home").hidden = true;
+    var list = el("div", "list");
+    Object.keys(GAMES).forEach(function (id) { button(GAMES[id], function () { play(id); }, list); });
+  }
+  document.getElementById("home").onclick = home;
+
+  window.__selfTest = function () {
+    var bad = [];
+    for (var n = 0; n < 500; n++) {
+      var p = make.pick(), goal = p.w.cells[p.w.cells.length - 1];
+      if (p.choices.filter(function (m) { return end(p.w.cells[0], m) === goal; }).length !== 1) bad.push("pick");
+      var v = make.visit(), met = v.w.cells.filter(function (c) { return v.at[c]; }).map(function (c) { return v.at[c]; });
+      if (!same(met, v.answer)) bad.push("visit");
+      var t = make.trace();
+      if (end(t.w.cells[0], t.w.moves) !== t.w.cells[t.w.cells.length - 1]) bad.push("trace");
+      var q = make.paint();
+      if (q.answer.length !== 5 || q.answer.indexOf(q.w.cells[0]) >= 0) bad.push("paint");
+      var d = make.dest();
+      if (d.at[end(d.w.cells[0], d.w.moves)] !== d.answer || Object.keys(d.at).length !== 3) bad.push("dest");
+      var a = make.avoid();
+      if (a.choices.filter(function (m) { return reaches(a, m); }).length !== 1) bad.push("avoid");
+      var h = make.who();
+      if (h.kids.filter(function (k) { return end(k.start, k.moves) === h.goal; }).length !== 1) bad.push("who");
+      var sh = make.shape();
+      if (sh.choices.filter(function (m) { return m.join() === sh.answer.join(); }).length !== 1) bad.push("shape");
+      var o = make.order(), seq = o.w.cells.filter(function (c) { return o.at[c]; }).map(function (c) { return o.at[c]; });
+      if (o.missed ? seq.indexOf(o.answer[0]) >= 0 : seq.join() !== o.answer.join()) bad.push("order");
+      var wd = make.word();
+      if (wd.w.cells.slice(1).map(function (c) { return wd.at[c]; }).join("") !== wd.word) bad.push("word");
+    }
+    PICTURES.forEach(function (rows) { if (!/^[0-3]{49}$/.test(rows.join(""))) bad.push("number"); });
+    return bad;
+  };
+  home();
+})();
+</script>
+</body>
+</html>
