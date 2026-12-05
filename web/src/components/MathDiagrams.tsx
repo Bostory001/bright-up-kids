@@ -473,3 +473,140 @@ export function PBox({ p }: { p: P }) {
     </Frame>
   );
 }
+
+// ---------- เรขาคณิต: มุม (ใช้ร่วมกัน) ----------
+const GEO: Record<string, string> = { o: "#fb923c", b: "#38bdf8", g: "#4ade80", p: "#f472b6", y: "#facc15" };
+const geoColor = (c: unknown, i = 0) => GEO[typeof c === "string" ? c : ""] ?? Object.values(GEO)[i % 5];
+const R2 = (x: number) => Math.round(x * 10) / 10;
+/** ชิ้นพายของมุม จากทิศ a1 ไป a2 (องศา ทวนเข็มแบบคณิตศาสตร์ แกน y ชี้ขึ้น) */
+function Wedge({ cx, cy, a1, a2, r, color, text, lr }: { cx: number; cy: number; a1: number; a2: number; r: number; color: string; text?: string; lr?: number }) {
+  const span = (((a2 - a1) % 360) + 360) % 360;
+  const pt = (a: number, rr: number) => [R2(cx + rr * Math.cos((a * Math.PI) / 180)), R2(cy - rr * Math.sin((a * Math.PI) / 180))];
+  const [x1, y1] = pt(a1, r), [x2, y2] = pt(a1 + span, r);
+  const mid = a1 + span / 2;
+  const [tx, ty] = pt(mid, lr ?? r + (span < 40 ? 30 : 22));
+  const right = Math.abs(span - 90) < 0.01;
+  const [s1x, s1y] = pt(a1, 18), [s2x, s2y] = pt(a1 + 90, 18), [s3x, s3y] = [R2(s1x + s2x - cx), R2(s1y + s2y - cy)];
+  return (
+    <g>
+      {right ? (
+        <path d={`M${cx} ${cy} L${s1x} ${s1y} L${s3x} ${s3y} L${s2x} ${s2y} Z`} fill={color} fillOpacity="0.45" stroke={color} strokeWidth="2.5" />
+      ) : (
+        <path d={`M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 ${span > 180 ? 1 : 0} 0 ${x2} ${y2} Z`} fill={color} fillOpacity="0.45" stroke={color} strokeWidth="2.5" />
+      )}
+      {text && (
+        <g>
+          <rect x={tx - text.length * 5 - 6} y={ty - 13} width={text.length * 10 + 12} height="24" rx="8" fill="#fff" fillOpacity="0.9" />
+          <T x={tx} y={ty + 5} t={text} size={16} color={text.includes("?") ? "#dc2626" : INK} />
+        </g>
+      )}
+    </g>
+  );
+}
+const marksOf = (p: P, k: string) => arr(p, k).filter(Array.isArray).map((m) => m as unknown[]).slice(0, 12);
+
+// ---------- เส้นขนาน 2 เส้น + เส้นตัด: มุม 1-8 (1 บนซ้าย 2 บนขวา 3 ล่างซ้าย 4 ล่างขวา ที่จุดตัดบน · 5-8 ที่จุดตัดล่าง) ----------
+// params: deg (มุมที่ตำแหน่ง 2, 20-160) · marks: [[ตำแหน่ง, ข้อความ, สี o/b/g/p/y], ...] · notpar: true = เส้นล่างเอียง (ไม่ขนาน) · note
+export function Parallel({ p }: { p: P }) {
+  const th = Math.min(160, Math.max(20, n(p, "deg", 60)));
+  const notPar = p.notpar === true;
+  const cot = Math.cos((th * Math.PI) / 180) / Math.sin((th * Math.PI) / 180);
+  const yA = 80, yB = 200, gap = yB - yA;
+  const P1 = [R2(260 + (gap / 2) * cot), yA], P2 = [R2(260 - (gap / 2) * cot), yB];
+  const ux = Math.cos((th * Math.PI) / 180), uy = -Math.sin((th * Math.PI) / 180), ext = 70;
+  const tilt = notPar ? 12 : 0; // เส้นล่างเอียงขึ้นทางขวา (องศา)
+  const ty = Math.tan((tilt * Math.PI) / 180);
+  const sectors = (i: number): [number, number] => {
+    const base = i >= 4 ? tilt : 0;
+    const k = i % 4;
+    return k === 0 ? [th, 180 + base] : k === 1 ? [base, th] : k === 2 ? [180 + base, 180 + th] : [180 + th, 360 + base];
+  };
+  const note = s(p, "note");
+  return (
+    <Frame vb={`0 0 520 ${note ? 300 : 272}`} label={s(p, "caption", notPar ? "เส้นตรงสองเส้นที่ไม่ขนานกัน ถูกเส้นตัด" : "เส้นขนานสองเส้นถูกเส้นตัด")}>
+      <line x1="30" y1={yA} x2="490" y2={yA} stroke={BLUE} strokeWidth="4" strokeLinecap="round" />
+      <line x1="30" y1={R2(yB + (P2[0] - 30) * ty)} x2="490" y2={R2(yB - (490 - P2[0]) * ty)} stroke={BLUE} strokeWidth="4" strokeLinecap="round" />
+      {!notPar && [yA, yB].map((y) => <path key={y} d={`M448 ${y - 7} L458 ${y} L448 ${y + 7} M458 ${y - 7} L468 ${y} L458 ${y + 7}`} fill="none" stroke={BLUE} strokeWidth="2.5" />)}
+      <line x1={R2(P2[0] - ext * ux)} y1={R2(P2[1] - ext * uy)} x2={R2(P1[0] + ext * ux)} y2={R2(P1[1] + ext * uy)} stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      {marksOf(p, "marks").map((m, k) => {
+        const pos = Math.min(8, Math.max(1, Number(m[0]) || 1)) - 1;
+        const [a1, a2] = sectors(pos);
+        const c = pos < 4 ? P1 : P2;
+        return <Wedge key={k} cx={c[0]} cy={c[1]} a1={a1} a2={a2} r={30} color={geoColor(m[2], k)} text={typeof m[1] === "string" ? m[1] : undefined} lr={54} />;
+      })}
+      <circle cx={P1[0]} cy={P1[1]} r="4" fill={INK} />
+      <circle cx={P2[0]} cy={P2[1]} r="4" fill={INK} />
+      {note && <T x={260} y={290} t={note} size={15} color={ORANGE} />}
+    </Frame>
+  );
+}
+
+// ---------- รังสีจากจุดเดียว: มุมบนเส้นตรง มุมรอบจุด มุมตรงข้าม ----------
+// params: rays: [องศา, ...] · sectors: [[จาก, ถึง, ข้อความ, สี], ...] · note
+export function Rays({ p }: { p: P }) {
+  const rays = arr(p, "rays").filter((x): x is number => typeof x === "number").slice(0, 8);
+  const cx = 260, cy = 135, L = 125;
+  const note = s(p, "note");
+  return (
+    <Frame vb={`0 0 520 ${note ? 300 : 272}`} label={s(p, "caption", "มุมที่จุดเดียวกัน")}>
+      {marksOf(p, "sectors").map((m, k) => (
+        <Wedge key={k} cx={cx} cy={cy} a1={Number(m[0]) || 0} a2={Number(m[1]) || 0} r={34 + (k % 2) * 6} color={geoColor(m[3], k)} text={typeof m[2] === "string" ? m[2] : undefined} lr={70} />
+      ))}
+      {rays.map((a, k) => (
+        <line key={k} x1={cx} y1={cy} x2={R2(cx + L * Math.cos((a * Math.PI) / 180))} y2={R2(cy - L * Math.sin((a * Math.PI) / 180))} stroke={BLUE} strokeWidth="4" strokeLinecap="round" />
+      ))}
+      <circle cx={cx} cy={cy} r="5" fill={INK} />
+      {note && <T x={260} y={290} t={note} size={15} color={ORANGE} />}
+    </Frame>
+  );
+}
+
+// ---------- สามเหลี่ยม: วาดตามมุมจริง ----------
+// params: a, b (มุมที่ฐานซ้าย/ขวา) · labels: [ข้อความมุมซ้าย, ขวา, ยอด] ("" = ไม่ระบาย) · eq: [ด้านที่ยาวเท่ากัน 0=ฐาน 1=ขวา 2=ซ้าย] · note
+export function Tri({ p }: { p: P }) {
+  const A = Math.min(150, Math.max(10, n(p, "a", 60))), B = Math.min(150, Math.max(10, n(p, "b", 60)));
+  const C = Math.max(5, 180 - A - B);
+  const rad = (d: number) => (d * Math.PI) / 180;
+  // ฐานยาว 1 แล้วย่อขยายให้พอดีกรอบ 440 × 190
+  const bl = Math.sin(rad(B)) / Math.sin(rad(C));
+  const raw = [[0, 0], [1, 0], [bl * Math.cos(rad(A)), bl * Math.sin(rad(A))]];
+  const xs = raw.map((q) => q[0]), ys = raw.map((q) => q[1]);
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys);
+  const k = Math.min(440 / w, 190 / h);
+  const ox = 260 - (k * (Math.max(...xs) + Math.min(...xs))) / 2;
+  const pt = raw.map(([x, y]) => [R2(ox + x * k), R2(230 - y * k)]);
+  const labels = arr(p, "labels").map((x) => (typeof x === "string" ? x : ""));
+  const lab = (i: number, d: number) => (labels[i] === undefined ? `${Math.round(d)}°` : labels[i]);
+  const dirs = (i: number) => {
+    const [a, b2, c] = [pt[i], pt[(i + 1) % 3], pt[(i + 2) % 3]];
+    const ang = (q: number[]) => (Math.atan2(-(q[1] - a[1]), q[0] - a[0]) * 180) / Math.PI;
+    let a1 = ang(b2), a2 = ang(c);
+    let span = (((a2 - a1) % 360) + 360) % 360;
+    if (span > 180) { [a1, a2] = [a2, a1]; span = 360 - span; }
+    return [a1, a1 + span];
+  };
+  const eq = arr(p, "eq").filter((x): x is number => typeof x === "number");
+  const tick = (i: number) => {
+    const a = pt[i], b2 = pt[(i + 1) % 3];
+    const mx = (a[0] + b2[0]) / 2, my = (a[1] + b2[1]) / 2;
+    const dx = b2[0] - a[0], dy = b2[1] - a[1], len = Math.hypot(dx, dy);
+    const nx = (-dy / len) * 9, ny = (dx / len) * 9;
+    return <line key={`t${i}`} x1={R2(mx - nx)} y1={R2(my - ny)} x2={R2(mx + nx)} y2={R2(my + ny)} stroke={ORANGE} strokeWidth="4" />;
+  };
+  const note = s(p, "note");
+  const cols = ["o", "b", "g"];
+  const ds = [A, B, C];
+  return (
+    <Frame vb={`0 0 520 ${note ? 280 : 250}`} label={s(p, "caption", `สามเหลี่ยมมุม ${A}°, ${B}°, ${Math.round(C)}°`)}>
+      <polygon points={pt.map((q) => q.join(",")).join(" ")} fill="#e0f2fe" stroke={BLUE} strokeWidth="4" strokeLinejoin="round" />
+      {[0, 1, 2].map((i) => {
+        const t = lab(i, ds[i]);
+        if (t === "") return null;
+        const [a1, a2] = dirs(i);
+        return <Wedge key={i} cx={pt[i][0]} cy={pt[i][1]} a1={a1} a2={a2} r={24} color={geoColor(cols[i])} text={t} lr={ds[i] < 35 ? 70 : 50} />;
+      })}
+      {eq.map((i) => tick(Math.min(2, Math.max(0, Math.round(i)))))}
+      {note && <T x={260} y={270} t={note} size={15} color={ORANGE} />}
+    </Frame>
+  );
+}

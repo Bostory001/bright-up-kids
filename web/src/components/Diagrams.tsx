@@ -3,9 +3,9 @@
 // ข้อมูลมาจากเซิร์ฟเวอร์ที่ผ่านการกรองแล้ว (lib/server/routes/play.ts cleanParams) แต่ที่นี่ยังอ่านแบบป้องกันค่าผิดรูปเสมอ
 
 import { Apparatus, Objects } from "./Apparatus";
-import { AddSub, ArrayDots, Blocks, CmpBars, Column, Divide, EmojiSeq, FracBar, GroupBars, LineChart, Pie, Money, PBox, PGrid, Ruler, Shape } from "./MathDiagrams";
+import { AddSub, ArrayDots, Blocks, CmpBars, Column, Divide, EmojiSeq, FracBar, GroupBars, LineChart, Pie, Money, Parallel, PBox, PGrid, Rays, Ruler, Shape, Tri } from "./MathDiagrams";
 
-export const DIAGRAM_KINDS = ["compass", "skydome", "timezone", "earth", "solar", "stars", "angle", "clock", "numline", "bars", "states", "tree", "table", "apparatus", "objects", "blocks", "fracbar", "array", "pgrid", "money", "ruler", "shape", "addsub", "column", "divide", "cmpbars", "eseq", "linechart", "pie", "groupbars", "pbox"] as const;
+export const DIAGRAM_KINDS = ["compass", "skydome", "timezone", "earth", "solar", "stars", "angle", "clock", "numline", "bars", "states", "tree", "table", "apparatus", "objects", "blocks", "fracbar", "array", "pgrid", "money", "ruler", "shape", "addsub", "column", "divide", "cmpbars", "eseq", "linechart", "pie", "groupbars", "pbox", "parallel", "rays", "tri"] as const;
 export type DiagramKind = (typeof DIAGRAM_KINDS)[number];
 type P = Record<string, unknown>;
 
@@ -526,6 +526,9 @@ export function Diagram({ kind, params }: { kind: string; params: Record<string,
     case "array": return <ArrayDots p={params} />;
     case "pgrid": return <PGrid p={params} />;
     case "pbox": return <PBox p={params} />;
+    case "parallel": return <Parallel p={params} />;
+    case "rays": return <Rays p={params} />;
+    case "tri": return <Tri p={params} />;
     case "money": return <Money p={params} />;
     case "ruler": return <Ruler p={params} />;
     case "shape": return <Shape p={params} />;
