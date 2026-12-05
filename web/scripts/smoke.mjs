@@ -512,6 +512,20 @@ check("เหลือ 0 คาบ → ขึ้นว่าใช้ครบ�
 check("ยกเลิกการจำกัดคาบได้", (await teacher.call("admin/enrollments/quota", { studentId: student.id, courseId, remaining: null })).data.quota?.left === null);
 check("คาบคงเหลือติดลบไม่ได้ → 400", (await teacher.call("admin/enrollments/quota", { studentId: student.id, courseId, remaining: -3 })).status === 400);
 
+// ---------- อัปเดตบทเรียนจากเนื้อหาที่มากับแอป ----------
+check("ครูอัปเดตบทเรียนจากระบบไม่ได้ → 403", (await teacher.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ" })).status === 403);
+check("มีหน่วยร้อยละ ป.5 ให้เลือก", (await owner.call("admin/exercises/content-units")).data.units?.some((u) => u.file === "math/p5" && u.unit === "ร้อยละ"));
+r = await owner.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ" });
+const exBefore = (await owner.call("admin/exercises")).data.exercises.length;
+check("ดูก่อน: ไม่เขียนอะไร", r.status === 200 && r.data.applied === false && r.data.created.length === 11 && (await owner.call("admin/exercises")).data.exercises.length === exBefore, JSON.stringify(r.data).slice(0, 200));
+r = await owner.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ", apply: true });
+const pct = (await owner.call("admin/exercises")).data.exercises.filter((e) => e.grade === 5 && e.unit === "ร้อยละ");
+check("ยืนยัน: สร้าง 11 บทเป็นร่าง มีการ์ดสอน", r.data.created.length === 11 && pct.length === 11 && pct.every((e) => !e.published && e.teach?.length >= 3));
+await owner.call(`admin/exercises/${pct[0].id}`, { ...pct[0], published: true }, "PATCH");
+r = await owner.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ", apply: true });
+check("กดซ้ำ: อัปเดต ไม่สร้างซ้ำ และคงสถานะเผยแพร่", r.data.created.length === 0 && r.data.updated.length === 11 && (await owner.call("admin/exercises")).data.exercises.find((e) => e.id === pct[0].id)?.published === true);
+for (const e of pct) await owner.call(`admin/exercises/${e.id}`, {}, "DELETE");
+
 // ---------- R14: ชุดโจทย์เริ่มต้น ----------
 check("ครูนำเข้าชุดเริ่มต้นไม่ได้ → 403", (await teacher.call("admin/exercises/seed", {})).status === 403);
 r = await owner.call("admin/exercises/seed", {});

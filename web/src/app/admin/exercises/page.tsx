@@ -209,6 +209,7 @@ export default function ExercisesPage() {
       </div>
       <ErrorText>{error || formError}</ErrorText>
       {notice && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
+      {me.role === "owner" && <ContentSync onDone={(msg) => { setNotice(msg); reload(); }} />}
       <Table head={["ชุด", "วิชา", "ชั้น", "หัวข้อ", "ข้อ", "สถานะ", ""]}>
         {data?.exercises.map((e) => (
           <tr key={e.id}>
@@ -241,5 +242,62 @@ export default function ExercisesPage() {
         ))}
       </Table>
     </div>
+  );
+}
+
+type Unit = { file: string; subject: Exercise["subject"]; grade: Exercise["grade"]; unit: string; lessons: number };
+type SyncResult = { applied: boolean; created: string[]; updated: string[]; reordered: string[] };
+
+/** อัปเดตบทเรียนจากเนื้อหาที่มากับแอปทีละหน่วย (เจ้าของ) — ดูก่อนแล้วค่อยกดยืนยัน */
+function ContentSync({ onDone }: { onDone: (msg: string) => void }) {
+  const { data } = useLoad<{ units: Unit[] }>("admin/exercises/content-units");
+  const [pick, setPick] = useState("");
+  const [preview, setPreview] = useState<SyncResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const units = data?.units ?? [];
+  const chosen = units.find((u) => `${u.file}|${u.unit}` === pick);
+  async function call(apply: boolean) {
+    if (!chosen) return;
+    setErr("");
+    setBusy(true);
+    try {
+      const r: SyncResult = await api("admin/exercises/sync-content", { file: chosen.file, unit: chosen.unit, apply });
+      if (apply) {
+        setPreview(null);
+        onDone(`อัปเดต "${chosen.unit}" แล้ว: สร้างร่างใหม่ ${r.created.length} บท · อัปเดต ${r.updated.length} บท · จัดลำดับ ${r.reordered.length} บท — บทใหม่เป็นร่าง ตรวจแล้วกดเผยแพร่`);
+      } else setPreview(r);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!units.length) return null;
+  return (
+    <Card className="grid gap-2">
+      <b>อัปเดตบทเรียนจากระบบ</b>
+      <p className="text-sm text-gray-600">ดึงเนื้อหาบทเรียนรุ่นล่าสุดเข้ามาทีละหน่วย · บทที่มีอยู่แล้วคงสถานะเผยแพร่เดิม · บทใหม่เข้าเป็นร่าง</p>
+      <div className="flex flex-wrap gap-2">
+        <Select value={pick} onChange={(e) => { setPick(e.target.value); setPreview(null); }}>
+          <option value="">เลือกหน่วย…</option>
+          {units.map((u) => (
+            <option key={`${u.file}|${u.unit}`} value={`${u.file}|${u.unit}`}>
+              {SUBJECTS[u.subject]} {gradeLabel(u.grade)} · {u.unit} ({u.lessons} บท)
+            </option>
+          ))}
+        </Select>
+        <Button variant="ghost" disabled={!chosen || busy} onClick={() => call(false)}>ดูก่อน</Button>
+        {preview && <Button disabled={busy} onClick={() => call(true)}>ยืนยันอัปเดต</Button>}
+      </div>
+      {preview && (
+        <ul className="list-disc pl-5 text-sm text-gray-700">
+          <li>สร้างร่างใหม่ {preview.created.length} บท{preview.created.length ? `: ${preview.created.join(", ")}` : ""}</li>
+          <li>อัปเดตเนื้อหา {preview.updated.length} บท{preview.updated.length ? `: ${preview.updated.join(", ")}` : ""}</li>
+          <li>เลื่อนลำดับบทอื่น {preview.reordered.length} บท (ไม่แตะเนื้อหา)</li>
+        </ul>
+      )}
+      <ErrorText>{err}</ErrorText>
+    </Card>
   );
 }

@@ -13,6 +13,7 @@ import {
 import type { Assignment, Attempt, AvatarSlot, Enrollment, Exercise, Grade, LessonImage, PlayerProfile, Question, Redemption, TeachCard, Reward, Student, Visual } from "../../types";
 import { omit } from "../auth";
 import { type Ctx, OWNER, route, STAFF, staffUser, studentOf } from "../router";
+import { BUNDLES } from "../content-bundle";
 import { getSettings } from "../settings";
 import type { Store } from "../store";
 import { bkkDate, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../util";
@@ -186,6 +187,45 @@ route("PATCH", "admin/exercises/:id", STAFF, async ({ store, body, params }) => 
   const exercise = exerciseFrom(body, prev.id, prev.createdAt, prev);
   await store.set("exercises", exercise);
   return { exercise };
+});
+// ---------- อัปเดตบทเรียนจากเนื้อหาที่มากับแอป (เจ้าของกดเองบนเว็บ แทนสคริปต์ import-content) ----------
+// เลือกทีละหน่วย: บทในหน่วยนั้น สร้างใหม่เป็นร่าง / อัปเดตเนื้อหาแต่คงสถานะเผยแพร่
+// บทอื่นในไฟล์เดียวกัน แก้แค่ "ลำดับบท" ให้ตรงไฟล์ (ไม่แตะเนื้อหาที่ครูอาจแก้ไว้)
+route("GET", "admin/exercises/content-units", OWNER, async () => ({
+  units: BUNDLES.flatMap((b) =>
+    [...new Set(b.lessons.map((l) => l.unit ?? ""))].filter(Boolean).map((unit) => ({ file: b.key, subject: b.subject, grade: b.grade, unit, lessons: b.lessons.filter((l) => l.unit === unit).length })),
+  ),
+}));
+route("POST", "admin/exercises/sync-content", OWNER, async ({ store, body }) => {
+  const file = BUNDLES.find((b) => b.key === body.file);
+  if (!file) throw new HttpError(400, "ไม่พบไฟล์เนื้อหา");
+  const unit = str(body.unit, "หน่วย", 80);
+  const target = file.lessons.filter((l) => l.unit === unit);
+  if (!target.length) throw new HttpError(400, "ไม่พบหน่วยนี้ในไฟล์");
+  const apply = body.apply === true;
+  const all = (await store.list<Exercise>("exercises")).filter((e) => e.grade === file.grade && e.subject === file.subject);
+  const byTitle = new Map(all.map((e) => [e.title, e]));
+  const created: string[] = [];
+  const updated: string[] = [];
+  const reordered: string[] = [];
+  // ตรวจทุกบทก่อน (ผิดบทเดียว = ไม่เขียนอะไรเลย)
+  const writes: Exercise[] = [];
+  for (const l of target) {
+    const prev = byTitle.get(l.title);
+    const payload = { ...l, subject: file.subject, grade: file.grade, published: prev?.published === true, openToAll: prev?.openToAll === true };
+    writes.push(exerciseFrom(payload, prev?.id ?? newId(), prev?.createdAt ?? nowIso(), prev));
+    (prev ? updated : created).push(l.title);
+  }
+  for (const l of file.lessons) {
+    if (l.unit === unit) continue;
+    const prev = byTitle.get(l.title);
+    if (prev && typeof l.order === "number" && prev.order !== l.order) {
+      writes.push({ ...prev, order: l.order });
+      reordered.push(l.title);
+    }
+  }
+  if (apply) for (const w of writes) await store.set("exercises", w);
+  return { applied: apply, created, updated, reordered };
 });
 route("DELETE", "admin/exercises/:id", OWNER, async ({ store, params }) => {
   await store.remove("exercises", params.id);
