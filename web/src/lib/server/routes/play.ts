@@ -237,10 +237,10 @@ route("DELETE", "admin/exercises/:id", OWNER, async ({ store, params }) => {
 /** เด็กเข้าชั้นนี้ได้ไหม: ชั้นหลัก + ชั้นที่ซื้อแพ็กเพิ่ม */
 const hasGrade = (s: { grade: number; extraGrades?: number[] }, g: number) => s.grade === g || Boolean(s.extraGrades?.includes(g));
 /** เห็นชุดนี้ได้ไหม: เผยแพร่แล้วและตรงชั้น หรือเจ้าของตั้งคอลัมน์ "เปิดดูทุกชั้น" (openToAll) ไว้ */
-// บัญชีที่จำกัดวิชา (onlySubjects) ไม่ได้สิทธิ์ openToAll
+// บัญชีที่จำกัดวิชา (onlySubjects): openToAll ใช้ได้เฉพาะในชั้นและวิชาของตัวเอง
 const canSee = (s: { grade: number; extraGrades?: number[]; onlySubjects?: string[] }, e: Exercise) =>
   s.onlySubjects?.length
-    ? e.published && hasGrade(s, e.grade) && s.onlySubjects.includes(e.subject)
+    ? (e.published || e.openToAll === true) && hasGrade(s, e.grade) && s.onlySubjects.includes(e.subject)
     : e.openToAll === true || (e.published && hasGrade(s, e.grade));
 
 route("GET", "play/home", STUDENT, async (ctx) => {
