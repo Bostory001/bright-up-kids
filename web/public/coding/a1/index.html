@@ -25,6 +25,7 @@ h2{font-size:19px;margin:20px 0 8px}
 .cell{border:1px solid #f3e8c8;display:flex;align-items:center;justify-content:center;font-size:var(--fs,32px);user-select:none}
 .cell.wall{background:#e9d9b5}.cell.start{background:#fff6d9}
 #robot{position:absolute;display:flex;align-items:center;justify-content:center;font-size:var(--fs,32px);transition:left .35s ease,top .35s ease;pointer-events:none}
+#robot img{width:92%;height:92%;object-fit:contain}
 #robot.bump{animation:bump .4s}
 @keyframes bump{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #msg{min-height:56px;text-align:center;font-weight:700;font-size:20px;margin:6px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
@@ -66,7 +67,7 @@ a.note{color:#8a7a55}
 
 <section id="game" hidden>
   <header><button class="small" id="back">⬅ เมนู</button><h1 id="gtitle"></h1><span id="gstars"></span></header>
-  <div id="board"><div id="robot">🤖</div></div>
+  <div id="board"><div id="robot"><img src="player.png" alt="ตัวเดิน"></div></div>
   <div id="msg"></div>
   <div id="prog"></div>
   <div class="pad" id="pad">
