@@ -528,7 +528,7 @@ const exBefore = (await owner.call("admin/exercises")).data.exercises.length;
 check("ดูก่อน: ไม่เขียนอะไร", r.status === 200 && r.data.applied === false && r.data.created.length === 11 && (await owner.call("admin/exercises")).data.exercises.length === exBefore, JSON.stringify(r.data).slice(0, 200));
 r = await owner.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ", apply: true });
 const pct = (await owner.call("admin/exercises")).data.exercises.filter((e) => e.grade === 5 && e.unit === "ร้อยละ");
-check("ยืนยัน: สร้าง 11 บทเป็นร่าง มีการ์ดสอน", r.data.created.length === 11 && pct.length === 11 && pct.every((e) => !e.published && e.teach?.length >= 3));
+check("ยืนยัน: สร้าง 11 บทเป็นร่าง มีการ์ดสอน + ภาพกล่องร้อยละ", r.data.created.length === 11 && pct.length === 11 && pct.every((e) => !e.published && e.teach?.length >= 3) && pct.some((e) => e.questions.some((q) => q.visual?.kind === "pbox")));
 await owner.call(`admin/exercises/${pct[0].id}`, { ...pct[0], published: true }, "PATCH");
 r = await owner.call("admin/exercises/sync-content", { file: "math/p5", unit: "ร้อยละ", apply: true });
 check("กดซ้ำ: อัปเดต ไม่สร้างซ้ำ และคงสถานะเผยแพร่", r.data.created.length === 0 && r.data.updated.length === 11 && (await owner.call("admin/exercises")).data.exercises.find((e) => e.id === pct[0].id)?.published === true);

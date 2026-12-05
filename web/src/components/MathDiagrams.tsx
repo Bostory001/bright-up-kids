@@ -419,3 +419,57 @@ export function GroupBars({ p }: { p: P }) {
     </Frame>
   );
 }
+
+// ---------- กล่องร้อยละ: 100 กล่อง = 100% · เอาออก (ลด/ขาดทุน/ใช้ไป) ขีด ✕ · เพิ่ม (กำไร/เพิ่มขึ้น) ต่อท้ายสีเขียว ----------
+// params: out (0-100) · add (0-100) · hl (0-100 แรเงาส้มจากต้น = ส่วนที่สนใจ) · top (หัวบน) · unit (1 กล่อง = ?)
+//         tKeep / tOut / tAdd / tHl (ชื่อในคำอธิบายสี) · caption
+export function PBox({ p }: { p: P }) {
+  const out = clamp(n(p, "out", 0), 0, 100);
+  const add = clamp(n(p, "add", 0), 0, 100);
+  const hl = clamp(n(p, "hl", 0), 0, 100 - out);
+  const top = s(p, "top", "100 กล่อง = 100%");
+  const unit = s(p, "unit");
+  const B = 30, G = 3, X0 = (520 - (10 * B + 9 * G)) / 2, Y0 = 40;
+  const extraRows = Math.ceil(add / 10);
+  const gridH = 10 * B + 9 * G;
+  const addY = Y0 + gridH + 26;
+  const legendY = (extraRows ? addY + extraRows * (B + G) + 18 : Y0 + gridH + 26);
+  const items: { color: string; text: string; mark?: boolean }[] = [];
+  const keep = 100 - out - hl;
+  if (hl) items.push({ color: "#fb923c", text: `${s(p, "tHl", "ส่วนที่ถาม")} ${hl} กล่อง` });
+  if (keep > 0) items.push({ color: "#7dd3fc", text: `${s(p, "tKeep", out || hl ? "ที่เหลือ" : "ทั้งหมด")} ${keep} กล่อง` });
+  if (out) items.push({ color: "#e5e7eb", text: `${s(p, "tOut", "เอาออก")} ${out} กล่อง`, mark: true });
+  if (add) items.push({ color: "#4ade80", text: `${s(p, "tAdd", "เพิ่ม")} ${add} กล่อง` });
+  const H = legendY + (unit ? 52 : 28);
+  const box = (x: number, y: number, fill: string, mark: boolean, key: string) => (
+    <g key={key}>
+      <rect x={x} y={y} width={B} height={B} rx="4" fill={fill} stroke="#fff" strokeWidth="1.5" />
+      {mark && <path d={`M${x + 7} ${y + 7} L${x + B - 7} ${y + B - 7} M${x + B - 7} ${y + 7} L${x + 7} ${y + B - 7}`} stroke="#dc2626" strokeWidth="3" strokeLinecap="round" />}
+    </g>
+  );
+  const legendW = 520 / Math.max(items.length, 1);
+  return (
+    <Frame vb={`0 0 520 ${H}`} label={s(p, "caption", `${top} ${items.map((i) => i.text).join(" ")}`)}>
+      <T x={260} y={26} t={top} size={18} color={BLUE} />
+      {Array.from({ length: 100 }, (_, i) => {
+        const col = i % 10, row = Math.floor(i / 10);
+        const isOut = i >= 100 - out;
+        const fill = isOut ? "#e5e7eb" : i < hl ? "#fb923c" : "#7dd3fc";
+        return box(X0 + col * (B + G), Y0 + row * (B + G), fill, isOut, `b${i}`);
+      })}
+      {add > 0 && <T x={X0 - 8} y={addY - 8} t={`+ ${s(p, "tAdd", "เพิ่ม")} ${add} กล่อง`} size={14} color="#15803d" anchor="start" />}
+      {Array.from({ length: add }, (_, i) => box(X0 + (i % 10) * (B + G), addY + Math.floor(i / 10) * (B + G), "#4ade80", false, `a${i}`))}
+      {items.map((it, k) => {
+        const cx = legendW * k + legendW / 2;
+        return (
+          <g key={k}>
+            <rect x={cx - 72} y={legendY - 14} width="16" height="16" rx="3" fill={it.color} />
+            {it.mark && <path d={`M${cx - 69} ${legendY - 11} L${cx - 59} ${legendY - 1} M${cx - 59} ${legendY - 11} L${cx - 69} ${legendY - 1}`} stroke="#dc2626" strokeWidth="2.5" />}
+            <T x={cx - 50} y={legendY} t={it.text} size={14} anchor="start" />
+          </g>
+        );
+      })}
+      {unit && <T x={260} y={legendY + 32} t={unit} size={16} color={ORANGE} />}
+    </Frame>
+  );
+}
