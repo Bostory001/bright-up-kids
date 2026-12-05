@@ -21,3 +21,13 @@ export interface BundledFile {
 }
 
 export const BUNDLES: BundledFile[] = [{ key: "math/p5", ...(mathP5 as Omit<BundledFile, "key">) }];
+
+/**
+ * หน่วยที่ server อัปเดตให้เองครั้งเดียวหลัง deploy (เจ้าของสั่งแล้ว ไม่ต้องกดปุ่ม)
+ * อัปเดตเฉพาะบทที่มีอยู่แล้ว (จับคู่ด้วยชื่อบท) ไม่สร้างบทใหม่ · ทำแล้วจดไว้ที่ settings/content_sync
+ * อยากให้รันซ้ำ = เพิ่มรายการใหม่ที่ id ไม่ซ้ำ
+ */
+export const AUTO_SYNC: { id: string; file: string; unit: string }[] = [
+  { id: "2026-12-05-p5-geometry", file: "math/p5", unit: "เส้นขนานและมุม" },
+  { id: "2026-12-05-p5-percent", file: "math/p5", unit: "ร้อยละ" },
+];

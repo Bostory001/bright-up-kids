@@ -467,7 +467,8 @@ export interface Notification {
 }
 
 /**
- * ค่าตั้งของสถาบัน (มีเอกสารเดียว id = main) แก้ได้เฉพาะเจ้าของ
+ * ค่าตั้งของสถาบัน (id = main) แก้ได้เฉพาะเจ้าของ
+ * · มีอีกเอกสาร id = content_sync ({ done: string[] }) จดว่า server อัปเดตเนื้อหาหน่วยไหนเองไปแล้ว (AUTO_SYNC ใน content-bundle.ts)
  * @collection settings
  */
 export interface Settings {

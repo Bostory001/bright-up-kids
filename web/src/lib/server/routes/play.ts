@@ -13,7 +13,7 @@ import {
 import type { Assignment, Attempt, AvatarSlot, Enrollment, Exercise, Grade, LessonImage, PlayerProfile, Question, Redemption, TeachCard, Reward, Student, Visual } from "../../types";
 import { omit } from "../auth";
 import { type Ctx, OWNER, route, STAFF, staffUser, studentOf } from "../router";
-import { BUNDLES } from "../content-bundle";
+import { AUTO_SYNC, BUNDLES, type BundledFile } from "../content-bundle";
 import { getSettings } from "../settings";
 import type { Store } from "../store";
 import { bkkDate, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../util";
@@ -161,6 +161,7 @@ function exerciseFrom(body: Ctx["body"], id: string, createdAt: string, prev?: E
 }
 
 route("GET", "admin/exercises", STAFF, async ({ store }) => {
+  await autoSync(store);
   const exercises = await store.list<Exercise>("exercises");
   return { exercises: exercises.sort((a, b) => a.grade - b.grade || a.title.localeCompare(b.title)) };
 });
@@ -196,13 +197,9 @@ route("GET", "admin/exercises/content-units", OWNER, async () => ({
     [...new Set(b.lessons.map((l) => l.unit ?? ""))].filter(Boolean).map((unit) => ({ file: b.key, subject: b.subject, grade: b.grade, unit, lessons: b.lessons.filter((l) => l.unit === unit).length })),
   ),
 }));
-route("POST", "admin/exercises/sync-content", OWNER, async ({ store, body }) => {
-  const file = BUNDLES.find((b) => b.key === body.file);
-  if (!file) throw new HttpError(400, "ไม่พบไฟล์เนื้อหา");
-  const unit = str(body.unit, "หน่วย", 80);
+async function syncUnit(store: Store, file: BundledFile, unit: string, apply: boolean, createNew = true) {
   const target = file.lessons.filter((l) => l.unit === unit);
   if (!target.length) throw new HttpError(400, "ไม่พบหน่วยนี้ในไฟล์");
-  const apply = body.apply === true;
   const all = (await store.list<Exercise>("exercises")).filter((e) => e.grade === file.grade && e.subject === file.subject);
   const byTitle = new Map(all.map((e) => [e.title, e]));
   const created: string[] = [];
@@ -212,6 +209,7 @@ route("POST", "admin/exercises/sync-content", OWNER, async ({ store, body }) => 
   const writes: Exercise[] = [];
   for (const l of target) {
     const prev = byTitle.get(l.title);
+    if (!prev && !createNew) continue;
     const payload = { ...l, subject: file.subject, grade: file.grade, published: prev?.published === true, openToAll: prev?.openToAll === true };
     writes.push(exerciseFrom(payload, prev?.id ?? newId(), prev?.createdAt ?? nowIso(), prev));
     (prev ? updated : created).push(l.title);
@@ -226,7 +224,34 @@ route("POST", "admin/exercises/sync-content", OWNER, async ({ store, body }) => 
   }
   if (apply) for (const w of writes) await store.set("exercises", w);
   return { applied: apply, created, updated, reordered };
+}
+
+route("POST", "admin/exercises/sync-content", OWNER, async ({ store, body }) => {
+  const file = BUNDLES.find((b) => b.key === body.file);
+  if (!file) throw new HttpError(400, "ไม่พบไฟล์เนื้อหา");
+  return syncUnit(store, file, str(body.unit, "หน่วย", 80), body.apply === true);
 });
+
+/** อัปเดตหน่วยใน AUTO_SYNC ครั้งเดียว (ต่อ id) — เรียกจากหน้าแรกของเด็กและรายการชุดโจทย์ของครู */
+let autoSyncRun: Promise<void> | null = null;
+function autoSync(store: Store): Promise<void> {
+  autoSyncRun ??= (async () => {
+    const mark = (await store.get<{ id: string; done: string[] }>("settings", "content_sync")) ?? { id: "content_sync", done: [] };
+    const todo = AUTO_SYNC.filter((a) => !mark.done.includes(a.id));
+    if (!todo.length) return;
+    for (const a of todo) {
+      const file = BUNDLES.find((b) => b.key === a.file);
+      if (file) await syncUnit(store, file, a.unit, true, false);
+      mark.done.push(a.id);
+    }
+    await store.set("settings", mark);
+  })().catch((e) => {
+    console.error("auto content sync", e);
+    autoSyncRun = null;
+  });
+  return autoSyncRun;
+}
+
 route("DELETE", "admin/exercises/:id", OWNER, async ({ store, params }) => {
   await store.remove("exercises", params.id);
   return { ok: true };
@@ -245,6 +270,7 @@ const canSee = (s: { grade: number; extraGrades?: number[]; onlySubjects?: strin
 
 route("GET", "play/home", STUDENT, async (ctx) => {
   const student = studentOf(ctx);
+  await autoSync(ctx.store);
   const today = bkkDate();
   const [profile, exercises, attempts, settings, enrollments, assignments] = await Promise.all([
     getProfile(ctx.store, student.id),
