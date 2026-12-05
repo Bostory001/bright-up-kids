@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 
 export interface Me {
   role: "owner" | "teacher" | "parent" | "student";
+  id: string;
   displayName: string;
   totpEnabled: boolean;
   mustChangePassword: boolean;

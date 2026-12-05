@@ -12,6 +12,7 @@ import "@/lib/server/routes/assessments";
 import "@/lib/server/routes/calendar";
 import "@/lib/server/routes/online";
 import "@/lib/server/routes/supplies";
+import "@/lib/server/routes/docs";
 import "@/lib/server/routes/lessons";
 
 // API ทั้งหมดอยู่ใน lib/server/routes/* — ไฟล์นี้แค่ส่งต่อ

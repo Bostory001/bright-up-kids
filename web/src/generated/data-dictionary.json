@@ -1842,6 +1842,74 @@
     ]
   },
   {
+    "collection": "teaching_docs",
+    "name": "TeachingDoc",
+    "description": "เอกสารประกอบการสอนในคลังเอกสาร เห็นเฉพาะครู/เจ้าของ — มีลิงก์ (url) หรือไฟล์ (fileName) อย่างใดอย่างหนึ่ง",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "fileName",
+        "type": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "createdBy",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "createdAt",
+        "type": "string",
+        "required": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "collection": "teaching_doc_files",
+    "name": "TeachingDocFile",
+    "description": "ตัวไฟล์ของเอกสาร (id = id ของ teaching_docs) แยกไว้ให้หน้ารายการโหลดเร็ว",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "dataUrl",
+        "type": "string",
+        "required": true,
+        "description": ""
+      }
+    ]
+  },
+  {
     "collection": "assessments",
     "name": "Assessment",
     "description": "คะแนนวัดระดับของนักเรียน — ก่อนเรียน / ระหว่างเรียน / หลังจบคอร์ส\nใช้ดูพัฒนาการจริงเทียบจุดเริ่มต้น และให้ผู้ปกครองเห็นว่าจ่ายค่าเรียนแล้วได้อะไร",

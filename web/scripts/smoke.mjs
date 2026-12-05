@@ -376,6 +376,11 @@ check("หน้างบบอกว่าถึงเป้ากี่ %", ty
 check("ลบงบของเดือนนี้ → กลับไปใช้งบตั้งต้น", (await owner.call(`admin/budget/${thisMonth}`, {}, "DELETE")).status === 200 && (await owner.call("admin/budget")).data.source === "default");
 
 // ---------- I4: คลังของใช้ ----------
+r = await teacher.call("admin/docs", { title: "ใบงาน", fileName: "a.html", dataUrl: "data:text/html;base64,aGk=" });
+const docId = r.data.doc?.id;
+check("ครูเพิ่มเอกสารและโหลดไฟล์กลับได้", (await teacher.call(`admin/docs/${docId}/file`)).data.dataUrl === "data:text/html;base64,aGk=", JSON.stringify(r.data));
+check("ลิงก์ที่ไม่ใช่ https → 400", (await teacher.call("admin/docs", { title: "x", url: "javascript:alert(1)" })).status === 400);
+check("ครูลบเอกสารที่ใส่เองได้", (await teacher.call(`admin/docs/${docId}`, {}, "DELETE")).status === 200);
 r = await teacher.call("admin/supplies", { name: "กระดาษ A4", unit: "รีม", category: "office", minQty: 2 });
 const paperItem = r.data.item?.id;
 check("ครูเพิ่มของใช้เข้าคลังได้", r.status === 200 && Boolean(paperItem));

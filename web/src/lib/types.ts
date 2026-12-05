@@ -630,6 +630,29 @@ export interface Receipt {
 }
 
 /**
+ * เอกสารประกอบการสอนในคลังเอกสาร เห็นเฉพาะครู/เจ้าของ — มีลิงก์ (url) หรือไฟล์ (fileName) อย่างใดอย่างหนึ่ง
+ * @collection teaching_docs
+ */
+export interface TeachingDoc {
+  id: string;
+  title: string;
+  category?: string;
+  url?: string;
+  fileName?: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+/**
+ * ตัวไฟล์ของเอกสาร (id = id ของ teaching_docs) แยกไว้ให้หน้ารายการโหลดเร็ว
+ * @collection teaching_doc_files
+ */
+export interface TeachingDocFile {
+  id: string;
+  dataUrl: string;
+}
+
+/**
  * คะแนนวัดระดับของนักเรียน — ก่อนเรียน / ระหว่างเรียน / หลังจบคอร์ส
  * ใช้ดูพัฒนาการจริงเทียบจุดเริ่มต้น และให้ผู้ปกครองเห็นว่าจ่ายค่าเรียนแล้วได้อะไร
  * @collection assessments
