@@ -5,7 +5,7 @@ import { meetUrlFrom } from "../../online";
 import { paidFromRemaining, quotaOf } from "../../quota";
 import { WEEKDAY_TH, weekdayOf } from "../../schedule";
 import { getSettings } from "../settings";
-import type { AppUser, AuthSession, Application, Attendance, Budget, Course, Enrollment, Expense, Grade, Invoice, Redemption, SchoolProgram, Slip, Student } from "../../types";
+import type { AppUser, AuthSession, Application, Attendance, Budget, Course, Enrollment, Expense, Grade, Invoice, Redemption, SchoolProgram, Slip, Student, Subject } from "../../types";
 import { hashSecret, publicStudent } from "../auth";
 import { notifyParent } from "../notify";
 import { type Ctx, OWNER, route, STAFF, staffUser } from "../router";
@@ -380,6 +380,7 @@ route("PATCH", "admin/students/:id", STAFF, async ({ store, body, params }) => {
     extraGrades: Array.isArray(body.extraGrades)
       ? [...new Set<Grade>(body.extraGrades.map((g: unknown) => oneOf(Number(g), GRADES, "ชั้น") as Grade))].filter((g) => g !== Number(body.grade))
       : student.extraGrades,
+    onlySubjects: Array.isArray(body.onlySubjects) ? body.onlySubjects.map((x: unknown) => oneOf(x, SUBJECT_KEYS, "วิชา") as Subject) : student.onlySubjects,
     school: optStr(body.school, 100),
     parentId: linked.parentId ?? student.parentId,
     active: body.active !== false,

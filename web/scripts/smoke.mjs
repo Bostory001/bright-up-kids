@@ -417,6 +417,14 @@ check("ซ่อนคลิป → เด็กไม่เห็นทัน�
 check("ไม่ล็อกอินเรียกดูคลิปไม่ได้ → 401", (await anon.call("play/lessons")).status === 401);
 check("เด็กเรียก API ของครูไม่ได้ → 403", (await kid.call("admin/lessons")).status === 403);
 check("ครูลบคลิปไม่ได้ → 403", (await teacher.call(`admin/lessons/${lessonB}`, {}, "DELETE")).status === 403);
+// บัญชีจำกัดวิชา (demo)
+const demoBase = (await teacher.call("admin/students")).data.students.find((x) => x.id === student.id);
+await teacher.call(`admin/students/${student.id}`, { ...demoBase, onlySubjects: ["math"] }, "PATCH");
+check("จำกัดวิชา → ไม่เห็นคลิปวิชาอื่น", (await kid.call("play/lessons")).data.lessons?.length === 0);
+const limited = (await kid.call("play/home")).data.exercises;
+check("จำกัดวิชา → เห็นเฉพาะโจทย์วิชานั้น", Array.isArray(limited) && limited.every((e) => e.subject === "math" && e.grade === 2));
+await teacher.call(`admin/students/${student.id}`, { ...demoBase, onlySubjects: [] }, "PATCH");
+check("ยกเลิกจำกัดวิชา → เห็นคลิปครบ", (await kid.call("play/lessons")).data.lessons?.length === 1);
 check("เจ้าของลบคลิปได้", (await owner.call(`admin/lessons/${lessonB}`, {}, "DELETE")).status === 200);
 
 // ---------- I7: ใบตารางสอนของครู ----------

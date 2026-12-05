@@ -66,7 +66,7 @@ route("GET", "play/lessons", STUDENT, async (ctx) => {
   const student = studentOf(ctx);
   const lessons = await ctx.store.list<Lesson>("lessons", { grade: student.grade, published: true });
   return {
-    lessons: sortLessons(lessons).map((l) => ({
+    lessons: sortLessons(lessons.filter((l) => !student.onlySubjects?.length || student.onlySubjects.includes(l.subject))).map((l) => ({
       id: l.id,
       title: l.title,
       subject: l.subject,
