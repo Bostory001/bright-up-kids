@@ -100,6 +100,9 @@ export default function CodingPage() {
         <a href="/coding/a1/index.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
           เล่นเกมเลย →
         </a>
+        <a href="/coding/a1/quiz.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
+          🧠 เกมฝึกคิดลูกศร 13 แบบ →
+        </a>
       </section>
 
       <div className="rounded-3xl bg-amber-50 p-5 text-center">
