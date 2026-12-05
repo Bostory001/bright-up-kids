@@ -121,6 +121,47 @@ No text, no numbers.
 
 ## PART 2 · Reflexive Pronoun — คำสะท้อน "ตัวเอง"
 
+### สไลด์ 6A — Reflexive Pronoun คืออะไร
+**ข้อความ:**
+- **Reflexive Pronoun** = สรรพนาม "ตัวเอง" · ลงท้ายด้วย **-self / -selves**
+- เหมือน **กระจก** 🪞 การกระทำสะท้อนกลับมาหาตัวเอง
+- ใช้ได้ 3 แบบ:
+  1. ทำเอง ไม่มีใครช่วย
+  2. ผู้ทำ = ผู้ถูกกระทำ (คนเดียวกัน)
+  3. เน้นว่า "ตัวจริง ๆ"
+
+**Prompt:**
+```
+Scene: A kid stands in front of a big round mirror and waves; the reflection
+waves back. A curved arrow goes from the kid into the mirror and bounces back
+to the kid. Below them, three small rounded icon cards in a row: a kid tying
+shoelaces alone, a cat licking its own paw, a gold trophy.
+```
+
+### สไลด์ 6B — จับคู่ สรรพนาม → ตัวเอง
+**ข้อความ (ทำเป็นตาราง):**
+
+| สรรพนาม | เอกพจน์ (คนเดียว) | พหูพจน์ (หลายคน) |
+|---|---|---|
+| I / we | myself | ourselves |
+| you | yourself | yourselves |
+| he | himself | themselves |
+| she | herself | themselves |
+| it | itself | themselves |
+| one (ใคร ๆ ก็ตาม) | oneself | — |
+
+- he / she / it ถ้าเป็นหลายคน → รวมเป็น **they → themselves** ตัวเดียว
+- **oneself** = ตัวเอง (ของคนทั่วไป ไม่เจาะจงใคร) เจอบ่อยในพจนานุกรม เช่น *enjoy oneself* = สนุกสนาน
+  → เวลาใช้จริงเปลี่ยนเป็นคนนั้น ๆ: *We enjoyed **ourselves**.*
+
+**Prompt:**
+```
+Scene: Six small framed mirrors hang in a row on a wall. In front of each
+mirror stands a different subject looking at its reflection: a girl, a boy,
+an orange cat, a group of two kids, a teacher, and one plain grey person
+silhouette (meaning "anyone"). Each reflection matches its subject.
+```
+
 ### สไลด์ 7 — ตาราง -self / -selves
 **ข้อความ:**
 
