@@ -20,6 +20,15 @@ a.btn{display:inline-flex;align-items:center}
 .pad button{min-width:72px;min-height:72px;font-size:34px;font-weight:700}
 .sel{outline:4px solid #111}
 #msg{min-height:40px;font-weight:700;margin:8px 0}
+.board{position:relative}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.board .walker{position:absolute;display:flex;align-items:center;justify-content:center;font-size:34px;border:0;background:none;pointer-events:none;transition:left .35s,top .35s;aspect-ratio:auto}
+.board .good,.good{background:#c9f2d9!important;border-color:#22a06b!important}
+.board .bad,.bad{background:#ffd0d2!important;border-color:#e5484d!important}
+.teacher{display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0}
+.teacher img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 0;flex:none;animation:hop .5s}
+.teacher span{background:#fff;border-radius:14px;padding:10px 14px;flex:1}
+@keyframes hop{50%{transform:translateY(-10px)}}
 </style>
 </head>
 <body>
@@ -189,22 +198,62 @@ a.btn{display:inline-flex;align-items:center}
   }
   function toggle(list, v, node, cls) { var i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); node.classList.toggle(cls, i < 0); node.setAttribute("aria-pressed", i < 0); }
   function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
+  var round = 0, solved = false, replay = null; // replay = วิธีเล่นภาพเฉลยของข้อปัจจุบัน
+  function teacher(pose, text) {
+    msg.textContent = "";
+    var box = el("div", "teacher", null, msg), img = el("img", "", null, box);
+    img.src = "/characters/teacher-" + pose + ".png"; img.alt = "คุณครู";
+    return el("span", "", text, box);
+  }
+  // เดินทีละช่องพร้อมลากเส้น ตกขอบ = หยุดและขึ้น 💥
+  function animate(b, from, moves, icon, color) {
+    var NS = "http://www.w3.org/2000/svg", mine = round, p = from, i = 0;
+    var svg = document.createElementNS(NS, "svg"), line = document.createElementNS(NS, "polyline");
+    line.setAttribute("fill", "none"); line.setAttribute("stroke", color || "#3b82f6"); line.setAttribute("stroke-width", "7");
+    line.setAttribute("stroke-linecap", "round"); line.setAttribute("stroke-linejoin", "round"); line.setAttribute("opacity", ".75");
+    svg.appendChild(line); b.appendChild(svg);
+    var who = el("div", "walker", icon || "🚶", b), pts = [];
+    function put() {
+      var c = b.children[p];
+      pts.push((c.offsetLeft + c.offsetWidth / 2) + "," + (c.offsetTop + c.offsetHeight / 2));
+      line.setAttribute("points", pts.join(" "));
+      who.style.left = c.offsetLeft + "px"; who.style.top = c.offsetTop + "px";
+      who.style.width = c.offsetWidth + "px"; who.style.height = c.offsetHeight + "px";
+    }
+    return new Promise(function (done) {
+      put();
+      (function next() {
+        if (mine !== round || !b.isConnected || i >= moves.length) return done(p);
+        var q = step(p, moves[i++]);
+        if (q < 0) { who.textContent = "💥"; return done(-1); }
+        p = q; put(); setTimeout(next, 450);
+      })();
+    });
+  }
+  function clearWalk() { app.querySelectorAll(".board svg,.board .walker").forEach(function (e) { e.remove(); }); app.querySelectorAll(".good,.bad").forEach(function (e) { e.classList.remove("good", "bad"); }); }
   function result(ok, id) {
-    if (!ok) { msg.textContent = "ยังไม่ถูก ลองไล่ลูกศรทีละอันนะ 🔍"; return; }
-    if (msg.textContent.indexOf("เก่งมาก") === 0) return;
-    msg.textContent = "เก่งมาก! 🎉 ถูก " + (++score) + " ข้อแล้ว";
-    button("ข้อต่อไป ➡", function () { play(id); }, msg);
+    if (solved) return;
+    var mine = ++round; clearWalk();
+    var say = teacher("think", "ครูเดินให้ดูนะคะ 👀");
+    var tried = Array.prototype.slice.call(arguments, 2);
+    Promise.resolve(replay.apply(null, [ok].concat(tried))).then(function () {
+      if (mine !== round) return;
+      say = teacher(ok ? "correct" : "wrong", ok ? "เก่งมาก! 🎉 ถูก " + (++score) + " ข้อแล้ว" : "ยังไม่ถูกนะคะ ดูภาพแล้วลองใหม่ 🔍");
+      app.parentNode.querySelector("#msg").scrollIntoView({ block: "nearest" });
+      if (ok) { solved = true; button("ข้อต่อไป ➡", function () { play(id); }, say); }
+      else button("👩‍🏫 ดูเฉลย", function () { clearWalk(); round++; teacher("teach", "นี่คือคำตอบที่ถูกค่ะ"); replay(true, undefined, true); }, say);
+    });
   }
   function play(id) {
     var q = make[id](), start = q.w ? q.w.cells[0] : -1, c = {};
-    app.textContent = ""; msg.textContent = "";
+    app.textContent = ""; msg.textContent = ""; round++; solved = false;
     document.getElementById("title").textContent = GAMES[id];
     document.getElementById("home").hidden = false;
     if (q.w) c[start] = "🏁";
     function check(ok) { button("✅ ตรวจคำตอบ", function () { result(ok(), id); }, el("div", "row")); }
     function options(list, right) {
       var box = el("div", "list");
-      list.forEach(function (m) { button(arrows(m), function () { result(m === right, id); }, box).className = "cmd"; });
+      list.forEach(function (m) { button(arrows(m), function () { result(m === right, id, m); }, box).className = "cmd"; });
     }
     // แตะตามลำดับ: แสดงสิ่งที่แตะ พร้อมปุ่มลบตัวล่าสุด
     function sequence(items, show) {
@@ -301,7 +350,7 @@ a.btn{display:inline-flex;align-items:center}
       el("p", "", "แตะโปรแกรมที่พาจาก 🏁 ไปจบที่ ⭐");
       board(c);
       var list = el("div", "list");
-      q.choices.forEach(function (m) { button(arrows(m), function () { result(m === q.answer, id); }, list).className = "cmd"; });
+      q.choices.forEach(function (m) { button(arrows(m), function () { result(m === q.answer, id, m); }, list).className = "cmd"; });
     } else if (id === "visit") {
       Object.assign(c, q.at);
       el("p", "", "เดินจาก 🏁 ตามลูกศร แล้วแตะเพื่อนทุกตัวที่เดินผ่าน");
@@ -327,10 +376,51 @@ a.btn{display:inline-flex;align-items:center}
       board(c, function (node, i) { node.onclick = function () { toggle(painted, i, node, "on"); }; });
       button("✅ ตรวจคำตอบ", function () { result(same(painted, q.answer), id); }, el("div", "row"));
     }
+    var grid = app.querySelector(".board");
+    function mark(cell, ok) { grid.children[cell].classList.add(ok ? "good" : "bad"); }
+    replay = function (ok, tried, answer) {
+      var view = app.querySelector(".board"); if (view) view.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (id === "code") {
+        // จับคู่ทีละตัว: เขียว = ถูก แดง = ผิด
+        var old = app.querySelector(".pairs"); if (old) old.remove();
+        var row = el("div", "row pairs");
+        app.insertBefore(row, app.querySelector(".pad"));
+        q.ask.forEach(function (k, i) {
+          var right = answer || typed[i] === q.values[k];
+          el("div", "cmd " + (right ? "good" : "bad"), q.keys[k] + "→" + q.values[k], row).style.animation = "hop .5s " + i * 0.3 + "s both";
+        });
+        return new Promise(function (r) { setTimeout(r, 2300); });
+      }
+      if (id === "number") {
+        var cells = app.querySelector(".board").children;
+        want.forEach(function (n, i) {
+          if (answer) { got[i] = n; cells[i].style.background = COLORS[n][1]; }
+          else if (got[i] !== n) cells[i].classList.add("bad");
+          cells[i].style.animation = "none"; void cells[i].offsetWidth;
+          cells[i].style.animation = "hop .4s " + (Math.floor(i / 7) + i % 7) * 0.1 + "s";
+        });
+        return new Promise(function (r) { setTimeout(r, 1600); });
+      }
+      if (id === "who") {
+        // เดินทุกคน คนที่ถึงต้นไม้ = เขียว
+        return Promise.all(q.kids.map(function (k, i) {
+          return animate(grid, k.start, k.moves, k.icon, ["#3b82f6", "#f97316", "#8b5cf6"][i]).then(function (p) { if (p >= 0) mark(p, p === q.goal); });
+        }));
+      }
+      var moves = tried || q.w.moves;
+      return animate(grid, start, moves, id === "avoid" ? "🐭" : "🚶").then(function (p) {
+        if (p < 0) return;
+        if (id === "visit") q.w.cells.forEach(function (c) { if (q.at[c]) mark(c, true); });
+        else if (id === "order") Object.keys(q.at).forEach(function (c) { var passed = q.w.cells.indexOf(+c) >= 0; if (passed !== q.missed) mark(+c, true); });
+        else if (id === "paint") q.answer.forEach(function (c) { mark(c, true); });
+        else if (id === "pick" || id === "avoid") mark(p, p === q.w.cells[q.w.cells.length - 1] && !(q.cats && q.cats.indexOf(p) >= 0));
+        else mark(p, true);
+      });
+    };
     window.scrollTo(0, 0);
   }
   function home() {
-    app.textContent = ""; msg.textContent = "";
+    app.textContent = ""; msg.textContent = ""; round++;
     document.getElementById("title").textContent = "🧠 เกมฝึกคิดลูกศร";
     document.getElementById("home").hidden = true;
     var list = el("div", "list");
