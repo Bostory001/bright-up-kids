@@ -80,7 +80,8 @@ if (login.status !== 200) {
 let body;
 if (rawBody !== undefined) {
   try {
-    body = JSON.parse(rawBody);
+    // "@path.json" = อ่าน body จากไฟล์ (บรรทัดคำสั่ง Windows ยาวเกิน ~32K ไม่ได้ เช่นตอนแนบไฟล์เป็น dataUrl)
+    body = JSON.parse(rawBody.startsWith("@") ? readFileSync(rawBody.slice(1), "utf8") : rawBody);
   } catch {
     console.error("อาร์กิวเมนต์ที่ 3 ต้องเป็น JSON");
     process.exit(1);
