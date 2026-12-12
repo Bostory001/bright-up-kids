@@ -1,6 +1,6 @@
+import { Anuphan } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { AvatarSvg } from "@/components/AvatarSvg";
 import { DemoQuestion, LevelPicker, SetupBanner } from "@/components/home/HomeClient";
 import { BRAND, BRAND_FULL, BRANCH, TAGLINE } from "@/lib/brand";
 import { ACHIEVEMENTS, AVATAR_ITEMS } from "@/lib/gamification";
@@ -8,55 +8,68 @@ import { GRADES, SUBJECT_TH, gradeLabel } from "@/lib/grade";
 import { SITE_URL } from "@/lib/site";
 
 // หน้าแรก = หน้าขายของให้ผู้ปกครอง (server component → Google อ่านได้ทั้งหน้า)
+// โครงหน้าอิงแนวทางของ bebetter.education (จอจริงในกรอบอุปกรณ์ + ขั้นตอนสลับซ้ายขวา) แต่ภาพ/ข้อความเป็นของเราเอง
+// ภาพใน public/landing/ ถ่ายจากระบบจริงด้วยข้อมูลตัวอย่าง (demo-) ไม่มีข้อมูลเด็กจริง
 export const metadata = { alternates: { canonical: "/" } };
 
-// ตัวเลขทุกตัวดึงจากข้อมูลจริงในโค้ด ห้ามแต่งเลขเอง · ภาพเคลื่อนไหวใช้ CSS ใน globals.css (buk-*)
+const display = Anuphan({ subsets: ["thai", "latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
 const SUBJECT_EMOJI: Record<string, string> = { math: "🔢", english: "🔤", science: "🔬", thai: "📖", chinese: "🀄", coding: "💻" };
 const SUBJECTS = Object.entries(SUBJECT_TH);
 const GRADE_SPAN = `${gradeLabel(GRADES[0])}-${gradeLabel(GRADES[GRADES.length - 1])}`;
 
-// เส้นคลื่นผ่าน 9 จุดของชั้นเรียน (viewBox 900x220)
-const pathPoint = (i: number) => [50 + i * 100, i % 2 ? 168 : 52] as const;
-const PATH_D = GRADES.map((_, i) => {
-  const [x, y] = pathPoint(i);
-  if (i === 0) return `M ${x} ${y}`;
-  const [px, py] = pathPoint(i - 1);
-  return `C ${px + 48} ${py} ${x - 48} ${y} ${x} ${y}`;
-}).join(" ");
-
+// ตัวเลขทุกตัวดึงจากข้อมูลจริงในโค้ด ห้ามแต่งเลขเอง
 const STATS = [
-  { value: GRADE_SPAN, label: "ระดับชั้นที่รับ" },
-  { value: String(SUBJECTS.length), label: "วิชา" },
-  { value: String(ACHIEVEMENTS.length), label: "เหรียญความสำเร็จ" },
-  { value: String(AVATAR_ITEMS.length), label: "ไอเทม avatar" },
+  { value: GRADE_SPAN, unit: "", label: "ระดับชั้นที่รับ" },
+  { value: String(SUBJECTS.length), unit: "วิชา", label: "เรียนที่สาขา + ฝึกออนไลน์" },
+  { value: String(ACHIEVEMENTS.length), unit: "เหรียญ", label: "ความสำเร็จให้สะสม" },
+  { value: String(AVATAR_ITEMS.length), unit: "ชิ้น", label: "ของแต่งตัวละคร" },
 ];
 
-const STEPS = [
-  { img: "/characters/teacher-think.png", title: "วัดระดับฟรี", text: "รู้ก่อนว่าน้องเข้าใจตรงไหน ยังติดตรงไหน" },
-  { img: "/characters/teacher-teach.png", title: "เรียนกับครูตัวจริง", text: "ครูอธิบายวิธีคิดทีละขั้น ถามได้ ไม่เร่ง" },
-  { img: "/characters/teacher-point.png", title: "ฝึกต่อที่บ้าน", text: "แบบฝึกหัดออนไลน์บนแท็บเล็ต/มือถือ ทำแล้วเก็บพลัง" },
-  { img: "/characters/teacher-celebrate.png", title: "เห็นพัฒนาการ", text: "ผู้ปกครองดูผลเรียนและการเข้าเรียนได้ตลอด" },
+const NAV = [
+  { href: "#how", label: "เรียนยังไง" },
+  { href: "#family", label: "ผู้ปกครอง" },
+  { href: "#subjects", label: "วิชา" },
+  { href: "#demo", label: "ลองทำโจทย์" },
 ];
 
-const PARENT_FEATURES = [
-  { emoji: "📊", title: "ผลแบบฝึกหัด", text: "ทำกี่ชุด ถูกกี่ข้อ เรื่องไหนต้องเสริม" },
-  { emoji: "✅", title: "การเข้าเรียน", text: "เช็กชื่อทุกคาบ รู้ทันทีว่ามาเรียนไหม" },
-  { emoji: "💳", title: "ค่าเรียน", text: "ดูยอดและประวัติชำระได้เอง" },
-  { emoji: "💬", title: "แจ้งเตือนทาง LINE", text: "ข่าวสารจากสถาบันส่งตรงถึงมือถือ" },
+const DAY = [
+  {
+    img: "/landing/kid-tree.jpg",
+    kicker: "รู้ว่าอยู่ตรงไหน",
+    title: ["เดินตาม", "ต้นไม้ของฉัน"],
+    text: "ทุกบทเรียงเป็นเส้นทางจากรากถึงยอด บทที่ผ่านแล้วเป็นสีเขียว บทถัดไปมีป้ายบอกชัด น้องรู้เองว่าวันนี้ต้องทำอะไรต่อ",
+  },
+  {
+    img: "/landing/kid-lesson.jpg",
+    kicker: "เข้าใจก่อนฝึก",
+    title: ["อ่านบทเรียน", "กับคุณครู"],
+    text: "อธิบายทีละขั้นด้วยตัวอย่างสั้น ๆ กดฟังครูอ่านให้ได้ เหมาะกับน้องที่ยังอ่านไม่คล่อง แล้วค่อยไปทำแบบฝึกหัด",
+  },
+  {
+    img: "/landing/kid-correct.jpg",
+    kicker: "ฝึกให้คล่อง",
+    title: ["ตอบปุ๊บ", "รู้เฉลยปั๊บ"],
+    text: "ทุกข้อบอกทันทีว่าถูกหรือพลาด พร้อมวิธีคิดสั้น ๆ ไม่ต้องรอครูตรวจข้ามวัน ผิดแล้วลองใหม่ได้เลย",
+  },
+  {
+    img: "/landing/kid-result.jpg",
+    kicker: "เห็นผลใน 1 นาที",
+    title: ["สรุปผล", "ทุกครั้งที่ทำจบ"],
+    text: "ได้กี่ข้อ ข้อไหนควรดูอีกรอบ ครูฝากอะไรไว้ แล้วเลือกได้เลยว่าจะดูเฉลย ทำซ้ำ หรือไปบทต่อไป",
+  },
+  {
+    img: "/landing/kid-home.jpg",
+    kicker: "อยากกลับมาอีก",
+    title: ["เก็บพลัง", "แต่งตัวละคร"],
+    text: "ทำโจทย์ได้พลังกับเหรียญ เลเวลอัป ปลดล็อกชุดใหม่ และแลกของรางวัลจริงที่สถาบัน มีลิมิตต่อวันไม่ให้เล่นเพลินเกินไป",
+  },
 ];
 
-const PORTALS = [
-  { href: "/play", emoji: "🎮", title: "นักเรียน", desc: "ทำแบบฝึกหัด เก็บพลัง ปลดล็อก avatar" },
-  { href: "/parent", emoji: "👨‍👩‍👧", title: "ผู้ปกครอง", desc: "ดูผลการเรียน การเข้าเรียน ค่าเรียน" },
-  { href: "/admin", emoji: "🏫", title: "ครู / เจ้าของ", desc: "สมัครเรียน เช็กชื่อ ค่าเรียน ของรางวัล" },
-];
-
-// avatar ตัวอย่าง 3 ตัว: เริ่มต้น → เลเวลกลาง → ไอเทมหายาก
-const AVATAR_SHOWCASE = [
-  { equipped: { background: "bg_sky", outfit: "outfit_uniform" }, label: "วันแรก" },
-  { equipped: { background: "bg_space", outfit: "outfit_hero", hat: "hat_cap", pet: "pet_cat" }, label: "ขยันมาสักพัก" },
-  { equipped: { background: "bg_castle", outfit: "outfit_knight", hat: "hat_crown", pet: "pet_dragon" }, label: "ระดับตำนาน" },
+const FAMILY = [
+  { emoji: "🧒", who: "เด็ก ๆ", text: "เห็นต้นไม้ของตัวเองโตขึ้น รู้ว่าบทไหนผ่านแล้ว บทไหนทำต่อ", href: "/play" },
+  { emoji: "👨‍👩‍👧", who: "ผู้ปกครอง", text: "บอกตรง ๆ ว่าลูกยังไม่แม่นเรื่องไหน และผู้ใหญ่ช่วยอะไรได้วันนี้", href: "/parent" },
+  { emoji: "👩‍🏫", who: "คุณครู", text: "เช็กชื่อ ดูผลแบบฝึกหัดทั้งห้อง รู้ว่าใครควรได้รับการดูแลก่อน", href: "/admin" },
 ];
 
 const JSON_LD = {
@@ -68,238 +81,282 @@ const JSON_LD = {
   address: { "@type": "PostalAddress", streetAddress: "ซอยวัดหลวงพ่อโต", addressLocality: "บางพลี", addressRegion: "สมุทรปราการ", addressCountry: "TH" },
 };
 
-function SectionTitle({ kicker, children }: { kicker: string; children: React.ReactNode }) {
+/** คำที่อยากเน้น: ป้ายสีเหลืองเอียงนิด ๆ */
+function Mark({ children }: { children: React.ReactNode }) {
+  return <span className="inline-block -rotate-1 rounded-2xl bg-[#ffd84d] px-3 pb-1 leading-tight">{children}</span>;
+}
+
+function Kicker({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
+  return <span className={"inline-block rounded-full px-4 py-1.5 text-sm font-semibold " + (dark ? "bg-gray-900 text-white" : "bg-[#ffd84d] text-gray-900")}>{children}</span>;
+}
+
+function Phone({ src, alt, className = "", priority }: { src: string; alt: string; className?: string; priority?: boolean }) {
   return (
-    <div className="text-center">
-      <span className="inline-block -rotate-2 rounded-full bg-amber-200 px-3 py-1 text-sm font-bold text-amber-900">{kicker}</span>
-      <h2 className="mt-3 text-3xl font-bold sm:text-4xl">{children}</h2>
+    <div className={"relative rounded-[2.4rem] bg-gray-900 p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] " + className}>
+      <div className="absolute top-3.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-gray-900" aria-hidden />
+      <div className="relative aspect-[375/812] overflow-hidden rounded-[1.9rem] bg-[#fffbeb]">
+        <Image src={src} alt={alt} fill sizes="(min-width: 768px) 300px, 60vw" priority={priority} className="object-cover object-top" />
+      </div>
+    </div>
+  );
+}
+
+function Laptop({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <div className="rounded-t-2xl bg-gray-900 p-2.5 pb-3 shadow-2xl sm:p-3.5">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-white">
+          <Image src={src} alt={alt} fill sizes="(min-width: 768px) 768px, 95vw" className="object-cover object-top" />
+        </div>
+      </div>
+      <div className="relative mx-[-4%] h-3.5 rounded-b-2xl bg-gradient-to-b from-gray-300 to-gray-400 sm:h-5">
+        <div className="absolute top-0 left-1/2 h-1.5 w-24 -translate-x-1/2 rounded-b-lg bg-gray-500/60" />
+      </div>
+    </div>
+  );
+}
+
+function Chip({ children, className, delay }: { children: React.ReactNode; className: string; delay: string }) {
+  return (
+    <div className={"buk-float absolute z-10 rounded-2xl bg-white px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-lg ring-1 ring-black/5 " + className} style={{ "--buk-delay": delay } as React.CSSProperties}>
+      {children}
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <>
+    <div className={display.className + " flex min-h-full flex-1 flex-col bg-[#f7f0e5] text-[#202522]"}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
 
-      <header className="sticky top-0 z-20 border-b border-amber-100 bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-black/5 bg-[#f7f0e5]/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="leading-tight">
-            <span className="block text-xl font-extrabold text-amber-600">{BRAND}</span>
-            <span className="block text-xs text-gray-500">{BRANCH}</span>
+          <Link href="/" className="flex items-center gap-2.5 leading-tight">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#ffd84d] text-xl" aria-hidden>☀️</span>
+            <span>
+              <span className="block text-lg font-bold whitespace-nowrap">{BRAND}</span>
+              <span className="hidden text-xs text-gray-500 sm:block">{BRANCH}</span>
+            </span>
           </Link>
-          <nav className="flex items-center gap-2 text-sm font-semibold">
-            <a href="#login" className="hidden rounded-full px-3 py-2 text-gray-700 hover:bg-amber-100 sm:block">เข้าสู่ระบบ</a>
-            <Link href="/trial" className="rounded-full bg-gray-900 px-4 py-2 text-white hover:bg-gray-700">ทดลองเรียนฟรี</Link>
+          <nav className="hidden items-center gap-1 text-[15px] font-medium lg:flex" aria-label="เมนูหลัก">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} className="rounded-full px-3 py-2 text-gray-700 transition hover:bg-black/5">
+                {n.label}
+              </a>
+            ))}
           </nav>
+          <div className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
+            <Link href="/enter" className="rounded-full px-3 py-2.5 whitespace-nowrap text-gray-800 transition hover:bg-black/5">
+              เข้าสู่ระบบ
+            </Link>
+            <Link href="/trial" className="rounded-full bg-gray-900 px-4 py-2.5 whitespace-nowrap text-white transition hover:bg-gray-700">
+              ทดลอง<span className="hidden sm:inline">เรียน</span>ฟรี
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="flex-1 overflow-x-clip">
         {/* HERO */}
-        <section className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pt-10 pb-16 md:grid-cols-[1.2fr_1fr] md:pt-16">
-          <span aria-hidden className="buk-float pointer-events-none absolute top-6 left-4 text-4xl" style={{ "--buk-delay": "0s" } as React.CSSProperties}>⭐</span>
-          <span aria-hidden className="buk-float pointer-events-none absolute right-6 bottom-10 text-4xl" style={{ "--buk-delay": "1.2s" } as React.CSSProperties}>✏️</span>
-
-          <div className="buk-rise text-center md:text-left">
-            <p className="inline-block rounded-full bg-white px-4 py-1 text-sm font-semibold text-amber-700 shadow-sm">{TAGLINE}</p>
-            <h1 className="mt-4 text-4xl leading-tight font-extrabold sm:text-5xl lg:text-6xl">
-              เรียนสนุก
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 md:grid-cols-[1.1fr_1fr] md:pt-16">
+          <div className="buk-rise">
+            <Kicker dark>☀️ {TAGLINE}</Kicker>
+            <h1 className="mt-5 text-[2.5rem] leading-[1.25] font-semibold sm:text-5xl lg:text-[3.4rem]">
+              เรียนสนุกในวันนี้
               <br />
-              <span className="buk-highlight">เก่งขึ้นทีละก้าว</span>
+              <Mark>
+                เก่งกว่าตัวเอง<span className="whitespace-nowrap">เมื่อวาน</span>
+              </Mark>
             </h1>
-            <p className="mt-5 text-lg text-gray-600">
-              เรียนกับครูตัวจริงที่สาขา แล้วฝึกต่อที่บ้านด้วยแบบฝึกหัดออนไลน์แบบเกม เก็บพลัง ปลดล็อก avatar แลกของรางวัลจริง
-              ผู้ปกครองเห็นพัฒนาการตลอดทาง
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-600">
+              สถาบันเรียนพิเศษ {GRADE_SPAN} ที่บางพลี เรียนกับครูตัวจริงที่สาขา แล้วฝึกต่อที่บ้านด้วยแบบฝึกหัดออนไลน์ที่รู้ว่าน้องอยู่ตรงไหน
+              พาไปต่อทีละก้าว โดยมีครูและผู้ปกครองอยู่ข้าง ๆ
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
-              <Link href="/trial" className="buk-pulse min-h-14 rounded-2xl bg-amber-500 px-6 py-4 text-center text-lg font-bold text-gray-950 shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5 active:scale-95">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/trial" className="min-h-14 rounded-[18px] bg-[#e7b90c] px-7 py-4 text-center text-lg font-semibold shadow-[0_16px_26px_-14px_#000] transition hover:-translate-y-0.5 active:scale-95">
                 ทดลองเรียนฟรี →
               </Link>
-              <Link href="/pretest" className="min-h-14 rounded-2xl border-2 border-gray-900 bg-white px-6 py-4 text-center text-lg font-bold transition hover:-translate-y-0.5 active:scale-95">
+              <Link href="/pretest" className="min-h-14 rounded-[18px] bg-white px-7 py-4 text-center text-lg font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 active:scale-95">
                 วัดระดับฟรี
               </Link>
             </div>
-            <dl className="mt-8 grid grid-cols-2 gap-4 text-center sm:grid-cols-4 md:text-left">
+            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
               {STATS.map((s) => (
                 <div key={s.label}>
                   <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{s.value}</dd>
-                  <dd className="text-xs text-gray-500 sm:text-sm">{s.label}</dd>
+                  <dd className="text-3xl font-semibold">
+                    {s.value}
+                    {s.unit && <span className="ml-1 text-base font-medium text-gray-500">{s.unit}</span>}
+                  </dd>
+                  <dd className="mt-0.5 text-sm text-gray-500">{s.label}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="relative mx-auto w-64 sm:w-80">
-            <div aria-hidden className="buk-spin-slow absolute inset-0 -m-6 rounded-full border-4 border-dashed border-amber-300" />
-            <div className="relative aspect-square overflow-hidden rounded-full bg-[#f9d3c3] shadow-xl ring-8 ring-white">
-              <Image src="/characters/teacher-wave.png" alt="คุณครูโบกมือทักทาย" width={900} height={1350} priority sizes="320px" className="buk-alive h-[160%] w-full object-cover object-top" />
+          <div className="relative mx-auto h-[520px] w-full max-w-md sm:h-[600px]">
+            <div aria-hidden className="absolute inset-x-6 top-16 bottom-10 rounded-[3rem] bg-[#ffe9a8]" />
+            <div className="absolute top-16 left-0 w-[46%] -rotate-6">
+              <Phone src="/landing/kid-tree.jpg" alt="หน้าต้นไม้ทักษะของนักเรียน" />
             </div>
-            <div className="buk-float absolute -right-4 top-6 rounded-2xl bg-white px-3 py-2 text-sm font-bold shadow-lg" style={{ "--buk-delay": "0.6s" } as React.CSSProperties}>
-              ⚡ พลัง +10
+            <div className="absolute top-0 right-2 w-[54%] rotate-3">
+              <Phone src="/landing/kid-home.jpg" alt="หน้าแรกของนักเรียน มีตัวละคร เลเวล และพลัง" priority />
             </div>
-            <div className="buk-float absolute -left-6 bottom-8 rounded-2xl bg-white px-3 py-2 text-sm font-bold shadow-lg" style={{ "--buk-delay": "1.8s" } as React.CSSProperties}>
-              🏆 เต็มร้อย!
-            </div>
+            <Chip className="top-6 left-2" delay="0s">⚡ +80 XP</Chip>
+            <Chip className="right-0 bottom-28" delay="1.1s">🔥 ฝึกติดกัน 5 วัน</Chip>
+            <Chip className="bottom-16 left-4" delay="2s">🌳 ผ่านแล้ว 2 บท</Chip>
           </div>
         </section>
 
-        <div className="mx-auto max-w-3xl space-y-4 px-4">
+        <div className="mx-auto max-w-3xl px-4">
           <SetupBanner />
-          <LevelPicker />
         </div>
 
-        {/* STEPS */}
-        <section className="mx-auto max-w-6xl px-4 py-20">
-          <SectionTitle kicker="เรียนที่นี่เป็นยังไง">ทุกก้าวมีครูอยู่ข้าง ๆ</SectionTitle>
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="buk-reveal group rounded-3xl bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
-                <div className="relative h-40 overflow-hidden rounded-2xl bg-[#f9d3c3]">
-                  <Image src={s.img} alt="" width={900} height={1350} sizes="200px" className="absolute top-2 left-1/2 w-28 -translate-x-1/2 transition group-hover:scale-105" />
-                  <span className="absolute top-2 left-2 flex h-9 w-9 items-center justify-center rounded-full bg-gray-900 font-bold text-white">{i + 1}</span>
+        {/* A DAY */}
+        <section id="how" className="scroll-mt-20 py-20">
+          <div className="mx-auto max-w-3xl px-4 text-center">
+            <Kicker>ใน {BRAND}</Kicker>
+            <h2 className="mt-4 text-4xl leading-tight font-semibold sm:text-5xl">
+              หนึ่งวันของ <Mark>เด็ก ๆ</Mark>
+            </h2>
+            <p className="mt-5 text-lg text-gray-600">ทุกจอด้านล่างคือหน้าจริงของระบบ (ใช้ข้อมูลตัวอย่าง) ทำได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์</p>
+          </div>
+
+          <ol className="relative mx-auto mt-16 max-w-5xl px-4">
+            <div aria-hidden className="absolute top-0 bottom-0 left-1/2 hidden w-0 border-l-4 border-dashed border-[#e7b90c]/50 md:block" />
+            {DAY.map((d, i) => (
+              <li key={d.img} className="buk-reveal relative grid items-center gap-8 py-10 md:grid-cols-2 md:gap-20">
+                <span className="absolute top-1/2 left-1/2 z-10 hidden size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#ffd84d] text-lg font-bold ring-8 ring-[#f7f0e5] md:flex">
+                  {i + 1}
+                </span>
+                <div className={i % 2 ? "md:order-2" : ""}>
+                  <Phone src={d.img} alt={`${d.title.join("")} — หน้าจอจริง`} className="mx-auto w-60 sm:w-64" />
                 </div>
-                <h3 className="mt-4 text-xl font-bold">{s.title}</h3>
-                <p className="mt-1 text-gray-600">{s.text}</p>
+                <div className={"text-center md:text-left " + (i % 2 ? "md:order-1 md:text-right" : "")}>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-amber-700 ring-1 ring-black/5">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-[#ffd84d] text-xs text-gray-900 md:hidden">{i + 1}</span>
+                    {d.kicker}
+                  </span>
+                  <h3 className="mt-4 text-3xl leading-snug font-semibold sm:text-4xl">
+                    {d.title[0]} <Mark>{d.title[1]}</Mark>
+                  </h3>
+                  <p className="mt-4 text-lg leading-relaxed text-gray-600">{d.text}</p>
+                  <Link href="/trial" className="mt-6 inline-block rounded-[14px] bg-gray-900 px-5 py-3 font-semibold text-white transition hover:-translate-y-0.5">
+                    ลองของจริง →
+                  </Link>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
         {/* DEMO */}
-        <section className="mx-auto max-w-3xl px-4 pb-20">
-          <SectionTitle kicker="ไม่ต้องสมัคร">ลองตอบดูสักข้อ</SectionTitle>
-          <div className="mt-8">
-            <DemoQuestion />
+        <section id="demo" className="scroll-mt-20 bg-[#fbf6e3] py-20">
+          <div className="mx-auto max-w-3xl px-4">
+            <div className="text-center">
+              <Kicker>ไม่ต้องสมัคร</Kicker>
+              <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+                ลองตอบดู <Mark>สักข้อ</Mark>
+              </h2>
+            </div>
+            <div className="mt-10">
+              <DemoQuestion />
+            </div>
           </div>
         </section>
 
-        {/* SUBJECTS */}
-        <section className="bg-white py-20">
+        {/* FAMILY */}
+        <section id="family" className="scroll-mt-20 py-20">
           <div className="mx-auto max-w-6xl px-4">
-            <SectionTitle kicker={`${SUBJECTS.length} วิชา ${GRADE_SPAN}`}>เลือกวิชาที่น้องอยากเก่ง</SectionTitle>
-            <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="mx-auto max-w-3xl text-center">
+              <Kicker>ข้อมูลชุดเดียวกัน</Kicker>
+              <h2 className="mt-4 text-4xl leading-tight font-semibold sm:text-5xl">
+                เด็ก บ้าน และครู <Mark>เห็นพัฒนาการเดียวกัน</Mark>
+              </h2>
+              <p className="mt-5 text-lg text-gray-600">ไม่ต้องรอสิ้นเทอม ทุกคนดูจากข้อมูลชุดเดียวกัน จึงคุยกันเรื่องเดียวกันได้ทันที</p>
+            </div>
+
+            <div className="buk-reveal relative mt-14 pb-6">
+              <Laptop src="/landing/teacher.jpg" alt="หน้าเช็กชื่อของครู" />
+              <div className="absolute bottom-0 -left-2 hidden w-40 -rotate-3 sm:block lg:left-4 lg:w-52">
+                <Phone src="/landing/kid-result.jpg" alt="หน้าสรุปผลของนักเรียน" />
+              </div>
+              <div className="absolute -right-2 bottom-0 hidden w-40 rotate-3 sm:block lg:right-4 lg:w-52">
+                <Phone src="/landing/parent.jpg" alt="หน้าผู้ปกครอง บอกเรื่องที่ลูกยังไม่แม่น" />
+              </div>
+            </div>
+
+            <ul className="mt-12 grid gap-4 md:grid-cols-3">
+              {FAMILY.map((f) => (
+                <li key={f.who} className="buk-reveal rounded-3xl bg-white p-6 ring-1 ring-black/5">
+                  <span className="text-3xl" aria-hidden>{f.emoji}</span>
+                  <h3 className="mt-3 text-xl font-semibold">{f.who}</h3>
+                  <p className="mt-2 text-gray-600">{f.text}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-center text-gray-600">💬 ผูกบัญชีกับ LINE รับแจ้งเตือนจากสถาบันได้ · ดูการเข้าเรียนและค่าเรียนได้เอง</p>
+          </div>
+        </section>
+
+        {/* SUBJECTS + GRADE */}
+        <section id="subjects" className="scroll-mt-20 bg-[#fbf6e3] py-20">
+          <div className="mx-auto max-w-5xl px-4">
+            <div className="text-center">
+              <Kicker>
+                {SUBJECTS.length} วิชา · {GRADE_SPAN}
+              </Kicker>
+              <h2 className="mt-4 text-4xl font-semibold sm:text-5xl">
+                เลือกแบบที่ <Mark>พอดีกับน้อง</Mark>
+              </h2>
+            </div>
+            <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {SUBJECTS.map(([id, name]) => (
-                <li key={id} className="buk-reveal">
-                  <Link href={id === "coding" ? "/coding" : "/trial"} className="group flex items-center gap-3 rounded-3xl border-2 border-amber-100 bg-amber-50 p-4 sm:gap-4 sm:p-5 transition hover:-translate-y-1 hover:border-amber-400 hover:shadow-lg">
-                    <span className="text-3xl transition group-hover:rotate-12 sm:text-4xl" aria-hidden>{SUBJECT_EMOJI[id]}</span>
-                    <span className="font-bold sm:text-lg">{name}</span>
+                <li key={id}>
+                  <Link href={id === "coding" ? "/coding" : "/trial"} className="group flex min-h-16 items-center gap-3 rounded-3xl bg-white p-4 ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg sm:p-5">
+                    <span className="text-3xl transition group-hover:rotate-12" aria-hidden>{SUBJECT_EMOJI[id]}</span>
+                    <span className="font-semibold sm:text-lg">{name}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* PATH: เส้นทางวาดตัวเองตามการเลื่อน (CSS buk-draw) */}
-        <section className="mx-auto max-w-6xl px-4 py-20">
-          <SectionTitle kicker="เรียนต่อเนื่อง">โตไปด้วยกัน ตั้งแต่ {GRADE_SPAN}</SectionTitle>
-          <svg viewBox="0 0 900 220" className="mt-8 w-full" role="img" aria-label={`เส้นทางการเรียน ${GRADES.map(gradeLabel).join(" ")}`}>
-            <path d={PATH_D} fill="none" stroke="#fde68a" strokeWidth="14" strokeLinecap="round" />
-            <path d={PATH_D} pathLength={1} className="buk-draw" fill="none" stroke="#f59e0b" strokeWidth="14" strokeLinecap="round" />
-            {GRADES.map((g, i) => {
-              const [x, y] = pathPoint(i);
-              return (
-                <g key={g} className="buk-reveal">
-                  <circle cx={x} cy={y} r="44" fill={g >= 7 ? "#4338ca" : "#fff"} stroke="#f59e0b" strokeWidth="6" />
-                  <text x={x} y={y + 12} textAnchor="middle" fontSize="34" fontWeight="800" fill={g >= 7 ? "#fff" : "#1f2937"}>
-                    {gradeLabel(g)}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </section>
-
-        {/* GAME */}
-        <section className="relative bg-gradient-to-b from-indigo-950 to-indigo-800 py-20 text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
-            <div className="buk-reveal">
-              <span className="inline-block -rotate-2 rounded-full bg-amber-300 px-3 py-1 text-sm font-bold text-indigo-950">ฝึกแบบเกม</span>
-              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">ทำแบบฝึกหัด = เก็บพลัง</h2>
-              <p className="mt-4 text-indigo-100">
-                ตอบถูกได้พลัง ทำครบได้เหรียญ ขยันต่อเนื่องได้รางวัล เหรียญที่สะสมแลกของรางวัลจริงที่สถาบันได้
-                มีลิมิตต่อวัน น้องจะไม่เล่นเพลินจนเกินไป
-              </p>
-              <div className="mt-6 rounded-2xl bg-white/10 p-4">
-                <div className="flex justify-between text-sm font-semibold">
-                  <span>⚡ พลังระดับ 4</span>
-                  <span>อีกนิดเลเวลอัป!</span>
-                </div>
-                <div className="mt-2 h-4 overflow-hidden rounded-full bg-white/20">
-                  <div className="buk-fill h-full rounded-full bg-gradient-to-r from-amber-300 to-pink-400" />
-                </div>
-              </div>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {ACHIEVEMENTS.map((a) => (
-                  <li key={a.id} title={a.description} className="rounded-full bg-white/10 px-3 py-1 text-sm">
-                    {a.emoji} {a.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <ul className="grid grid-cols-3 gap-3">
-              {AVATAR_SHOWCASE.map((a, i) => (
-                <li key={a.label} className="buk-float flex flex-col items-center gap-2" style={{ "--buk-delay": `${i * 0.7}s` } as React.CSSProperties}>
-                  <div className="w-full overflow-hidden rounded-3xl ring-4 ring-white/20 [&>svg]:h-auto [&>svg]:w-full">
-                    <AvatarSvg equipped={a.equipped} size={140} />
-                  </div>
-                  <span className="text-sm text-indigo-100">{a.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* PARENTS */}
-        <section className="mx-auto max-w-6xl px-4 py-20">
-          <SectionTitle kicker="สำหรับผู้ปกครอง">เห็นพัฒนาการลูก ไม่ต้องรอสิ้นเทอม</SectionTitle>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PARENT_FEATURES.map((f) => (
-              <li key={f.title} className="buk-reveal rounded-3xl bg-white p-6 shadow-md">
-                <span className="text-4xl" aria-hidden>{f.emoji}</span>
-                <h3 className="mt-3 text-lg font-bold">{f.title}</h3>
-                <p className="mt-1 text-gray-600">{f.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* LOGIN */}
-        <section id="login" className="scroll-mt-20 bg-white py-16">
-          <div className="mx-auto max-w-4xl px-4">
-            <h2 className="text-center text-2xl font-bold">เข้าสู่ระบบ</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {PORTALS.map((p) => (
-                <Link key={p.href} href={p.href} className="rounded-3xl bg-amber-50 p-6 text-center transition hover:-translate-y-1 hover:shadow-lg active:scale-95">
-                  <div className="text-5xl">{p.emoji}</div>
-                  <div className="mt-3 text-xl font-bold">{p.title}</div>
-                  <div className="mt-1 text-sm text-gray-500">{p.desc}</div>
-                </Link>
-              ))}
+            <div className="mt-10">
+              <LevelPicker />
             </div>
           </div>
         </section>
 
         {/* FINAL CTA */}
-        <section className="mx-auto max-w-4xl px-4 py-20 text-center">
-          <h2 className="text-3xl font-bold sm:text-4xl">
-            ไม่ต้องเก่งทุกเรื่องในวันนี้
-            <br />
-            <span className="buk-highlight">แค่ก้าวไปทีละนิดกับเรา</span>
-          </h2>
-          <p className="mt-4 text-gray-600">{BRAND_FULL}</p>
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/trial" className="min-h-14 rounded-2xl bg-amber-500 px-6 py-4 text-lg font-bold text-gray-950 shadow-lg transition hover:-translate-y-0.5">ทดลองเรียนฟรี</Link>
-            <Link href="/enroll" className="min-h-14 rounded-2xl border-2 border-gray-900 bg-white px-6 py-4 text-lg font-bold transition hover:-translate-y-0.5">สมัครเรียนออนไลน์</Link>
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-5xl rounded-[2.5rem] bg-gray-900 px-6 py-16 text-center text-white sm:px-12">
+            <h2 className="text-3xl leading-snug font-semibold sm:text-5xl">
+              ไม่ต้องเก่งทุกเรื่องในวันนี้
+              <br />
+              <span className="inline-block -rotate-1 rounded-2xl bg-[#ffd84d] px-3 pb-1 text-gray-900">แค่ดีกว่าเมื่อวาน</span>
+            </h2>
+            <p className="mt-5 text-lg text-gray-300">ทดลองเรียนฟรีที่ {BRANCH} ตอบผิดไม่เป็นไร ครูจะอธิบายวิธีคิดให้</p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/trial" className="min-h-14 rounded-[18px] bg-[#ffd84d] px-7 py-4 text-lg font-semibold text-gray-900 transition hover:-translate-y-0.5">
+                ทดลองเรียนฟรี →
+              </Link>
+              <Link href="/enroll" className="min-h-14 rounded-[18px] px-7 py-4 text-lg font-semibold ring-1 ring-white/30 transition hover:bg-white/10">
+                สมัครเรียนออนไลน์
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-amber-100 py-6 text-center text-sm text-gray-500">
-        © {BRAND_FULL} · ซอยวัดหลวงพ่อโต บางพลี สมุทรปราการ
+      <footer className="border-t border-black/5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-gray-500 sm:flex-row">
+          <span>© {BRAND_FULL} · ซอยวัดหลวงพ่อโต บางพลี สมุทรปราการ</span>
+          <nav className="flex gap-4" aria-label="ลิงก์ท้ายหน้า">
+            <Link href="/enter" className="hover:text-gray-900">เข้าสู่ระบบ</Link>
+            <Link href="/pretest" className="hover:text-gray-900">วัดระดับ</Link>
+            <Link href="/enroll" className="hover:text-gray-900">สมัครเรียน</Link>
+          </nav>
+        </div>
       </footer>
-    </>
+    </div>
   );
 }
