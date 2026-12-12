@@ -54,6 +54,73 @@ async function shrinkImage(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.7);
 }
 
+// สรุปให้ผู้ปกครองอ่านจบใน 1 นาที: ลูกยังไม่แม่นเรื่องไหน + สิ่งที่ช่วยได้วันนี้ (คิดจาก summary 7 วันที่ API ส่งมาอยู่แล้ว)
+const WEAK = 70;
+function ChildInsight({ child }: { child: Child }) {
+  const s = child.summary;
+  const topics = [...(s?.topics ?? [])].sort((a, b) => a.percent - b.percent);
+  const weak = topics.filter((t) => t.percent < WEAK);
+  const name = `น้อง${child.nickname}`;
+  const done = s?.exercisesDone ?? 0;
+  const acc = s?.accuracy ?? null;
+  const headline = !done ? `สัปดาห์นี้${name}ยังไม่ได้ฝึกออนไลน์` : weak.length ? `มี ${weak.length} เรื่องที่${name}ยังไม่แม่นค่ะ` : `สัปดาห์นี้${name}ทำได้ดีทุกเรื่องค่ะ`;
+  const sub = !done ? "ฝึกวันละนิดที่บ้าน ช่วยให้จำได้นานขึ้น" : weak.length ? "เป็นเรื่องปกติของการเรียน ครูจะช่วยเสริมเรื่องเหล่านี้ในคาบเรียน" : "ฝึกต่อเนื่องแบบนี้ ความมั่นใจจะค่อย ๆ เพิ่มขึ้น";
+  const tip = !done
+    ? `ชวน${name}ลองทำแบบฝึกหัดสั้น ๆ แค่ 3 ข้อ ใช้เวลาไม่ถึง 2 นาที แล้วชมที่เริ่มทำ`
+    : weak.length
+      ? `ชวน${name}เล่าให้ฟังว่าเรื่อง "${weak[0].topic}" คิดยังไง ให้น้องอธิบายด้วยคำของตัวเอง ผู้ใหญ่แค่ฟัง ไม่ต้องเฉลย`
+      : `ชมความตั้งใจ ไม่ใช่แค่คะแนน เช่น "สัปดาห์นี้ฝึกสม่ำเสมอมากเลย"`;
+  const ring = acc ?? 0;
+  return (
+    <section className="grid gap-3 rounded-2xl bg-amber-50 p-4" aria-label={`การเรียนของ${name}`}>
+      <div className="flex items-start gap-3">
+        <div className="flex-1">
+          <p className="text-sm font-medium text-amber-700">การเรียนออนไลน์ 7 วันล่าสุด · Lv.{s?.level ?? 1}</p>
+          <h3 className="mt-1 text-xl leading-snug font-bold">{headline}</h3>
+          <p className="mt-1 text-sm text-gray-600">{sub}</p>
+        </div>
+        {acc !== null && (
+          <svg viewBox="0 0 36 36" className="h-20 w-20 shrink-0" role="img" aria-label={`ตอบถูก ${acc}%`}>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#fde68a" strokeWidth="3.5" />
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke={ring >= WEAK ? "#16a34a" : "#f59e0b"} strokeWidth="3.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${ring} 100`} transform="rotate(-90 18 18)" />
+            <text x="18" y="19" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1f2937">{acc}%</text>
+            <text x="18" y="25.5" textAnchor="middle" fontSize="3.6" fill="#6b7280">ตอบถูก</text>
+          </svg>
+        )}
+      </div>
+
+      <div className="rounded-2xl bg-gray-900 p-3 text-white">
+        <p className="text-xs font-bold text-amber-300">สิ่งที่ผู้ใหญ่ช่วยได้วันนี้</p>
+        <p className="mt-1">{tip}</p>
+      </div>
+
+      {done > 0 && (
+        <div className="grid grid-cols-3 gap-2 text-center text-sm">
+          <p className="rounded-xl bg-white p-2"><b className="block text-xl">{done}</b>ชุดที่ทำ</p>
+          <p className="rounded-xl bg-white p-2"><b className="block text-xl">{topics.length - weak.length}</b>เรื่องที่แม่นแล้ว</p>
+          <p className="rounded-xl bg-white p-2"><b className="block text-xl text-amber-600">{weak.length}</b>เรื่องที่ควรฝึก</p>
+        </div>
+      )}
+
+      {topics.length > 0 && (
+        <ul className="grid gap-2" aria-label="ผลแยกตามเรื่อง">
+          {topics.map((t) => (
+            <li key={t.topic} className="text-sm">
+              <div className="flex justify-between">
+                <span className={t.percent < WEAK ? "font-medium text-amber-800" : ""}>{t.percent < WEAK ? "ควรฝึก · " : ""}{t.topic}</span>
+                <b>{t.percent}%</b>
+              </div>
+              <div className="mt-1 h-2 rounded-full bg-white">
+                <div className={"h-2 rounded-full " + (t.percent < WEAK ? "bg-amber-400" : "bg-green-500")} style={{ width: `${t.percent}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function ParentPage() {
   const me = useLoad<{ me: { role: string; displayName: string; mustChangePassword: boolean; lineLinked: boolean } | null }>("me");
   const isParent = me.data?.me?.role === "parent";
@@ -140,25 +207,7 @@ export default function ParentPage() {
             )}
           </div>
 
-          <div>
-            <div className="text-sm font-medium text-gray-600">แบบฝึกหัดออนไลน์ 7 วันล่าสุด (Lv.{c.summary?.level ?? 1})</div>
-            {c.summary?.exercisesDone ? (
-              <p className="text-sm">
-                ทำ {c.summary.exercisesDone} ชุด ตอบถูก {c.summary.accuracy}%
-                {c.summary.topics.filter((t) => t.percent < 70).length > 0 && (
-                  <span className="block text-amber-700">
-                    ควรฝึกเพิ่ม:{" "}
-                    {c.summary.topics
-                      .filter((t) => t.percent < 70)
-                      .map((t) => `${t.topic} (${t.percent}%)`)
-                      .join(", ")}
-                  </span>
-                )}
-              </p>
-            ) : (
-              <p className="text-sm text-gray-500">ยังไม่ได้ทำแบบฝึกหัดในสัปดาห์นี้</p>
-            )}
-          </div>
+          <ChildInsight child={c} />
 
           <div>
             <div className="text-sm font-medium text-gray-600">ค่าเรียน</div>
