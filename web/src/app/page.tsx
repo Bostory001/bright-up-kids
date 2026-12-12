@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AvatarSvg } from "@/components/AvatarSvg";
-import { LevelPicker, SetupBanner } from "@/components/home/HomeClient";
+import { DemoQuestion, LevelPicker, SetupBanner } from "@/components/home/HomeClient";
 import { BRAND, BRAND_FULL, BRANCH, TAGLINE } from "@/lib/brand";
 import { ACHIEVEMENTS, AVATAR_ITEMS } from "@/lib/gamification";
 import { GRADES, SUBJECT_TH, gradeLabel } from "@/lib/grade";
@@ -15,6 +15,15 @@ export const metadata = { alternates: { canonical: "/" } };
 const SUBJECT_EMOJI: Record<string, string> = { math: "🔢", english: "🔤", science: "🔬", thai: "📖", chinese: "🀄", coding: "💻" };
 const SUBJECTS = Object.entries(SUBJECT_TH);
 const GRADE_SPAN = `${gradeLabel(GRADES[0])}-${gradeLabel(GRADES[GRADES.length - 1])}`;
+
+// เส้นคลื่นผ่าน 9 จุดของชั้นเรียน (viewBox 900x220)
+const pathPoint = (i: number) => [50 + i * 100, i % 2 ? 168 : 52] as const;
+const PATH_D = GRADES.map((_, i) => {
+  const [x, y] = pathPoint(i);
+  if (i === 0) return `M ${x} ${y}`;
+  const [px, py] = pathPoint(i - 1);
+  return `C ${px + 48} ${py} ${x - 48} ${y} ${x} ${y}`;
+}).join(" ");
 
 const STATS = [
   { value: GRADE_SPAN, label: "ระดับชั้นที่รับ" },
@@ -158,6 +167,14 @@ export default function Home() {
           </ol>
         </section>
 
+        {/* DEMO */}
+        <section className="mx-auto max-w-3xl px-4 pb-20">
+          <SectionTitle kicker="ไม่ต้องสมัคร">ลองตอบดูสักข้อ</SectionTitle>
+          <div className="mt-8">
+            <DemoQuestion />
+          </div>
+        </section>
+
         {/* SUBJECTS */}
         <section className="bg-white py-20">
           <div className="mx-auto max-w-6xl px-4">
@@ -173,6 +190,26 @@ export default function Home() {
               ))}
             </ul>
           </div>
+        </section>
+
+        {/* PATH: เส้นทางวาดตัวเองตามการเลื่อน (CSS buk-draw) */}
+        <section className="mx-auto max-w-6xl px-4 py-20">
+          <SectionTitle kicker="เรียนต่อเนื่อง">โตไปด้วยกัน ตั้งแต่ {GRADE_SPAN}</SectionTitle>
+          <svg viewBox="0 0 900 220" className="mt-8 w-full" role="img" aria-label={`เส้นทางการเรียน ${GRADES.map(gradeLabel).join(" ")}`}>
+            <path d={PATH_D} fill="none" stroke="#fde68a" strokeWidth="14" strokeLinecap="round" />
+            <path d={PATH_D} pathLength={1} className="buk-draw" fill="none" stroke="#f59e0b" strokeWidth="14" strokeLinecap="round" />
+            {GRADES.map((g, i) => {
+              const [x, y] = pathPoint(i);
+              return (
+                <g key={g} className="buk-reveal">
+                  <circle cx={x} cy={y} r="44" fill={g >= 7 ? "#4338ca" : "#fff"} stroke="#f59e0b" strokeWidth="6" />
+                  <text x={x} y={y + 12} textAnchor="middle" fontSize="34" fontWeight="800" fill={g >= 7 ? "#fff" : "#1f2937"}>
+                    {gradeLabel(g)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
         </section>
 
         {/* GAME */}
