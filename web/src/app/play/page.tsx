@@ -453,56 +453,112 @@ export default function PlayPage() {
     );
   }
   if (result) {
+    const stars = starsFor(result.correct, result.total);
+    const wrong = result.total - result.correct;
+    const perfect = wrong === 0;
+    const resultSubject = h.exercises.find((e) => e.id === result.exerciseId)?.subject;
+    const pose: TeacherPose = perfect ? "teacher-celebrate" : stars >= 2 ? "teacher-correct" : "teacher-think";
+    const jumpTo = (i: number) => document.getElementById(`rv-${i}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const firstWrong = result.review.findIndex((q) => !q.correct);
     return (
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4 p-6 text-center">
-        <AvatarSvg equipped={h.profile.equipped} />
-        <p className="text-sm font-bold text-gray-600">{result.title}</p>
-        <p className="text-5xl" aria-hidden="true">{result.correct === result.total ? "🏆" : "🌟"}</p>
-        <p className="text-5xl" role="img" aria-label={`ได้ ${starsFor(result.correct, result.total)} ดาวจาก 3`}>
-          {[1, 2, 3].map((n) => <span key={n} className={n <= starsFor(result.correct, result.total) ? "" : "opacity-25 grayscale"}>⭐</span>)}
-        </p>
-        <h1 className="text-3xl font-bold">
-          ถูก {result.correct} / {result.total} ข้อ
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        <h1 className="text-3xl font-bold sm:text-4xl">
+          {perfect ? "เก่งมาก " : stars >= 2 ? "เก่งมาก " : "ทำจบแล้ว "}
+          <span className="buk-highlight">{perfect ? "ครบทุกข้อ!" : stars >= 2 ? "อีกนิดเดียว" : "ค่อย ๆ ไปต่อ"}</span>
         </h1>
-        <p className="text-gray-700">{result.correct === result.total ? "ครบทุกข้อเลย เก่งมาก!" : "ทำจบแล้ว! ทบทวนอีกนิด เก่งขึ้นได้ทุกวัน"}</p>
-        {result.counted ? (
-          <p className="text-2xl text-amber-600">
-            +{result.xpEarned} XP · +{result.coinsEarned} 🪙
-          </p>
-        ) : (
-          <p className="rounded-2xl bg-sky-100 p-3 text-sky-800">วันนี้เก็บพลังครบแล้ว รอบนี้เป็นการฝึกเพิ่ม ไม่นับคะแนน</p>
-        )}
-        {result.leveledUp && <p className="text-2xl font-bold text-pink-600">⚡ เลเวลอัป! Lv.{result.level}</p>}
+
+        {/* การ์ดสรุป: ซ้าย = ครู + ดาว, ขวา = คะแนน + คำแนะนำ + ตัวนับ */}
+        <section className="buk-pop grid overflow-hidden rounded-3xl bg-amber-100 shadow-md sm:grid-cols-[2fr_3fr]" aria-label="สรุปคะแนน">
+          <div className="flex flex-col items-center justify-end gap-2 bg-amber-200/70 p-4">
+            <div className="relative h-44 w-32 overflow-hidden">
+              <CharImg name={pose} subject={resultSubject} className="absolute inset-x-0 top-0 w-full" />
+            </div>
+            <p className="text-4xl" role="img" aria-label={`ได้ ${stars} ดาวจาก 3`}>
+              {[1, 2, 3].map((n) => <span key={n} className={"inline-block " + (n <= stars ? "buk-pop" : "opacity-25 grayscale")} style={{ animationDelay: `${n * 0.15}s` }}>⭐</span>)}
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-end gap-3">
+              <p className="leading-none">
+                <span className="text-6xl font-extrabold">{result.correct}</span>
+                <span className="text-2xl font-bold text-amber-700">/{result.total}</span>
+              </p>
+              <p className="rounded-full bg-white px-3 py-1 text-sm font-semibold">{result.title}</p>
+            </div>
+            <p className="relative rounded-2xl bg-white p-3 shadow-sm">
+              <span className="block text-xs font-bold text-amber-700">ครูฝากไว้</span>
+              {perfect ? "ครบทุกข้อเลย ลองชุดถัดไปได้เลยนะ" : `ดูข้อที่ยังไม่ถูกอีกสักรอบ ${wrong} ข้อ แล้วลองใหม่ จะเข้าใจครบทุกข้อ`}
+            </p>
+            <div className="flex gap-3 text-center text-sm font-semibold">
+              <p className="flex-1 rounded-2xl bg-white p-2"><span className="block text-2xl font-extrabold text-emerald-600">{result.correct}</span>ข้อถูก</p>
+              <p className="flex-1 rounded-2xl bg-white p-2"><span className="block text-2xl font-extrabold text-orange-500">{wrong}</span>ควรดูอีกครั้ง</p>
+              {result.counted && <p className="flex-1 rounded-2xl bg-white p-2"><span className="block text-2xl font-extrabold text-amber-600">+{result.xpEarned}</span>XP · +{result.coinsEarned} 🪙</p>}
+            </div>
+            {!result.counted && <p className="rounded-2xl bg-sky-100 p-3 text-sm text-sky-800">วันนี้เก็บพลังครบแล้ว รอบนี้เป็นการฝึกเพิ่ม ไม่นับคะแนน</p>}
+          </div>
+        </section>
+
+        {result.leveledUp && <p className="buk-pop rounded-2xl bg-pink-100 p-3 text-center text-2xl font-bold text-pink-600">⚡ เลเวลอัป! Lv.{result.level}</p>}
         {result.newAchievements.map((a) => (
-          <p key={a.name} className="w-full rounded-2xl bg-white p-3 shadow-sm">
-            {a.emoji} ปลดล็อกความสำเร็จ: <b>{a.name}</b>
-          </p>
+          <p key={a.name} className="buk-pop rounded-2xl bg-white p-3 shadow-sm">{a.emoji} ปลดล็อกความสำเร็จ: <b>{a.name}</b></p>
         ))}
         {result.newItems.map((i) => (
-          <p key={i.name} className="w-full rounded-2xl bg-white p-3 shadow-sm">
-            {i.emoji} ได้ของแต่งตัวใหม่: <b>{i.name}</b>
-          </p>
+          <p key={i.name} className="buk-pop rounded-2xl bg-white p-3 shadow-sm">{i.emoji} ได้ของแต่งตัวใหม่: <b>{i.name}</b></p>
         ))}
-        <section className="w-full text-left" aria-label="ทบทวนคำตอบ">
-          <h2 className="mb-3 text-xl font-bold">ทบทวนคำตอบ</h2>
-          <ol className="grid gap-3">
-            {result.review.map((question, i) => (
-              <li key={i} className={"rounded-2xl border-2 bg-white p-4 " + (question.correct ? "border-emerald-200" : "border-amber-300")}>
-                <p className="font-bold">{question.correct ? "✓" : "↻"} ข้อ {i + 1}: {question.prompt}</p>
-                <p className="mt-2 text-sm">คำตอบของเรา: {question.picked} · {question.correct ? "ถูกต้อง" : "ลองทบทวน"}</p>
-                {!question.correct && <p className="mt-1 font-bold text-emerald-800">คำตอบที่ถูก: {question.correctAnswer}</p>}
-                {question.explain && <p className="mt-2 text-sm text-gray-700">{question.explain}</p>}
-              </li>
-            ))}
-          </ol>
+
+        {/* ทีละข้อ: แตะเพื่อเลื่อนไปดูข้อนั้น */}
+        {result.review.length > 0 && (
+          <nav aria-label="ผลทีละข้อ">
+            <p className="mb-2 font-bold">ทีละข้อ <span className="text-sm font-normal text-gray-500">แตะเพื่อดูเฉลย</span></p>
+            <ol className="flex flex-wrap gap-2">
+              {result.review.map((q, i) => (
+                <li key={i}>
+                  <button onClick={() => jumpTo(i)} aria-label={`ข้อ ${i + 1} ${q.correct ? "ถูก" : "ควรดูอีกครั้ง"}`} className={"h-12 w-12 rounded-2xl text-lg font-bold shadow-sm transition hover:-translate-y-0.5 " + (q.correct ? "bg-amber-400 text-gray-900" : "bg-orange-100 text-orange-700 ring-2 ring-orange-300")}>
+                    {q.correct ? "✓" : i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
+        {/* ด่านต่อไป */}
+        <section aria-label="ด่านต่อไป">
+          <h2 className="mb-3 text-2xl font-bold">ด่านต่อไป <span className="buk-highlight">ทำอะไรดี</span></h2>
+          {error && <p role="alert" className="mb-2 text-red-700">{error}</p>}
+          <div className="grid gap-3 sm:grid-cols-3">
+            {firstWrong >= 0 && (
+              <button onClick={() => jumpTo(firstWrong)} className="min-h-16 rounded-3xl bg-white p-4 text-left shadow-md transition hover:-translate-y-0.5">
+                <span className="block font-bold">📖 ดูเฉลย {wrong} ข้อ</span>
+                <span className="text-sm text-gray-500">คิดเหตุผลก่อน แล้วค่อยอ่านเฉลย</span>
+              </button>
+            )}
+            <button disabled={busy} onClick={() => start(result.exerciseId, result.mini, true)} className="min-h-16 rounded-3xl bg-amber-500 p-4 text-left text-gray-950 shadow-md transition hover:-translate-y-0.5 disabled:opacity-50">
+              <span className="block font-bold">{busy ? "กำลังเตรียมโจทย์..." : result.mini ? "↻ ลอง 3 ข้อใหม่" : "↻ ลองชุดนี้อีกครั้ง"}</span>
+              <span className="text-sm">ทำอีกรอบ เก็บดาวให้ครบ</span>
+            </button>
+            <button disabled={busy} onClick={() => { setResult(null); setError(""); }} className="min-h-16 rounded-3xl bg-white p-4 text-left shadow-md transition hover:-translate-y-0.5 disabled:opacity-50">
+              <span className="block font-bold">🎲 เลือกชุดอื่น</span>
+              <span className="text-sm text-gray-500">เปลี่ยนเรื่อง ฝึกชุดใหม่</span>
+            </button>
+          </div>
         </section>
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        <button disabled={busy} onClick={() => start(result.exerciseId, result.mini, true)} className={BIG + " mt-2 w-full bg-amber-500 text-gray-950"}>
-          {busy ? "กำลังเตรียมโจทย์..." : result.mini ? "ลอง 3 ข้อใหม่ ↻" : "ลองชุดนี้อีกครั้ง ↻"}
-        </button>
-        <button disabled={busy} onClick={() => { setResult(null); setError(""); }} className={BIG + " w-full bg-white"}>
-          เลือกแบบฝึกหัดชุดอื่น
-        </button>
+
+        {result.review.length > 0 && (
+          <section aria-label="ทบทวนคำตอบ">
+            <h2 className="mb-3 text-xl font-bold">ทบทวนคำตอบ</h2>
+            <ol className="grid gap-3">
+              {result.review.map((question, i) => (
+                <li key={i} id={`rv-${i}`} className={"scroll-mt-4 rounded-2xl border-2 bg-white p-4 " + (question.correct ? "border-emerald-200" : "border-amber-300")}>
+                  <p className="font-bold">{question.correct ? "✓" : "↻"} ข้อ {i + 1}: {question.prompt}</p>
+                  <p className="mt-2 text-sm">คำตอบของเรา: {question.picked} · {question.correct ? "ถูกต้อง" : "ลองทบทวน"}</p>
+                  {!question.correct && <p className="mt-1 font-bold text-emerald-800">คำตอบที่ถูก: {question.correctAnswer}</p>}
+                  {question.explain && <p className="mt-2 text-sm text-gray-700">{question.explain}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </main>
     );
   }
