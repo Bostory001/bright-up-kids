@@ -7,6 +7,7 @@ import { AvatarSvg } from "@/components/AvatarSvg";
 import { LessonsView } from "@/components/LessonsView";
 import { api, go, useLoad } from "@/lib/client/api";
 import { Diagram } from "@/components/Diagrams";
+import { SkillTree } from "@/components/SkillTree";
 import type { AvatarSlot, PlayerProfile, Redemption, TeachCard, Visual } from "@/lib/types";
 import { SUBJECT_SHORT, gradeLabel } from "@/lib/grade";
 
@@ -193,6 +194,7 @@ const UNIT_COLORS = [
 // ทางเข้าเนื้อหา: เลือกหน่วย (กริดสีสันมีเลขบท) → เลือกบทเรียนในหน่วย (ดาว + ปุ่มเล่น)
 function PathView({ exercises, gradeText, today, busy, onStart, onSearch, sel, setSel }: { exercises: ExerciseCard[]; gradeText: string; today: string; busy: boolean; onStart: (id: string, mini?: boolean) => void; onSearch: () => void; sel: string | null; setSel: (v: string | null) => void }) {
   const { units, others } = groupUnits(exercises);
+  const [treeView, setTreeView] = useState(false); // ต้นแบบต้นไม้ทักษะ ↔ ตารางหน่วยเดิม
   const homework = exercises.filter((e) => e.homeworkDue).length;
   const stars = (e: ExerciseCard) => (e.best === null ? 0 : starsFor(e.best, e.count));
   const lessonRows = (list: ExerciseCard[]) => (
@@ -228,6 +230,13 @@ function PathView({ exercises, gradeText, today, busy, onStart, onSearch, sel, s
       </section>
     );
   }
+  const viewToggle = units.length > 0 && (
+    <div className="flex gap-2 rounded-full bg-white/80 p-1 text-sm font-bold" role="group" aria-label="มุมมอง">
+      <button aria-pressed={!treeView} onClick={() => setTreeView(false)} className={"min-h-10 flex-1 rounded-full px-3 " + (!treeView ? "bg-amber-500 text-gray-950" : "")}>▦ ตารางบท</button>
+      <button aria-pressed={treeView} onClick={() => setTreeView(true)} className={"min-h-10 flex-1 rounded-full px-3 " + (treeView ? "bg-emerald-600 text-white" : "")}>🌳 ต้นไม้</button>
+    </div>
+  );
+  if (treeView) return <div className="grid gap-3">{viewToggle}<SkillTree units={units} gradeText={gradeText} onOpen={setSel} /></div>;
   return (
     <section aria-label="เลือกบทเรียน" className="relative grid gap-4 overflow-hidden rounded-3xl bg-gradient-to-b from-sky-200 via-sky-100 to-lime-200 p-4">
       <span aria-hidden="true" className="absolute right-4 top-3 text-6xl opacity-80">☀️</span>
@@ -235,6 +244,7 @@ function PathView({ exercises, gradeText, today, busy, onStart, onSearch, sel, s
         <h1 className="text-3xl font-bold text-orange-700">เลือกบทเรียน</h1>
         <span className="mt-2 inline-block rounded-full bg-amber-200 px-4 py-1 text-sm font-bold text-amber-950">⭐ {gradeText} · {units.length} บท ⭐</span>
       </div>
+      {viewToggle}
       {homework > 0 && <button onClick={onSearch} className="rounded-2xl bg-pink-50 p-3 text-center font-bold text-pink-900">📌 มีการบ้าน {homework} ชุด · แตะเพื่อดู</button>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {units.map((u) => {
