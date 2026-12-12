@@ -24,6 +24,12 @@ env:
     value: "1"
     availability:
       - BUILD
+  # URL จริงของเว็บ ใช้ใน canonical / sitemap / robots / รูปตอนแชร์ลิงก์ (หน้าแรกสร้างตอน build จึงต้องมีทั้ง BUILD และ RUNTIME)
+  - variable: SITE_URL
+    value: "https://bright-up-kids--brightupkids-watluangphoto.asia-southeast1.hosted.app"
+    availability:
+      - BUILD
+      - RUNTIME
   # กุญแจที่ Cloud Scheduler ต้องแนบมาตอนเรียก /api/cron/weekly (เก็บใน Secret Manager ไม่ได้อยู่ในโค้ด)
   - variable: CRON_SECRET
     secret: CRON_SECRET
