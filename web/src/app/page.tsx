@@ -130,7 +130,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
 
       <header className="sticky top-0 z-30 border-b border-black/5 bg-[#f7f0e5]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link href="/" className="flex items-center gap-2.5 leading-tight">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#ffd84d] text-xl" aria-hidden>☀️</span>
             <span>
@@ -146,10 +146,10 @@ export default function Home() {
             ))}
           </nav>
           <div className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2">
-            <Link href="/enter" className="rounded-full px-3 py-2.5 whitespace-nowrap text-gray-800 transition hover:bg-black/5">
+            <Link href="/enter" className="rounded-full px-2 py-2.5 whitespace-nowrap text-gray-800 sm:px-3 transition hover:bg-black/5">
               เข้าสู่ระบบ
             </Link>
-            <Link href="/trial" className="rounded-full bg-gray-900 px-4 py-2.5 whitespace-nowrap text-white transition hover:bg-gray-700">
+            <Link href="/trial" className="buk-pulse rounded-full bg-gray-900 px-3.5 py-2.5 sm:px-4 whitespace-nowrap text-white transition hover:bg-gray-700">
               ทดลอง<span className="hidden sm:inline">เรียน</span>ฟรี
             </Link>
           </div>
@@ -172,11 +172,11 @@ export default function Home() {
               สถาบันเรียนพิเศษ {GRADE_SPAN} ที่บางพลี เรียนกับครูตัวจริงที่สาขา แล้วฝึกต่อที่บ้านด้วยแบบฝึกหัดออนไลน์ที่รู้ว่าน้องอยู่ตรงไหน
               พาไปต่อทีละก้าว โดยมีครูและผู้ปกครองอยู่ข้าง ๆ
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/trial" className="min-h-14 rounded-[18px] bg-[#e7b90c] px-7 py-4 text-center text-lg font-semibold shadow-[0_16px_26px_-14px_#000] transition hover:-translate-y-0.5 active:scale-95">
-                ทดลองเรียนฟรี →
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Link href="/trial" className="buk-cta flex min-h-16 items-center justify-center gap-3 rounded-[20px] bg-gradient-to-b from-[#ffd84d] to-[#e7b90c] px-9 py-5 text-xl font-bold ring-2 ring-[#202522] transition active:scale-95 sm:text-2xl">
+                <span aria-hidden>🎁</span> ทดลองเรียนฟรี <span className="buk-cta-arrow" aria-hidden>→</span>
               </Link>
-              <Link href="/pretest" className="min-h-14 rounded-[18px] bg-white px-7 py-4 text-center text-lg font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 active:scale-95">
+              <Link href="/pretest" className="flex min-h-16 items-center justify-center rounded-[20px] bg-white px-7 py-5 text-center text-lg font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 active:scale-95">
                 วัดระดับฟรี
               </Link>
             </div>
@@ -335,11 +335,11 @@ export default function Home() {
               <span className="inline-block -rotate-1 rounded-2xl bg-[#ffd84d] px-3 pb-1 text-gray-900">แค่ดีกว่าเมื่อวาน</span>
             </h2>
             <p className="mt-5 text-lg text-gray-300">ทดลองเรียนฟรีที่ {BRANCH} ตอบผิดไม่เป็นไร ครูจะอธิบายวิธีคิดให้</p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/trial" className="min-h-14 rounded-[18px] bg-[#ffd84d] px-7 py-4 text-lg font-semibold text-gray-900 transition hover:-translate-y-0.5">
-                ทดลองเรียนฟรี →
+            <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row sm:items-center">
+              <Link href="/trial" className="buk-cta flex min-h-16 items-center justify-center gap-3 rounded-[20px] bg-[#ffd84d] px-9 py-5 text-xl font-bold text-gray-900 transition active:scale-95 sm:text-2xl">
+                <span aria-hidden>🎁</span> ทดลองเรียนฟรี <span className="buk-cta-arrow" aria-hidden>→</span>
               </Link>
-              <Link href="/enroll" className="min-h-14 rounded-[18px] px-7 py-4 text-lg font-semibold ring-1 ring-white/30 transition hover:bg-white/10">
+              <Link href="/enroll" className="flex min-h-16 items-center justify-center rounded-[20px] px-7 py-5 text-lg font-semibold ring-1 ring-white/30 transition hover:bg-white/10">
                 สมัครเรียนออนไลน์
               </Link>
             </div>
