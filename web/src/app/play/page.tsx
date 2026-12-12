@@ -7,7 +7,7 @@ import { AvatarSvg } from "@/components/AvatarSvg";
 import { LessonsView } from "@/components/LessonsView";
 import { api, go, useLoad } from "@/lib/client/api";
 import { Diagram } from "@/components/Diagrams";
-import { SkillTree } from "@/components/SkillTree";
+import { SkillTree, toBranches, unitDone, unitState } from "@/components/SkillTree";
 import type { AvatarSlot, PlayerProfile, Redemption, TeachCard, Visual } from "@/lib/types";
 import { SUBJECT_SHORT, gradeLabel } from "@/lib/grade";
 
@@ -192,9 +192,9 @@ const UNIT_COLORS = [
 ];
 
 // ทางเข้าเนื้อหา: เลือกหน่วย (กริดสีสันมีเลขบท) → เลือกบทเรียนในหน่วย (ดาว + ปุ่มเล่น)
-function PathView({ exercises, gradeText, today, busy, onStart, onSearch, sel, setSel }: { exercises: ExerciseCard[]; gradeText: string; today: string; busy: boolean; onStart: (id: string, mini?: boolean) => void; onSearch: () => void; sel: string | null; setSel: (v: string | null) => void }) {
+function PathView({ exercises, gradeText, treeTitle, today, busy, onStart, onSearch, sel, setSel }: { exercises: ExerciseCard[]; gradeText: string; treeTitle: string; today: string; busy: boolean; onStart: (id: string, mini?: boolean) => void; onSearch: () => void; sel: string | null; setSel: (v: string | null) => void }) {
   const { units, others } = groupUnits(exercises);
-  const [treeView, setTreeView] = useState(false); // ต้นแบบต้นไม้ทักษะ ↔ ตารางหน่วยเดิม
+  const [treeView, setTreeView] = useState(true); // ต้นไม้ทักษะ (ค่าเริ่มต้น) ↔ ตารางหน่วยเดิม
   const homework = exercises.filter((e) => e.homeworkDue).length;
   const stars = (e: ExerciseCard) => (e.best === null ? 0 : starsFor(e.best, e.count));
   const lessonRows = (list: ExerciseCard[]) => (
@@ -236,7 +236,7 @@ function PathView({ exercises, gradeText, today, busy, onStart, onSearch, sel, s
       <button aria-pressed={treeView} onClick={() => setTreeView(true)} className={"min-h-10 flex-1 rounded-full px-3 " + (treeView ? "bg-emerald-600 text-white" : "")}>🌳 ต้นไม้</button>
     </div>
   );
-  if (treeView) return <div className="grid gap-3">{viewToggle}<SkillTree units={units} gradeText={gradeText} onOpen={setSel} /></div>;
+  if (treeView) return <div className="grid gap-3">{viewToggle}<SkillTree units={units} gradeText={gradeText} title={treeTitle} onOpen={setSel} /></div>;
   return (
     <section aria-label="เลือกบทเรียน" className="relative grid gap-4 overflow-hidden rounded-3xl bg-gradient-to-b from-sky-200 via-sky-100 to-lime-200 p-4">
       <span aria-hidden="true" className="absolute right-4 top-3 text-6xl opacity-80">☀️</span>
@@ -283,8 +283,10 @@ export default function PlayPage() {
   const me = useLoad<{ me: { role: string } | null }>("me");
   const isStudent = me.data?.me?.role === "student";
   const home = useLoad<Home>(isStudent ? "play/home" : null);
-  const [tab, setTab] = useState<"learn" | "lessons" | "wardrobe" | "shop">("learn");
-  const shop = useLoad<Shop>(isStudent && tab === "shop" ? "play/rewards" : null);
+  const [tab, setTab] = useState<"home" | "learn" | "practice" | "me">("home");
+  const [practiceTab, setPracticeTab] = useState<"sets" | "clips">("sets");
+  const [meTab, setMeTab] = useState<"stats" | "wardrobe" | "shop">("stats");
+  const shop = useLoad<Shop>(isStudent && tab === "me" && meTab === "shop" ? "play/rewards" : null);
   const [run, setRun] = useState<Run | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
@@ -298,7 +300,6 @@ export default function PlayPage() {
   const [pickGrade, setPickGrade] = useState<number | null>(null);
   const [unitSel, setUnitSel] = useState<string | null>(null); // หน่วยที่เปิดอยู่ (อยู่ที่ตัวแม่ เพื่อกลับมาหน้ารายการหลังทำบทเสร็จ)
   const [pickSubject, setPickSubject] = useState<string | null>(null);
-  const [listMode, setListMode] = useState(false); // false = เลือกจากหน่วยบทเรียน, true = ค้นหา/ดูทุกชุด
   const exitCancel = useRef<HTMLButtonElement>(null);
   const actionPending = useRef(false);
   const questionHeading = useRef<HTMLHeadingElement>(null);
@@ -713,229 +714,355 @@ export default function PlayPage() {
     );
   }
 
-  // ---------- หน้าหลัก ----------
+  // ---------- หน้าหลัก: แถบเมนู หน้าแรก / เรียน / ฝึก / ฉัน ----------
+  const subjEx = subjectsAll.length > 1 ? h.exercises.filter((e) => e.subject === subjectNow) : h.exercises;
+  const { units } = groupUnits(subjEx);
+  const branches = toBranches(units);
+  const unitsDone = units.filter((u) => unitState(u) === "done").length;
+  const nextUnit = units.find((u) => unitState(u) === "doing") ?? units.find((u) => unitState(u) === "todo");
+  const nextLesson = nextUnit?.lessons.find((l) => l.best === null);
+  const homework = h.exercises.filter((e) => e.homeworkDue).sort((a, b) => a.homeworkDue!.localeCompare(b.homeworkDue!));
+  const todo = [...homework, ...units.filter((u) => unitState(u) !== "done").flatMap((u) => u.lessons.filter((l) => l.best === null))]
+    .filter((e, i, all) => e.id !== nextLesson?.id && all.findIndex((x) => x.id === e.id) === i)
+    .slice(0, 3);
+  // สัปดาห์นี้ (จันทร์-อาทิตย์) วันไหนมาเรียน — shortcut: ดูจาก 10 รอบล่าสุดที่ server ส่งมา ถ้าเรียนวันละหลายรอบวันเก่าอาจหาย
+  const t0 = new Date(h.today + "T00:00:00Z");
+  const monday = new Date(t0.getTime() - ((t0.getUTCDay() + 6) % 7) * 86400000);
+  const week = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"].map((d, i) => {
+    const iso = new Date(monday.getTime() + i * 86400000).toISOString().slice(0, 10);
+    return { d, iso, done: h.recentAttempts.some((a) => a.date === iso) };
+  });
+  const acc = h.recentAttempts.reduce((s, a) => ({ c: s.c + a.correct, t: s.t + a.total }), { c: 0, t: 0 });
+  const accPct = acc.t ? Math.round((acc.c / acc.t) * 100) : 0;
+  const card = "rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5";
+  const pill = (on: boolean) => "min-h-12 rounded-full border-2 px-5 font-bold active:scale-95 " + (on ? "border-amber-500 bg-amber-400 text-gray-950" : "border-amber-100 bg-white text-amber-950");
+  const lessonRow = (ex: ExerciseCard) => (
+    <button key={ex.id} disabled={busy} onClick={() => start(ex.id)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-black/5 active:scale-[.98]">
+      <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-amber-50 text-2xl ring-2 ring-amber-100">{unitEmoji(ex.title + " " + (ex.unit ?? ""))}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-bold">{ex.title}</span>
+        <span className="block text-xs text-gray-600">{ex.homeworkDue ? `📌 การบ้าน ส่ง${ex.homeworkDue === h.today ? "วันนี้" : " " + thaiDate(ex.homeworkDue)}` : `${ex.unit ?? ex.topic} · ${ex.count} ข้อ`}</span>
+      </span>
+      <span aria-hidden className="text-xl text-gray-400">→</span>
+    </button>
+  );
+  const gradePicker = gradesOwned.length > 1 && (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="เลือกชั้น">
+      {gradesOwned.map((g) => <button key={g} aria-pressed={g === gradeNow} onClick={() => setPickGrade(g)} className={pill(g === gradeNow)}>{gradeLabel(g)}</button>)}
+    </div>
+  );
+  const subjectPicker = subjectsAll.length > 1 && (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="เลือกวิชา">
+      {subjectsAll.map((k) => <button key={k} aria-pressed={k === subjectNow} onClick={() => { setPickSubject(k); setUnitSel(null); if (!unitSubjects.includes(k)) { setSubject(k); setFilter("all"); setSearch(""); setTab("practice"); } }} className={pill(k === subjectNow)}>{SUBJECT_EMOJI[k]} {SUBJECT_NAMES[k]}</button>)}
+    </div>
+  );
+
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-4">
-      <section className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-md">
-        <AvatarSvg equipped={h.profile.equipped} size={120} />
-        <div className="flex-1">
-          <div className="text-xl font-bold">น้อง{h.student.nickname}</div>
-          <div className="font-bold text-amber-600">
-            Lv.{h.level.level} {h.level.title}
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-3 sm:p-4">
+      <header className="sticky top-0 z-10 -mx-3 flex flex-col gap-2 bg-amber-50/95 px-3 pt-1 pb-2 backdrop-blur sm:-mx-4 sm:px-4">
+        <div className="flex items-center gap-3">
+          <AvatarSvg equipped={h.profile.equipped} size={44} />
+          <div className="min-w-0 flex-1 leading-tight">
+            <b className="block truncate">น้อง{h.student.nickname}</b>
+            <span className="text-xs font-bold text-amber-700">Lv.{h.level.level} {h.level.title}</span>
           </div>
-          <div role="progressbar" aria-label="พลังเลเวล" aria-valuemin={0} aria-valuemax={h.level.needed} aria-valuenow={h.level.current} className="mt-2 h-4 overflow-hidden rounded-full bg-gray-200">
-            <div className="h-full bg-amber-400" style={{ width: `${h.level.percent}%` }} />
-          </div>
-          <div className="mt-1 text-sm text-gray-500">
-            พลัง {h.level.current}/{h.level.needed} XP
-          </div>
-          <div className="text-sm">
-            🪙 {h.profile.coins} · 🔥 {h.profile.dayStreak} วัน
-          </div>
+          <span className="rounded-full bg-white px-3 py-1 text-sm font-bold shadow-sm">🔥 {h.profile.dayStreak}</span>
+          <span className="rounded-full bg-white px-3 py-1 text-sm font-bold shadow-sm">🪙 {h.profile.coins}</span>
         </div>
-      </section>
-
-      {h.profile.exercisesDone === 0 && tutorialStep < TUTORIAL.length && (
-        <section className="rounded-3xl border-4 border-amber-300 bg-white p-5 text-center shadow-md">
-          <div className="text-6xl">{TUTORIAL[tutorialStep].emoji}</div>
-          <p className="mt-2 text-xl font-bold">{TUTORIAL[tutorialStep].text}</p>
-          <div className="mt-3 flex justify-center gap-2">
-            {TUTORIAL.map((t, i) => (
-              <span key={t.emoji} className={`h-3 w-3 rounded-full ${i === tutorialStep ? "bg-amber-500" : "bg-gray-300"}`} />
-            ))}
-          </div>
-          <button onClick={() => setTutorialStep(tutorialStep + 1)} className={`${BIG} mt-3 w-full bg-amber-500 text-white`}>
-            {tutorialStep + 1 < TUTORIAL.length ? "ต่อไป →" : "เริ่มเลย! 🚀"}
-          </button>
-        </section>
-      )}
-
-      <nav aria-label="เมนูนักเรียน" className="grid grid-cols-4 gap-2">
-        {(
-          [
-            ["learn", "✏️ ฝึก"],
-            ["lessons", "🎬 คลิปสอน"],
-            ["wardrobe", "👕 แต่งตัว"],
-            ["shop", "🎁 แลกของ"],
-          ] as const
-        ).map(([key, label]) => (
-          <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)} className={`min-h-16 rounded-2xl p-3 text-lg font-bold ${tab === key ? "bg-amber-500 text-white" : "bg-white"}`}>
-            {label}
-          </button>
-        ))}
-      </nav>
-      <Link href="/play/flashcards" className="min-h-16 rounded-2xl bg-red-50 p-3 text-center text-lg font-bold leading-10 text-red-900 shadow-sm">🀄 Flashcard ท่องศัพท์จีน HSK1</Link>
-      <Link href="/play/vocab" className="min-h-16 rounded-2xl bg-orange-50 p-3 text-center text-lg font-bold leading-10 text-orange-900 shadow-sm">📖 คลังคำศัพท์จีน (ค้นหา · ฟังเสียง · ติ๊กรู้แล้ว)</Link>
-      <Link href="/play/songs" className="min-h-16 rounded-2xl bg-purple-50 p-3 text-center text-lg font-bold leading-10 text-purple-900 shadow-sm">🎵 เรียนจีนจากเพลง</Link>
+        <nav aria-label="เมนูนักเรียน" className="grid grid-cols-4 gap-1 rounded-3xl bg-white p-1 shadow-sm ring-1 ring-black/5">
+          {([["home", "🏠", "หน้าแรก"], ["learn", "🌱", "เรียน"], ["practice", "🎯", "ฝึก"], ["me", "🙂", "ฉัน"]] as const).map(([key, icon, label]) => (
+            <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => { setTab(key); setUnitSel(null); }} className={"flex min-h-16 flex-col items-center justify-center rounded-2xl text-sm font-bold sm:flex-row sm:gap-2 sm:text-base " + (tab === key ? "bg-amber-400 text-gray-950 shadow-[0_3px_0_#d97706]" : "text-gray-700")}>
+              <span aria-hidden className="text-2xl">{icon}</span>{label}
+            </button>
+          ))}
+        </nav>
+      </header>
       {error && <p className="rounded-2xl bg-red-50 p-3 text-center text-red-700">{error}</p>}
 
-      {tab === "lessons" && (
-        <LessonsView
-          onPractice={(topic) => {
-            setSubject("all");
-            setFilter("all");
-            setSearch(topic);
-            setListMode(true);
-            setTab("learn");
-          }}
-        />
+      {tab === "home" && (
+        <>
+          <h1 className="text-2xl font-bold">สวัสดีจ้า น้อง{h.student.nickname} 👋</h1>
+          {h.profile.exercisesDone === 0 && tutorialStep < TUTORIAL.length && (
+            <section className="rounded-3xl border-4 border-amber-300 bg-white p-5 text-center shadow-md">
+              <div className="text-6xl">{TUTORIAL[tutorialStep].emoji}</div>
+              <p className="mt-2 text-xl font-bold">{TUTORIAL[tutorialStep].text}</p>
+              <button onClick={() => setTutorialStep(tutorialStep + 1)} className={`${BIG} mt-3 w-full bg-amber-500 text-white`}>{tutorialStep + 1 < TUTORIAL.length ? "ต่อไป →" : "เริ่มเลย! 🚀"}</button>
+            </section>
+          )}
+          <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+            <div className="grid content-start gap-4">
+              {/* เรียนต่อ: บทถัดไปที่ยังไม่ได้ทำ */}
+              <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5">
+                <div className="flex items-center gap-3 bg-gradient-to-br from-emerald-50 to-lime-100 p-4">
+                  <div className="min-w-0 flex-1">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-emerald-800">{nextLesson ? "เรียนต่อจากเดิม" : "เรียนครบทุกบทแล้ว 🎉"}</span>
+                    <h2 className="mt-2 text-xl font-bold leading-snug">{nextLesson?.title ?? "ทบทวนบทที่ชอบได้เลย"}</h2>
+                    {nextUnit && <p className="mt-1 text-sm text-gray-600">บท {nextUnit.number} · {nextUnit.unit} · {unitDone(nextUnit)}/{nextUnit.lessons.length} บทเรียน</p>}
+                  </div>
+                  <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-white text-4xl shadow-md">{nextUnit ? unitEmoji(nextUnit.unit) : "🏆"}</span>
+                </div>
+                <div className="p-4">
+                  <button disabled={busy} onClick={() => (nextLesson ? start(nextLesson.id) : setTab("learn"))} className="buk-pulse min-h-16 w-full rounded-2xl bg-amber-400 text-xl font-bold text-gray-950 shadow-[0_4px_0_#d97706] active:translate-y-0.5 active:shadow-none">
+                    {nextLesson ? "เรียนเลย →" : "ไปที่ต้นไม้ →"}
+                  </button>
+                </div>
+              </section>
+              {/* วันติดกัน + สัปดาห์นี้ */}
+              <section className="rounded-3xl bg-orange-50 p-4 ring-1 ring-orange-100">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className="text-4xl">🔥</span>
+                  <div><b className="text-xl">{h.profile.dayStreak} วันติดกัน</b><p className="text-sm text-gray-600">มาเรียนทุกวัน ไฟจะไม่ดับ</p></div>
+                </div>
+                <ol className="mt-3 grid grid-cols-7 gap-1" aria-label="สัปดาห์นี้">
+                  {week.map((w) => (
+                    <li key={w.iso} aria-label={`${w.d} ${w.done ? "มาเรียนแล้ว" : "ยังไม่ได้เรียน"}`} className={"flex h-10 items-center justify-center rounded-xl text-sm font-bold " + (w.done ? "bg-amber-400 text-gray-950 shadow-[0_3px_0_#d97706]" : "bg-white text-gray-400") + (w.iso === h.today ? " ring-2 ring-gray-900" : "")}>
+                      {w.done ? "✓" : w.d}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+              {/* ภารกิจวันนี้ */}
+              <section className="rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100">
+                <div className="flex items-center justify-between gap-2">
+                  <b className="text-lg">ภารกิจวันนี้</b>
+                  <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-sky-800">{h.todayQuestions}/{h.dailyLimitQuestions} ข้อ</span>
+                </div>
+                <div className="mt-2 h-3 overflow-hidden rounded-full bg-white">
+                  <div className="h-full rounded-full bg-sky-500" style={{ width: `${Math.min(100, (h.todayQuestions / Math.max(1, h.dailyLimitQuestions)) * 100)}%` }} />
+                </div>
+                <p className="mt-2 text-sm text-sky-900">{h.limitReached ? "🌙 วันนี้เก็บพลังครบแล้ว! ฝึกต่อได้ แต่ไม่ได้ XP เพิ่ม" : "ทำโจทย์ให้ครบ เก็บ XP และเหรียญ"}</p>
+              </section>
+            </div>
+
+            <div className="grid content-start gap-4">
+              {/* ต้นไม้ย่อ: แต่ละกิ่งแม่นแค่ไหน */}
+              <section className={card}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-lg font-bold">ต้นไม้ของฉัน <span className="text-sm font-normal text-gray-500">ปิดแล้ว {unitsDone}/{units.length} บท</span></h2>
+                  <button onClick={() => setTab("learn")} className="min-h-11 px-2 text-sm font-bold text-gray-700">ดูต้นไม้ →</button>
+                </div>
+                <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {branches.map((b) => {
+                    const pct = Math.round((b.units.reduce((s, u) => s + unitDone(u) / u.lessons.length, 0) / b.units.length) * 100);
+                    return (
+                      <li key={b.id}>
+                        <button onClick={() => setTab("learn")} className="flex w-full flex-col items-center rounded-2xl p-3 text-center" style={{ background: `${b.color}14` }}>
+                          <span aria-hidden className="relative flex size-16 items-center justify-center rounded-full bg-white text-3xl">
+                            <svg aria-hidden className="absolute inset-0" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />{pct > 0 && <circle cx="18" cy="18" r="16.5" fill="none" stroke={b.color} strokeWidth="2.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${pct} 100`} transform="rotate(-90 18 18)" />}</svg>
+                            {b.emoji}
+                          </span>
+                          <b className="mt-1 text-sm leading-tight" style={{ color: b.color }}>{b.name}</b>
+                          <span className="text-xs text-gray-600">ไปแล้ว <b>{pct}%</b></span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+              {/* วันนี้ทำต่อ */}
+              {todo.length > 0 && (
+                <section className="grid gap-2">
+                  <h2 className="text-lg font-bold">วันนี้ทำต่อ</h2>
+                  {todo.map(lessonRow)}
+                </section>
+              )}
+            </div>
+          </div>
+        </>
       )}
 
       {tab === "learn" && (
         <>
-          {h.limitReached ? (
-            <p className="rounded-2xl bg-sky-100 p-4 text-center text-sky-800">🌙 วันนี้เก็บพลังครบแล้ว! ฝึกต่อได้ แต่จะไม่ได้ XP และเหรียญเพิ่ม พรุ่งนี้มาใหม่นะ</p>
+          {gradePicker}
+          {subjectPicker}
+          {h.exercises.some((e) => e.unit) ? (
+            <PathView sel={unitSel} setSel={setUnitSel} exercises={subjEx} gradeText={gradeLabel(gradeNow)} treeTitle={`ต้นไม้ของน้อง${h.student.nickname}`} today={h.today} busy={busy} onStart={(id, mini) => start(id, mini)} onSearch={() => setTab("practice")} />
           ) : (
-            <p className="text-center text-sm text-gray-500">
-              วันนี้ทำไปแล้ว {h.todayQuestions}/{h.dailyLimitQuestions} ข้อ
-            </p>
+            <p className={card + " text-center"}>ครูกำลังเตรียมบทเรียนให้ ไปที่ <button onClick={() => setTab("practice")} className="font-bold underline">ฝึก</button> ก่อนได้เลย</p>
           )}
-          {gradesOwned.length > 1 && (
-            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="เลือกชั้น">
-              {gradesOwned.map((g) => <button key={g} aria-pressed={g === gradeNow} onClick={() => { setPickGrade(g); setListMode(false); }} className={"min-h-12 rounded-full border-2 px-5 font-bold active:scale-95 " + (g === gradeNow ? "border-sky-700 bg-sky-600 text-white" : "border-sky-200 bg-white text-sky-900")}>{gradeLabel(g)}</button>)}
-            </div>
-          )}
-          {!listMode && subjectsAll.length > 1 && (
-            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="เลือกวิชา">
-              {subjectsAll.map((k) => <button key={k} aria-pressed={k === subjectNow} onClick={() => { setPickSubject(k); if (unitSubjects.includes(k)) setListMode(false); else { setSubject(k); setFilter("all"); setSearch(""); setListMode(true); } }} className={"min-h-12 rounded-full border-2 px-5 font-bold active:scale-95 " + (k === subjectNow ? "border-amber-600 bg-amber-500 text-gray-950" : "border-amber-200 bg-white text-amber-950")}>{SUBJECT_EMOJI[k]} {SUBJECT_NAMES[k]}</button>)}
-            </div>
-          )}
-          {!listMode && h.exercises.some((e) => e.unit) ? (
-            <PathView sel={unitSel} setSel={setUnitSel} exercises={subjectsAll.length > 1 ? h.exercises.filter((e) => e.subject === subjectNow) : h.exercises} gradeText={gradeLabel(gradeNow)} today={h.today} busy={busy} onStart={(id, mini) => start(id, mini)} onSearch={() => setListMode(true)} />
-          ) : (
-          <>
-          {h.exercises.some((e) => e.unit) && <button onClick={() => { setListMode(false); setSubject("all"); setFilter("all"); setSearch(""); }} className="min-h-12 self-start rounded-full bg-amber-100 px-4 font-bold text-amber-950 active:scale-95">← เลือกจากบทเรียน</button>}
-          <section className="rounded-3xl bg-white p-4 shadow-sm" aria-label="ค้นหาแบบฝึกหัด">
-            <h1 className="text-2xl font-bold">วันนี้อยากฝึกอะไร?</h1>
-            <p className="mt-1 text-sm text-gray-600">แบบฝึกหัด {gradeLabel(gradeNow)} · เลือกฝึกทีละชุดได้เลย</p>
-            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" role="group" aria-label="เลือกวิชา">
-              {["all", ...Object.keys(SUBJECT_NAMES)].map((key) => <button key={key} aria-pressed={subject === key} onClick={() => setSubject(key)} className={"min-h-16 rounded-2xl border-2 px-2 py-3 text-sm font-bold focus-visible:outline-4 focus-visible:outline-sky-600 " + (subject === key ? "border-sky-700 bg-sky-50 text-sky-900" : "border-gray-100 bg-white")}>
-                {key === "all" ? "📚 ทั้งหมด" : SUBJECT_EMOJI[key] + " " + SUBJECT_NAMES[key]}
-              </button>)}
-            </div>
-            <label className="mt-4 block text-sm font-bold" htmlFor="exercise-search">ค้นหาชื่อชุดหรือหัวข้อ</label>
-            <input id="exercise-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="เช่น การบวก หรือ Animals" className="mt-2 min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4 focus:border-sky-600 focus:outline-none" />
-            <label className="mt-3 block text-sm font-bold" htmlFor="exercise-filter">เลือกงานที่อยากทำ</label>
-            <select id="exercise-filter" value={filter} onChange={(event) => setFilter(event.target.value as ExerciseFilter)} className="mt-2 min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4">
-              <option value="all">ทุกชุด</option><option value="homework">📌 การบ้าน</option><option value="new">✨ ยังไม่เคยทำ</option><option value="review">↻ ชุดที่ยังได้คะแนนไม่เต็ม</option>
-            </select>
-          </section>
-          <p role="status" className="text-sm text-gray-600">พบ {shown.length} ชุด{filter === "homework" ? " · เรียงตามวันส่ง" : " · การบ้านขึ้นก่อน"}</p>
-          <section className="grid gap-3" aria-label="รายการแบบฝึกหัด">
-            {shown.length === 0 && <div className="rounded-3xl bg-white p-6 text-center">
-              <p className="text-3xl" aria-hidden="true">🔎</p>
-              <p className="mt-2 font-bold">{h.exercises.length ? "ยังไม่พบชุดที่ตรงกับที่เลือก" : "ครูกำลังเตรียมแบบฝึกหัดให้เรา"}</p>
-              <button onClick={() => { setSubject("all"); setFilter("all"); setSearch(""); }} className={BIG + " mt-4 bg-sky-50 text-sky-900"}>ดูทุกชุด</button>
-            </div>}
-            {shown.map((ex) => (
-              <div key={ex.id} className="grid gap-2">
-              <button disabled={busy} onClick={() => start(ex.id)} className={"flex min-h-24 items-center gap-3 rounded-3xl border-2 bg-white p-4 text-left shadow-sm active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600 " + (ex.homeworkDue ? "border-pink-300" : "border-transparent")}>
-                <span className="text-4xl" aria-hidden="true">{SUBJECT_EMOJI[ex.subject]}</span>
-                <span className="min-w-0 flex-1">
-                  {ex.homeworkDue && <span className="mb-1 block text-sm font-bold text-pink-800">📌 {ex.homeworkDue < h.today ? "เลยกำหนดแล้ว · " : ex.homeworkDue === h.today ? "ส่งวันนี้ · " : "ส่งภายใน "}{thaiDate(ex.homeworkDue)}</span>}
-                  {ex.unit && <span className="mb-1 block text-xs font-bold text-sky-800">📘 เทอม {ex.term} · {ex.unit}</span>}
-                  <span className="block text-lg font-bold">{ex.title}</span>
-                  <span className="block text-sm text-gray-600">{ex.topic} · {ex.count} ข้อ</span>
-                  <span className="mt-2 block text-sm font-bold text-sky-800">{ex.best === null ? "✨ ยังไม่เคยทำ" : ex.best === ex.count ? "🏆 เคยทำได้เต็มแล้ว" : "คะแนนดีที่สุด " + ex.best + "/" + ex.count}</span>
-                </span>
-                <span aria-hidden="true" className="text-2xl text-gray-500">→</span>
-              </button>
-              {ex.count > 3 && <button disabled={busy} onClick={() => start(ex.id, true)} className="min-h-16 rounded-2xl bg-amber-100 px-4 text-lg font-bold text-amber-950 active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">⭐ ลองแค่ 3 ข้อ · ไม่ถึง 2 นาที</button>}
-              </div>
-            ))}
-          </section>
-          </>
-          )}
-          <section className="rounded-3xl bg-white p-4 shadow-sm" aria-label="ประวัติการฝึก">
-            <h2 className="text-xl font-bold">ฝึกล่าสุดของเรา</h2>
-            {h.recentAttempts.length === 0 ? <p className="mt-3 text-sm text-gray-600">ทำจบชุดแรกเมื่อไร ผลจะมาอยู่ตรงนี้นะ</p> : <ol className="mt-3 divide-y divide-gray-100">
-              {h.recentAttempts.map((attempt) => <li key={attempt.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0"><p className="font-bold">{attempt.title}</p><p className="text-xs text-gray-600">{thaiDate(attempt.date)} · {attempt.counted ? "+" + attempt.xpEarned + " XP" : "ฝึกเพิ่ม ไม่นับคะแนน"}</p></div>
-                <span className="shrink-0 rounded-xl bg-sky-50 px-3 py-2 font-bold text-sky-900">{attempt.correct}/{attempt.total}</span>
-              </li>)}
-            </ol>}
-            {h.recentAttempts.length > 0 && <p className="mt-2 text-xs text-gray-500">แสดงไม่เกิน 10 รอบล่าสุด</p>}
-          </section>
-          <section>
-            <h2 className="mb-2 text-lg font-bold">ความสำเร็จของเรา</h2>
-            <ul className="grid gap-2">
-              {h.achievements.map((a) => (
-                <li key={a.id} className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ${a.done ? "" : "opacity-50"}`}>
-                  <span className="text-2xl">{a.done ? a.emoji : "🔒"}</span>
-                  <span className="flex-1">
-                    <b>{a.name}</b>
-                    <span className="block text-xs text-gray-500">{a.description}</span>
-                  </span>
-                  <span className="text-sm">+{a.coins} 🪙</span>
-                </li>
-              ))}
-            </ul>
-          </section>
         </>
       )}
 
-      {tab === "wardrobe" && (
-        <section className="grid grid-cols-3 gap-3">
-          {h.items.map((item) => {
-            const on = h.profile.equipped[item.slot] === item.id;
-            const how = item.unlock.level ? `Lv.${item.unlock.level}` : h.achievements.find((a) => a.id === item.unlock.achievementId)?.name;
-            return (
-              <button
-                key={item.id}
-                disabled={!item.owned || busy}
-                onClick={() => equip(item.slot, on ? null : item.id)}
-                aria-pressed={on}
-                className={`min-h-16 rounded-2xl p-3 text-center shadow-sm ${on ? "bg-amber-200" : "bg-white"} ${item.owned ? "active:scale-95" : "opacity-50"}`}
-              >
-                <div className="text-4xl">{item.owned ? item.emoji : "🔒"}</div>
-                <div className="text-sm font-medium">{item.name}</div>
-                {!item.owned && how && <div className="text-xs text-gray-500">ปลดล็อก: {how}</div>}
-              </button>
-            );
-          })}
-        </section>
-      )}
-
-      {tab === "shop" && (
-        <section className="grid gap-3">
-          <p className="text-center text-lg">
-            มี <b>{shop.data?.coins ?? h.profile.coins}</b> 🪙
-          </p>
-          {shop.data?.rewards.length === 0 && <p className="text-center text-gray-500">ยังไม่มีของรางวัลให้แลก</p>}
-          {shop.data?.rewards.map((r) => (
-            <div key={r.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
-              <span className="flex-1">
-                <b className="text-lg">{r.name}</b>
-                <span className="block text-sm text-gray-500">เหลือ {r.stock} ชิ้น</span>
-              </span>
-              <button disabled={busy || shop.data!.coins < r.costCoins} onClick={() => redeem(r.id, r.name)} className="min-h-16 rounded-2xl bg-amber-500 px-4 py-3 font-bold text-gray-950 active:scale-95 disabled:opacity-40">
-                {r.costCoins} 🪙
-              </button>
-            </div>
-          ))}
-          {shop.data && shop.data.redemptions.length > 0 && (
+      {tab === "practice" && (
+        <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="ฝึกแบบไหน">
+            <button aria-pressed={practiceTab === "sets"} onClick={() => setPracticeTab("sets")} className={pill(practiceTab === "sets")}>✏️ แบบฝึกหัด</button>
+            <button aria-pressed={practiceTab === "clips"} onClick={() => setPracticeTab("clips")} className={pill(practiceTab === "clips")}>🎬 คลิปสอน</button>
+            <Link href="/play/flashcards" className={pill(false) + " leading-[2.6rem]"}>🀄 Flashcard จีน</Link>
+            <Link href="/play/vocab" className={pill(false) + " leading-[2.6rem]"}>📖 คลังศัพท์จีน</Link>
+            <Link href="/play/songs" className={pill(false) + " leading-[2.6rem]"}>🎵 เพลงจีน</Link>
+          </div>
+          {practiceTab === "clips" ? (
+            <LessonsView onPractice={(topic) => { setSubject("all"); setFilter("all"); setSearch(topic); setPracticeTab("sets"); }} />
+          ) : (
             <>
-              <h2 className="mt-2 text-lg font-bold">ของที่แลกไว้</h2>
-              {shop.data.redemptions.map((r) => (
-                <div key={r.id} className="flex justify-between rounded-2xl bg-white p-3 text-sm shadow-sm">
-                  <span>{r.rewardName}</span>
-                  <span className="text-gray-600">{RED[r.status]}</span>
+              {gradePicker}
+              <section className={card} aria-label="ค้นหาแบบฝึกหัด">
+                <h1 className="text-2xl font-bold">วันนี้อยากฝึกอะไร?</h1>
+                <p className="mt-1 text-sm text-gray-600">แบบฝึกหัด {gradeLabel(gradeNow)} · ชุดละไม่กี่ข้อ รู้ผลทันทีพร้อมเฉลย</p>
+                <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-7" role="group" aria-label="เลือกวิชา">
+                  {["all", ...Object.keys(SUBJECT_NAMES)].map((key) => <button key={key} aria-pressed={subject === key} onClick={() => setSubject(key)} className={"min-h-16 rounded-2xl border-2 px-2 py-3 text-sm font-bold focus-visible:outline-4 focus-visible:outline-sky-600 " + (subject === key ? "border-sky-700 bg-sky-50 text-sky-900" : "border-gray-100 bg-white")}>
+                    {key === "all" ? "📚 ทั้งหมด" : SUBJECT_EMOJI[key] + " " + SUBJECT_NAMES[key]}
+                  </button>)}
                 </div>
-              ))}
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-bold">ค้นหาชื่อชุดหรือหัวข้อ
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="เช่น การบวก หรือ Animals" className="mt-2 min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4 font-normal focus:border-sky-600 focus:outline-none" />
+                  </label>
+                  <label className="text-sm font-bold">เลือกงานที่อยากทำ
+                    <select value={filter} onChange={(event) => setFilter(event.target.value as ExerciseFilter)} className="mt-2 min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4 font-normal">
+                      <option value="all">ทุกชุด</option><option value="homework">📌 การบ้าน</option><option value="new">✨ ยังไม่เคยทำ</option><option value="review">↻ ชุดที่ยังได้คะแนนไม่เต็ม</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
+              <p role="status" className="text-sm text-gray-600">พบ {shown.length} ชุด{filter === "homework" ? " · เรียงตามวันส่ง" : " · การบ้านขึ้นก่อน"}</p>
+              <section className="grid gap-3 sm:grid-cols-2" aria-label="รายการแบบฝึกหัด">
+                {shown.length === 0 && <div className={card + " text-center sm:col-span-2"}>
+                  <p className="text-3xl" aria-hidden="true">🔎</p>
+                  <p className="mt-2 font-bold">{h.exercises.length ? "ยังไม่พบชุดที่ตรงกับที่เลือก" : "ครูกำลังเตรียมแบบฝึกหัดให้เรา"}</p>
+                  <button onClick={() => { setSubject("all"); setFilter("all"); setSearch(""); }} className={BIG + " mt-4 bg-sky-50 text-sky-900"}>ดูทุกชุด</button>
+                </div>}
+                {shown.map((ex) => (
+                  <div key={ex.id} className="grid content-start gap-2">
+                    <button disabled={busy} onClick={() => start(ex.id)} className={"flex min-h-24 items-center gap-3 rounded-3xl border-2 bg-white p-4 text-left shadow-sm active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600 " + (ex.homeworkDue ? "border-pink-300" : "border-transparent")}>
+                      <span className="text-4xl" aria-hidden="true">{SUBJECT_EMOJI[ex.subject]}</span>
+                      <span className="min-w-0 flex-1">
+                        {ex.homeworkDue && <span className="mb-1 block text-sm font-bold text-pink-800">📌 {ex.homeworkDue < h.today ? "เลยกำหนดแล้ว · " : ex.homeworkDue === h.today ? "ส่งวันนี้ · " : "ส่งภายใน "}{thaiDate(ex.homeworkDue)}</span>}
+                        {ex.unit && <span className="mb-1 block text-xs font-bold text-sky-800">📘 เทอม {ex.term} · {ex.unit}</span>}
+                        <span className="block text-lg font-bold">{ex.title}</span>
+                        <span className="block text-sm text-gray-600">{ex.topic} · {ex.count} ข้อ</span>
+                        <span className="mt-2 block text-sm font-bold text-sky-800">{ex.best === null ? "✨ ยังไม่เคยทำ" : ex.best === ex.count ? "🏆 เคยทำได้เต็มแล้ว" : "คะแนนดีที่สุด " + ex.best + "/" + ex.count}</span>
+                      </span>
+                      <span aria-hidden="true" className="text-2xl text-gray-500">→</span>
+                    </button>
+                    {ex.count > 3 && <button disabled={busy} onClick={() => start(ex.id, true)} className="min-h-16 rounded-2xl bg-amber-100 px-4 text-lg font-bold text-amber-950 active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">⭐ ลองแค่ 3 ข้อ · ไม่ถึง 2 นาที</button>}
+                  </div>
+                ))}
+              </section>
             </>
           )}
-        </section>
+        </>
       )}
 
-      <button
-        className="min-h-16 text-sm text-gray-600 underline"
-        onClick={async () => {
-          await api("auth/logout", {});
-          go("/play/login");
-        }}
-      >
-        ออกจากระบบ
-      </button>
+      {tab === "me" && (
+        <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="หน้าของฉัน">
+            {([["stats", "📊 สรุปของฉัน"], ["wardrobe", "👕 แต่งตัว"], ["shop", "🎁 แลกของ"]] as const).map(([k, label]) => (
+              <button key={k} aria-pressed={meTab === k} onClick={() => setMeTab(k)} className={pill(meTab === k)}>{label}</button>
+            ))}
+          </div>
+
+          {meTab === "stats" && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid content-start gap-4">
+                <h1 className="text-2xl font-bold">สรุป <span className="inline-block -rotate-1 rounded-xl bg-amber-300 px-2">1 นาที</span></h1>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { big: unitsDone, small: `/${units.length}`, label: "บทที่ปิดแล้ว", pct: units.length ? unitsDone / units.length : 0 },
+                    { big: accPct, small: "%", label: "ตอบถูก (10 รอบล่าสุด)", pct: accPct / 100 },
+                    { big: week.filter((w) => w.done).length, small: "/7", label: "วันที่มาเรียนสัปดาห์นี้", pct: week.filter((w) => w.done).length / 7 },
+                  ].map((s) => (
+                    <div key={s.label} className={card + " p-3"}>
+                      <b className="text-3xl">{s.big}<span className="text-base text-gray-500">{s.small}</span></b>
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-amber-400" style={{ width: `${s.pct * 100}%` }} /></div>
+                      <p className="mt-1 text-xs font-bold text-gray-600">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <section className={card + " flex items-center gap-4"}>
+                  <AvatarSvg equipped={h.profile.equipped} size={96} />
+                  <div className="flex-1">
+                    <b className="text-lg">Lv.{h.level.level} {h.level.title}</b>
+                    <div role="progressbar" aria-label="พลังเลเวล" aria-valuemin={0} aria-valuemax={h.level.needed} aria-valuenow={h.level.current} className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"><div className="h-full bg-amber-400" style={{ width: `${h.level.percent}%` }} /></div>
+                    <p className="mt-1 text-sm text-gray-600">พลัง {h.level.current}/{h.level.needed} XP · 🪙 {h.profile.coins}</p>
+                  </div>
+                </section>
+                <section className={card} aria-label="ประวัติการฝึก">
+                  <h2 className="text-lg font-bold">ฝึกล่าสุดของเรา</h2>
+                  {h.recentAttempts.length === 0 ? <p className="mt-3 text-sm text-gray-600">ทำจบชุดแรกเมื่อไร ผลจะมาอยู่ตรงนี้นะ</p> : <ol className="mt-2 divide-y divide-gray-100">
+                    {h.recentAttempts.map((attempt) => <li key={attempt.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0"><p className="font-bold">{attempt.title}</p><p className="text-xs text-gray-600">{thaiDate(attempt.date)} · {attempt.counted ? "+" + attempt.xpEarned + " XP" : "ฝึกเพิ่ม ไม่นับคะแนน"}</p></div>
+                      <span className="shrink-0 rounded-xl bg-sky-50 px-3 py-2 font-bold text-sky-900">{attempt.correct}/{attempt.total}</span>
+                    </li>)}
+                  </ol>}
+                </section>
+              </div>
+              <div className="grid content-start gap-4">
+                <h2 className="text-2xl font-bold">แต่ละกิ่ง <span className="text-sm font-normal text-gray-500">{SUBJECT_NAMES[subjectNow]} {gradeLabel(gradeNow)}</span></h2>
+                <ul className={card + " divide-y divide-gray-100 py-1"}>
+                  {branches.map((b) => {
+                    const d = b.units.filter((u) => unitState(u) === "done").length;
+                    return (
+                      <li key={b.id}>
+                        <button onClick={() => setTab("learn")} className="flex min-h-16 w-full items-center gap-3 py-2 text-left">
+                          <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `${b.color}22` }}>{b.emoji}</span>
+                          <span className="flex-1">
+                            <b style={{ color: b.color }}>{b.name}</b>
+                            <span className="mt-1 flex items-center gap-2"><span className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100"><span className="block h-full rounded-full" style={{ width: `${(d / b.units.length) * 100}%`, background: b.color }} /></span><span className="text-xs text-gray-600">{d}/{b.units.length}</span></span>
+                          </span>
+                          <span aria-hidden className="text-gray-400">→</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <section>
+                  <h2 className="mb-2 text-lg font-bold">ความสำเร็จของเรา</h2>
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {h.achievements.map((a) => (
+                      <li key={a.id} className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ${a.done ? "" : "opacity-50"}`}>
+                        <span className="text-2xl">{a.done ? a.emoji : "🔒"}</span>
+                        <span className="flex-1"><b>{a.name}</b><span className="block text-xs text-gray-500">{a.description}</span></span>
+                        <span className="text-sm">+{a.coins} 🪙</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </div>
+          )}
+
+          {meTab === "wardrobe" && (
+            <section className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+              {h.items.map((item) => {
+                const on = h.profile.equipped[item.slot] === item.id;
+                const how = item.unlock.level ? `Lv.${item.unlock.level}` : h.achievements.find((a) => a.id === item.unlock.achievementId)?.name;
+                return (
+                  <button key={item.id} disabled={!item.owned || busy} onClick={() => equip(item.slot, on ? null : item.id)} aria-pressed={on} className={`min-h-16 rounded-2xl p-3 text-center shadow-sm ${on ? "bg-amber-200" : "bg-white"} ${item.owned ? "active:scale-95" : "opacity-50"}`}>
+                    <div className="text-4xl">{item.owned ? item.emoji : "🔒"}</div>
+                    <div className="text-sm font-medium">{item.name}</div>
+                    {!item.owned && how && <div className="text-xs text-gray-500">ปลดล็อก: {how}</div>}
+                  </button>
+                );
+              })}
+            </section>
+          )}
+
+          {meTab === "shop" && (
+            <section className="grid gap-3">
+              <p className="text-center text-lg">มี <b>{shop.data?.coins ?? h.profile.coins}</b> 🪙</p>
+              {shop.data?.rewards.length === 0 && <p className="text-center text-gray-500">ยังไม่มีของรางวัลให้แลก</p>}
+              {shop.data?.rewards.map((r) => (
+                <div key={r.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm">
+                  <span className="flex-1"><b className="text-lg">{r.name}</b><span className="block text-sm text-gray-500">เหลือ {r.stock} ชิ้น</span></span>
+                  <button disabled={busy || shop.data!.coins < r.costCoins} onClick={() => redeem(r.id, r.name)} className="min-h-16 rounded-2xl bg-amber-500 px-4 py-3 font-bold text-gray-950 active:scale-95 disabled:opacity-40">{r.costCoins} 🪙</button>
+                </div>
+              ))}
+              {shop.data && shop.data.redemptions.length > 0 && (
+                <>
+                  <h2 className="mt-2 text-lg font-bold">ของที่แลกไว้</h2>
+                  {shop.data.redemptions.map((r) => (
+                    <div key={r.id} className="flex justify-between rounded-2xl bg-white p-3 text-sm shadow-sm"><span>{r.rewardName}</span><span className="text-gray-600">{RED[r.status]}</span></div>
+                  ))}
+                </>
+              )}
+            </section>
+          )}
+
+          <button className="min-h-16 text-sm text-gray-600 underline" onClick={async () => { await api("auth/logout", {}); go("/play/login"); }}>ออกจากระบบ</button>
+        </>
+      )}
     </main>
   );
 }

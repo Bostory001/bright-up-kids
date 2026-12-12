@@ -1,23 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { unitEmoji, type UnitGroup } from "@/lib/play-view";
 
-// "ต้นไม้ทักษะ": ลำต้นเดียวแตกเป็นหลายกิ่งตามหมวดเรื่อง แต่ละกิ่งเรียงหน่วยจากล่างขึ้นบน เห็นว่าเรียนถึงไหนในแต่ละสาย
+// "ต้นไม้ทักษะ": แถวละหนึ่งหมวด (กิ่ง) วงกลมในแถว = หน่วย เรียงตามลำดับเรียน · แตะวงกลมดูรายละเอียดแล้วกดเรียน
 // shortcut: จัดกิ่งจากคำในชื่อหน่วย (คณิต) ไม่ใช่ prerequisite จริง · วิชาอื่นแยกกิ่งตามเทอม — อัปเกรดเมื่อเนื้อหามีฟิลด์หมวด/ทักษะย่อย
 
 const BRANCHES = [
-  { id: "measure", name: "การวัด", emoji: "📏", words: ["พื้นที่", "รอบรูป", "ปริมาตร", "ความจุ", "วัด", "ชั่ง", "ตวง", "เวลา", "เงิน", "น้ำหนัก", "ความยาว"] },
-  { id: "pattern", name: "แบบรูป", emoji: "🧩", words: ["แบบรูป", "ความสัมพันธ์", "สมการ"] },
-  { id: "number", name: "จำนวนและการคำนวณ", emoji: "🔢", words: ["จำนวน", "บวก", "ลบ", "คูณ", "หาร", "เศษส่วน", "ทศนิยม", "ร้อยละ", "อัตราส่วน", "ห.ร.ม", "ค.ร.น", "โจทย์"] },
-  { id: "geometry", name: "เรขาคณิต", emoji: "🔺", words: ["รูป", "เรขา", "มุม", "เส้น", "จุด", "วงกลม", "ทรง", "สมมาตร"] },
-  { id: "data", name: "สถิติและข้อมูล", emoji: "📊", words: ["แผนภูมิ", "ตาราง", "สถิติ", "ข้อมูล", "ความน่าจะเป็น"] },
+  { id: "number", name: "จำนวนและการคำนวณ", emoji: "🔢", color: "#0ea5e9", words: ["จำนวน", "บวก", "ลบ", "คูณ", "หาร", "เศษส่วน", "ทศนิยม", "ร้อยละ", "อัตราส่วน", "ห.ร.ม", "ค.ร.น", "โจทย์"] },
+  { id: "measure", name: "การวัด", emoji: "📏", color: "#16a34a", words: ["พื้นที่", "รอบรูป", "ปริมาตร", "ความจุ", "วัด", "ชั่ง", "ตวง", "เวลา", "เงิน", "น้ำหนัก", "ความยาว"] },
+  { id: "geometry", name: "เรขาคณิต", emoji: "🔺", color: "#8b5cf6", words: ["รูป", "เรขา", "มุม", "เส้น", "จุด", "วงกลม", "ทรง", "สมมาตร"] },
+  { id: "pattern", name: "แบบรูป", emoji: "🧩", color: "#eab308", words: ["แบบรูป", "ความสัมพันธ์", "สมการ"] },
+  { id: "data", name: "สถิติและข้อมูล", emoji: "📊", color: "#f97316", words: ["แผนภูมิ", "ตาราง", "สถิติ", "ข้อมูล", "ความน่าจะเป็น"] },
 ] as const;
+const TERM_COLORS = ["#0ea5e9", "#16a34a", "#8b5cf6", "#f97316"];
 
 // ลำดับการจับคู่คำ ≠ ลำดับกิ่ง: "แผนภูมิรูปภาพ" ต้องเป็นสถิติ ไม่ใช่เรขาคณิต · "รอบรูป/พื้นที่" เป็นการวัด
 const MATCH_ORDER = ["data", "measure", "pattern", "number", "geometry"].map((id) => BRANCHES.find((b) => b.id === id)!);
 
-type Branch = { id: string; name: string; emoji: string; units: UnitGroup[] };
+export type Branch = { id: string; name: string; emoji: string; color: string; units: UnitGroup[] };
 
 /** แบ่งหน่วยเป็นกิ่ง: คำในชื่อหน่วยตรงหมวดไหนก่อนได้หมวดนั้น · ไม่ตรงเลยสักหน่วย (วิชาอื่น) → แยกตามเทอม */
 export function toBranches(units: UnitGroup[]): Branch[] {
@@ -31,163 +32,93 @@ export function toBranches(units: UnitGroup[]): Branch[] {
   }
   if (matched === 0) {
     const terms = [...new Set(units.map((u) => u.term))].sort();
-    if (terms.length > 1) return terms.map((t) => ({ id: `t${t}`, name: `เทอม ${t}`, emoji: "📘", units: units.filter((u) => u.term === t) }));
-    return [{ id: "all", name: "บทเรียน", emoji: "📘", units }];
+    if (terms.length > 1) return terms.map((t, i) => ({ id: `t${t}`, name: `เทอม ${t}`, emoji: "📘", color: TERM_COLORS[i % TERM_COLORS.length], units: units.filter((u) => u.term === t) }));
+    return [{ id: "all", name: "บทเรียน", emoji: "📘", color: TERM_COLORS[0], units }];
   }
-  const out: Branch[] = BRANCHES.filter((b) => byId.has(b.id)).map((b) => ({ id: b.id, name: b.name, emoji: b.emoji, units: byId.get(b.id)! }));
-  if (byId.has("other")) out.push({ id: "other", name: "เรื่องอื่น ๆ", emoji: "✨", units: byId.get("other")! });
+  const out: Branch[] = BRANCHES.filter((b) => byId.has(b.id)).map((b) => ({ id: b.id, name: b.name, emoji: b.emoji, color: b.color, units: byId.get(b.id)! }));
+  if (byId.has("other")) out.push({ id: "other", name: "เรื่องอื่น ๆ", emoji: "✨", color: "#64748b", units: byId.get("other")! });
   return out;
 }
 
-const LANE = 168; // ความกว้างต่อกิ่ง (px) — จอแคบเลื่อนซ้ายขวาได้
-const STEP = 118; // ระยะห่างแนวตั้งระหว่างหน่วยในกิ่ง
-const TRUNK = 150; // ความสูงลำต้น
+export const unitDone = (u: UnitGroup) => u.lessons.filter((l) => l.best !== null).length;
+export const unitState = (u: UnitGroup) => (unitDone(u) === u.lessons.length ? "done" : unitDone(u) > 0 ? "doing" : "todo");
+const STATE_TEXT = { done: "ปิดแล้ว", doing: "กำลังเรียน", todo: "ยังไม่เริ่ม" } as const;
 
-export function SkillTree({ units, gradeText, onOpen }: { units: UnitGroup[]; gradeText: string; onOpen: (key: string) => void }) {
-  const currentKey = units.find((u) => u.lessons.some((l) => l.best === null))?.key;
-  const currentRef = useRef<HTMLButtonElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    currentRef.current?.scrollIntoView({ block: "center", inline: "center" });
-  }, []);
-
+export function SkillTree({ units, gradeText, title, onOpen }: { units: UnitGroup[]; gradeText: string; title: string; onOpen: (key: string) => void }) {
   const branches = toBranches(units);
-  const maxLen = Math.max(1, ...branches.map((b) => b.units.length));
-  const W = branches.length * LANE;
-  const H = TRUNK + 90 + (maxLen - 1) * STEP + 190; // บนสุดเผื่อป้ายชื่อกิ่ง
-  const trunkTop = { x: W / 2, y: H - TRUNK };
-  const laneX = (k: number) => (k + 0.5) * LANE;
-  const nodeY = (j: number) => H - TRUNK - 90 - j * STEP;
-  const isDone = (u: UnitGroup) => u.lessons.every((l) => l.best !== null);
-  const doneCount = units.filter(isDone).length;
-  const n = units.length;
-
-  // กิ่ง: จากยอดลำต้นโค้งออกไปที่เลนของตัวเอง แล้วขึ้นตรงผ่านทุกหน่วย
-  const branchPath = (k: number, upto: number) => {
-    const x = laneX(k);
-    let d = `M ${trunkTop.x} ${trunkTop.y} C ${trunkTop.x} ${trunkTop.y - 60} ${x} ${nodeY(0) + 70} ${x} ${nodeY(0)}`;
-    if (upto > 0) d += ` L ${x} ${nodeY(upto)}`;
-    return d;
-  };
+  const firstOpen = units.find((u) => unitState(u) === "doing") ?? units.find((u) => unitState(u) === "todo") ?? units[0];
+  const [pick, setPick] = useState<string | undefined>(firstOpen?.key);
+  const asideRef = useRef<HTMLElement>(null);
+  const count = { done: 0, doing: 0, todo: 0 };
+  units.forEach((u) => count[unitState(u)]++);
+  const sel = units.find((u) => u.key === pick) ?? firstOpen;
+  const selBranch = branches.find((b) => b.units.includes(sel!));
 
   return (
-    <section aria-label="ต้นไม้ทักษะ" className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sky-50 via-lime-50 to-amber-100">
-      <div className="flex items-center justify-between bg-white/70 px-4 py-3 backdrop-blur">
-        <div>
-          <h1 className="text-2xl font-bold text-emerald-800">🌳 ต้นไม้ของฉัน</h1>
-          <p className="text-sm text-gray-600">
-            {gradeText} · {branches.length} กิ่ง · ปิดแล้ว {doneCount}/{n} บท
-          </p>
-        </div>
-        <div className="h-3 w-24 overflow-hidden rounded-full bg-white ring-1 ring-black/5" role="img" aria-label={`ปิดแล้ว ${doneCount} จาก ${n} บท`}>
-          <div className="h-full rounded-full bg-emerald-500" style={{ width: `${n ? (doneCount / n) * 100 : 0}%` }} />
+    <section aria-label="ต้นไม้ทักษะ" className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">{title}</h1>
+        <div className="flex gap-1.5 text-xs font-bold">
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900"><b className="text-sm">{count.done}</b> ปิดแล้ว</span>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-900"><b className="text-sm">{count.doing}</b> กำลังเรียน</span>
+          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-gray-700"><b className="text-sm">{count.todo}</b> ยังไม่เริ่ม</span>
         </div>
       </div>
-      {/* ภาพรวมทุกกิ่ง แตะเพื่อเลื่อนไปกิ่งนั้น */}
-      <div className="flex gap-2 overflow-x-auto px-4 py-2" role="list" aria-label="กิ่งของต้นไม้">
-        {branches.map((b, k) => {
-          const bDone = b.units.filter(isDone).length;
-          return (
-            <button
-              key={b.id}
-              role="listitem"
-              onClick={() => {
-                const el = scrollRef.current;
-                if (el) el.scrollTo({ left: laneX(k) - el.clientWidth / 2, behavior: "smooth" });
-              }}
-              className={"flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold ring-1 ring-black/5 " + (bDone === b.units.length ? "bg-emerald-600 text-white" : "bg-white")}
-            >
-              <span aria-hidden>{b.emoji}</span>
-              {b.name}
-              <span className="text-xs opacity-75">
-                {bDone}/{b.units.length}
+
+      <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_17rem]">
+        <ul className="divide-y divide-gray-100">
+          {branches.map((b) => (
+            <li key={b.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
+              <span className="flex w-40 shrink-0 items-center gap-2 text-sm font-bold">
+                <span aria-hidden className="size-2.5 rounded-full" style={{ background: b.color }} />
+                {b.name}
+                <span className="text-xs font-semibold text-gray-500">{b.units.filter((u) => unitState(u) === "done").length}/{b.units.length}</span>
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div ref={scrollRef} className="overflow-x-auto overflow-y-hidden">
-        <div className="relative mx-auto" style={{ width: W, height: H }}>
-          <svg aria-hidden className="absolute inset-0" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-            {/* พุ่มใบหลังแต่ละกิ่ง */}
-            {branches.map((b, k) => (
-              <ellipse key={b.id} cx={laneX(k)} cy={(nodeY(b.units.length - 1) + nodeY(0)) / 2} rx={LANE / 2 - 6} ry={((b.units.length - 1) * STEP) / 2 + 80} fill="#bbf7d0" opacity="0.45" />
-            ))}
-            {/* ลำต้น */}
-            <path d={`M ${W / 2} ${H - 10} L ${trunkTop.x} ${trunkTop.y}`} stroke="#a16207" strokeWidth="26" strokeLinecap="round" />
-            {branches.map((b, k) => {
-              const doneUpto = b.units.findIndex((u) => !isDone(u));
-              const reached = doneUpto === -1 ? b.units.length - 1 : doneUpto;
-              return (
-                <g key={b.id}>
-                  <path d={branchPath(k, b.units.length - 1)} fill="none" stroke="#d9a35b" strokeWidth="14" strokeLinecap="round" />
-                  {(doneUpto !== 0 || b.units[0].lessons.some((l) => l.best !== null)) && (
-                    <path d={branchPath(k, reached)} fill="none" stroke="#16a34a" strokeWidth="8" strokeLinecap="round" />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-
-          {branches.map((b, k) => {
-            const bDone = b.units.filter(isDone).length;
-            const topY = nodeY(b.units.length - 1);
-            return (
-              <div key={b.id}>
-                {/* ป้ายชื่อกิ่งที่ปลายกิ่ง */}
-                <div className="absolute w-36 -translate-x-1/2 text-center" style={{ left: laneX(k), top: topY - 178 }}>
-                  <span className={"inline-flex flex-col items-center rounded-2xl px-3 py-1.5 text-sm leading-tight font-bold shadow-sm " + (bDone === b.units.length ? "bg-emerald-600 text-white" : "bg-white text-gray-800")}>
-                    <span className="text-xl" aria-hidden>{bDone === b.units.length ? "🏆" : b.emoji}</span>
-                    {b.name}
-                    <span className="text-xs font-semibold opacity-75">
-                      {bDone}/{b.units.length} บท
-                    </span>
-                  </span>
-                </div>
-                {b.units.map((u, j) => {
-                  const doneLessons = u.lessons.filter((l) => l.best !== null).length;
-                  const done = doneLessons === u.lessons.length;
-                  const isCurrent = u.key === currentKey;
-                  const pct = (doneLessons / u.lessons.length) * 100;
+              <span className="flex flex-wrap gap-2">
+                {b.units.map((u) => {
+                  const st = unitState(u);
+                  const pct = (unitDone(u) / u.lessons.length) * 100;
                   return (
                     <button
                       key={u.key}
-                      ref={isCurrent ? currentRef : undefined}
-                      onClick={() => onOpen(u.key)}
-                      aria-label={`กิ่ง${b.name} บท ${u.number} ${u.unit} เรียนแล้ว ${doneLessons} จาก ${u.lessons.length} บทเรียน${isCurrent ? " เรียนต่อที่นี่" : ""}`}
-                      className="group absolute flex w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center focus-visible:outline-4 focus-visible:outline-sky-600"
-                      style={{ left: laneX(k), top: nodeY(j) }}
+                      onClick={() => { setPick(u.key); requestAnimationFrame(() => asideRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })); }}
+                      aria-pressed={u.key === sel?.key}
+                      aria-label={`บท ${u.number} ${u.unit} ${STATE_TEXT[st]} ${unitDone(u)} จาก ${u.lessons.length} บทเรียน`}
+                      title={u.unit}
+                      className={"relative flex size-14 items-center justify-center rounded-full bg-white text-2xl transition active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600 " + (u.key === sel?.key ? "scale-110 shadow-lg" : "shadow-sm")}
                     >
-                      <span
-                        className={"relative flex size-16 items-center justify-center rounded-full text-3xl shadow-md transition group-hover:scale-105 group-active:scale-95 " + (done ? "bg-emerald-100" : isCurrent ? "buk-pulse bg-amber-100" : "bg-white")}
-                        style={{ boxShadow: `inset 0 0 0 5px ${done ? "#16a34a" : isCurrent ? "#f59e0b" : "#e5e7eb"}` }}
-                      >
-                        {!done && pct > 0 && (
-                          <svg aria-hidden className="absolute inset-0" viewBox="0 0 36 36">
-                            <circle cx="18" cy="18" r="16" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" pathLength={100} strokeDasharray={`${pct} 100`} transform="rotate(-90 18 18)" />
-                          </svg>
-                        )}
-                        <span aria-hidden className={done || isCurrent || pct > 0 ? "" : "opacity-50 grayscale"}>{unitEmoji(u.unit)}</span>
-                        {done && <span aria-hidden className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full bg-emerald-600 text-xs text-white">✓</span>}
-                      </span>
-                      <span className="mt-1 line-clamp-2 rounded-xl bg-white/90 px-2 py-0.5 text-center text-xs leading-tight font-bold shadow-sm">
-                        {u.number}. {u.unit}
-                      </span>
-                      {isCurrent ? (
-                        <span className="mt-0.5 rounded-full bg-gray-900 px-2.5 py-0.5 text-[11px] font-bold text-white">▶ เรียนต่อ · {doneLessons}/{u.lessons.length}</span>
-                      ) : (
-                        <span className="text-[11px] text-gray-600">{doneLessons}/{u.lessons.length} บทเรียน</span>
-                      )}
+                      <svg aria-hidden className="absolute inset-0" viewBox="0 0 36 36">
+                        <circle cx="18" cy="18" r="16.5" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
+                        {pct > 0 && <circle cx="18" cy="18" r="16.5" fill="none" stroke={b.color} strokeWidth="2.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${pct} 100`} transform="rotate(-90 18 18)" />}
+                      </svg>
+                      <span aria-hidden className={st === "todo" ? "opacity-40 grayscale" : ""}>{unitEmoji(u.unit)}</span>
+                      {st === "done" && <span aria-hidden className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-white ring-2 ring-white">✓</span>}
                     </button>
                   );
                 })}
-              </div>
-            );
-          })}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-          <span aria-hidden className="absolute -translate-x-1/2 text-3xl" style={{ left: W / 2, bottom: 0 }}>🌱</span>
-        </div>
+        {sel && (
+          <aside ref={asideRef} aria-live="polite" className="self-start rounded-3xl p-4" style={{ background: `${selBranch?.color ?? "#16a34a"}1a` }}>
+            <span aria-hidden className="mx-auto flex size-24 items-center justify-center rounded-full bg-white text-5xl shadow-md lg:mx-0">{unitEmoji(sel.unit)}</span>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold">
+              <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-white">{STATE_TEXT[unitState(sel)]}</span>
+              {selBranch && <span className="rounded-full bg-white px-2.5 py-0.5">{selBranch.name}</span>}
+              <span className="rounded-full bg-white px-2.5 py-0.5">{gradeText}</span>
+            </div>
+            <h2 className="mt-2 text-xl font-bold">บท {sel.number} · {sel.unit}</h2>
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full" style={{ width: `${(unitDone(sel) / sel.lessons.length) * 100}%`, background: selBranch?.color }} />
+            </div>
+            <p className="mt-1 text-sm"><b>{unitDone(sel)}</b> จาก {sel.lessons.length} บทเรียน</p>
+            <button onClick={() => onOpen(sel.key)} className="mt-3 min-h-16 w-full rounded-2xl bg-amber-400 text-lg font-bold text-gray-950 shadow-[0_4px_0_#d97706] active:translate-y-0.5 active:shadow-none">
+              {unitState(sel) === "done" ? "ทบทวนบทนี้ →" : "เรียนบทนี้ →"}
+            </button>
+          </aside>
+        )}
       </div>
     </section>
   );
