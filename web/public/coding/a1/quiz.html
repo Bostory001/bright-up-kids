@@ -30,6 +30,8 @@ a.btn{display:inline-flex;align-items:center}
 .teacher span{background:#fff;border-radius:14px;padding:10px 14px;flex:1}
 @keyframes hop{50%{transform:translateY(-10px)}}
 </style>
+<link rel="stylesheet" href="assets/hero/hero.css">
+<script src="assets/hero/hero.js"></script>
 </head>
 <body>
 <main>
@@ -206,17 +208,20 @@ a.btn{display:inline-flex;align-items:center}
     return el("span", "", text, box);
   }
   // เดินทีละช่องพร้อมลากเส้น ตกขอบ = หยุดและขึ้น 💥
-  function animate(b, from, moves, icon, color) {
+  var hero = null;
+  function resetHero() { if (hero) hero.remove(); hero = null; app.inert = false; }
+  function animate(b, from, moves, icon, color, actor) {
     var NS = "http://www.w3.org/2000/svg", mine = round, p = from, i = 0;
     var svg = document.createElementNS(NS, "svg"), line = document.createElementNS(NS, "polyline");
     line.setAttribute("fill", "none"); line.setAttribute("stroke", color || "#3b82f6"); line.setAttribute("stroke-width", "7");
     line.setAttribute("stroke-linecap", "round"); line.setAttribute("stroke-linejoin", "round"); line.setAttribute("opacity", ".75");
     svg.appendChild(line); b.appendChild(svg);
-    var who = el("div", "walker", icon || "🚶", b), pts = [];
+    var who = actor ? null : el("div", "walker", icon || "🚶", b), pts = [];
     function put() {
       var c = b.children[p];
       pts.push((c.offsetLeft + c.offsetWidth / 2) + "," + (c.offsetTop + c.offsetHeight / 2));
       line.setAttribute("points", pts.join(" "));
+      if (actor) return;
       who.style.left = c.offsetLeft + "px"; who.style.top = c.offsetTop + "px";
       who.style.width = c.offsetWidth + "px"; who.style.height = c.offsetHeight + "px";
     }
@@ -225,26 +230,35 @@ a.btn{display:inline-flex;align-items:center}
       (function next() {
         if (mine !== round || !b.isConnected || i >= moves.length) return done(p);
         var q = step(p, moves[i++]);
-        if (q < 0) { who.textContent = "💥"; return done(-1); }
-        p = q; put(); setTimeout(next, 450);
+        if (q < 0) { if (who) who.textContent = "💥"; return done(-1); }
+        p = q; put();
+        if (actor) actor.move(q).then(next);
+        else setTimeout(next, 450);
       })();
     });
   }
-  function clearWalk() { app.querySelectorAll(".board svg,.board .walker").forEach(function (e) { e.remove(); }); app.querySelectorAll(".good,.bad").forEach(function (e) { e.classList.remove("good", "bad"); }); }
+  function clearWalk() { app.querySelectorAll(".board svg,.board .walker:not(.hero)").forEach(function (e) { e.remove(); }); app.querySelectorAll(".good,.bad").forEach(function (e) { e.classList.remove("good", "bad"); }); }
   function result(ok, id) {
-    if (solved) return;
+    if (solved || app.inert) return;
+    app.inert = true;
     var mine = ++round; clearWalk();
     var say = teacher("think", "ครูเดินให้ดูนะคะ 👀");
     var tried = Array.prototype.slice.call(arguments, 2);
-    Promise.resolve(replay.apply(null, [ok].concat(tried))).then(function () {
+    Promise.resolve(hero && hero.react(ok)).then(function () {
+      if (mine !== round || (hero && !ok)) return;
+      return replay.apply(null, [ok].concat(tried));
+    }).then(function () {
       if (mine !== round) return;
+      app.inert = false;
       say = teacher(ok ? "correct" : "wrong", ok ? "เก่งมาก! 🎉 ถูก " + (++score) + " ข้อแล้ว" : "ยังไม่ถูกนะคะ ดูภาพแล้วลองใหม่ 🔍");
       app.parentNode.querySelector("#msg").scrollIntoView({ block: "nearest" });
       if (ok) { solved = true; button("ข้อต่อไป ➡", function () { play(id); }, say); }
-      else button("👩‍🏫 ดูเฉลย", function () { clearWalk(); round++; teacher("teach", "นี่คือคำตอบที่ถูกค่ะ"); replay(true, undefined, true); }, say);
+      else button("👩‍🏫 ดูเฉลย", function () { clearWalk(); round++; teacher("teach", "นี่คือคำตอบที่ถูกค่ะ"); var key = round; app.inert = true;
+        Promise.resolve(replay(true, undefined, true)).finally(function () { if (round === key) app.inert = false; }); }, say);
     });
   }
   function play(id) {
+    resetHero();
     var q = make[id](), start = q.w ? q.w.cells[0] : -1, c = {};
     app.textContent = ""; msg.textContent = ""; round++; solved = false;
     document.getElementById("title").textContent = GAMES[id];
@@ -377,6 +391,10 @@ a.btn{display:inline-flex;align-items:center}
       button("✅ ตรวจคำตอบ", function () { result(same(painted, q.answer), id); }, el("div", "row"));
     }
     var grid = app.querySelector(".board");
+    if (grid && start >= 0 && id !== "who") {
+      grid.children[start].textContent = "";
+      hero = mountHero(grid, start);
+    }
     function mark(cell, ok) { grid.children[cell].classList.add(ok ? "good" : "bad"); }
     replay = function (ok, tried, answer) {
       var view = app.querySelector(".board"); if (view) view.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -408,7 +426,7 @@ a.btn{display:inline-flex;align-items:center}
         }));
       }
       var moves = tried || q.w.moves;
-      return animate(grid, start, moves, id === "avoid" ? "🐭" : "🚶").then(function (p) {
+      return animate(grid, start, moves, null, null, answer ? null : hero).then(function (p) {
         if (p < 0) return;
         if (id === "visit") q.w.cells.forEach(function (c) { if (q.at[c]) mark(c, true); });
         else if (id === "order") Object.keys(q.at).forEach(function (c) { var passed = q.w.cells.indexOf(+c) >= 0; if (passed !== q.missed) mark(+c, true); });
@@ -420,6 +438,7 @@ a.btn{display:inline-flex;align-items:center}
     window.scrollTo(0, 0);
   }
   function home() {
+    resetHero();
     app.textContent = ""; msg.textContent = ""; round++;
     document.getElementById("title").textContent = "🧠 เกมฝึกคิดลูกศร";
     document.getElementById("home").hidden = true;

@@ -1,0 +1,24 @@
+.board .walker.hero,.hero{position:absolute;width:104px;height:104px;pointer-events:none;z-index:3;transform:translate(-50%,-90%);transition:none;display:block;background:none;border:0;padding:0}
+.hero span,.hero img{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.hero .head{transform-origin:50% 31%}
+.hero .arm-left{transform-origin:43% 39%}
+.hero .arm-right{transform-origin:56% 40%}
+.hero .leg-left{transform-origin:46% 61%}
+.hero .leg-right{transform-origin:54% 61%}
+.hero .face{transform:scaleX(var(--dir,1))}
+.hero[data-state=idle] .torso{animation:breathe 2.5s ease-in-out infinite;transform-origin:50% 62%}
+.hero .head:after{content:"";position:absolute;left:50.6%;top:17.6%;width:7.5%;height:5.3%;background:#f2ac92;border-radius:55%;border-bottom:1px solid #422536;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,91%,96%,100%{transform:scaleY(0)}94%{transform:scaleY(1)}}
+@keyframes breathe{50%{transform:scaleY(1.024)}}
+.hero[data-state=walk] .rig{animation:bob .3s ease-in-out infinite}
+.hero[data-state=walk] :is(.arm-left,.leg-right){animation:swing .6s ease-in-out infinite}
+.hero[data-state=walk] :is(.arm-right,.leg-left){animation:swing .6s ease-in-out infinite reverse}
+@keyframes swing{0%,100%{transform:rotate(0)}25%{transform:rotate(23deg)}75%{transform:rotate(-23deg)}}
+@keyframes bob{50%{transform:translateY(-3%)}}
+.hero[data-state=correct] .rig{animation:cheer .8s ease-in-out}
+.hero[data-state=correct] .arm-right{animation:raise .8s ease-in-out}
+@keyframes cheer{12%{transform:translateY(3%)}43%{transform:translateY(-19%)}80%{transform:translateY(0)}}
+@keyframes raise{30%,65%{transform:rotate(-118deg)}}
+.hero[data-state=wrong] .head{animation:shake .8s ease-in-out}
+@keyframes shake{20%,55%{transform:translateX(-3%) rotate(16deg)}38%,73%{transform:translateX(2%) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.hero *,.hero .head:after{animation:none!important}.hero .head:after{display:none}}
