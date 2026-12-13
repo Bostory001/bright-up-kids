@@ -246,7 +246,7 @@ a.btn{display:inline-flex;align-items:center}
     var tried = Array.prototype.slice.call(arguments, 2);
     // เดินตามคำตอบที่เลือกก่อน (ผิดก็เดิน) แล้วค่อยดีใจ/ส่ายหัวตรงจุดที่ไปถึง
     Promise.resolve(replay.apply(null, [ok].concat(tried))).then(function () {
-      if (mine === round && hero) return hero.react(ok);
+      if (mine === round && hero && id !== "who") return hero.react(ok);
     }).then(function () {
       if (mine !== round) return;
       app.inert = false;
@@ -391,9 +391,11 @@ a.btn{display:inline-flex;align-items:center}
       button("✅ ตรวจคำตอบ", function () { result(same(painted, q.answer), id); }, el("div", "row"));
     }
     var grid = app.querySelector(".board");
-    if (grid && start >= 0 && id !== "who") {
-      grid.children[start].textContent = "";
-      hero = mountHero(grid, start);
+    // ด่าน "ใครไปถึง": ตัวละครเราเดินแทนเด็กผู้หญิง 👧
+    var heroAt = id === "who" ? q.kids.filter(function (k) { return k.icon === "👧"; })[0].start : start;
+    if (grid && heroAt >= 0) {
+      grid.children[heroAt].textContent = "";
+      hero = mountHero(grid, heroAt);
     }
     function mark(cell, ok) { grid.children[cell].classList.add(ok ? "good" : "bad"); }
     replay = function (ok, tried, answer) {
@@ -422,7 +424,8 @@ a.btn{display:inline-flex;align-items:center}
       if (id === "who") {
         // เดินทุกคน คนที่ถึงต้นไม้ = เขียว
         return Promise.all(q.kids.map(function (k, i) {
-          return animate(grid, k.start, k.moves, k.icon, ["#3b82f6", "#f97316", "#8b5cf6"][i]).then(function (p) { if (p >= 0) mark(p, p === q.goal); });
+          var me = k.icon === "👧" && hero; if (me) hero.jump(k.start);
+          return animate(grid, k.start, k.moves, k.icon, ["#3b82f6", "#f97316", "#8b5cf6"][i], me || null).then(function (p) { if (p >= 0) mark(p, p === q.goal); });
         }));
       }
       var moves = tried || q.w.moves;

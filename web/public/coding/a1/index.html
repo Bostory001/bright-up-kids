@@ -26,6 +26,7 @@ h2{font-size:19px;margin:20px 0 8px}
 .cell.wall{background:#e9d9b5}.cell.start{background:#fff6d9}
 #robot{position:absolute;display:flex;align-items:center;justify-content:center;font-size:var(--fs,32px);transition:left .35s ease,top .35s ease;pointer-events:none}
 #robot img{width:92%;height:92%;object-fit:contain}
+#robot.hero{transform:none;z-index:2}
 #robot.bump{animation:bump .4s}
 @keyframes bump{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #msg{min-height:56px;text-align:center;font-weight:700;font-size:20px;margin:6px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
@@ -53,6 +54,8 @@ h2{font-size:19px;margin:20px 0 8px}
 .note{font-size:15px;color:#8a7a55;margin-top:18px;line-height:1.5}
 a.note{color:#8a7a55}
 </style>
+<link rel="stylesheet" href="assets/hero/hero.css">
+<script src="assets/hero/hero.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -67,7 +70,7 @@ a.note{color:#8a7a55}
 
 <section id="game" hidden>
   <header><button class="small" id="back">⬅ เมนู</button><h1 id="gtitle"></h1><span id="gstars"></span></header>
-  <div id="board"><div id="robot"><img src="player.png" alt="ตัวเดิน"></div></div>
+  <div id="board"><div id="robot"></div></div>
   <div id="msg"></div>
   <div id="prog"></div>
   <div class="pad" id="pad">
@@ -100,6 +103,7 @@ a.note{color:#8a7a55}
 
 </div>
 <script>
+heroRig(document.getElementById("robot"));
 (function () {
   "use strict";
   var DIRS = { U: [-1, 0, "↑"], D: [1, 0, "↓"], L: [0, -1, "←"], R: [0, 1, "→"] };
@@ -277,7 +281,7 @@ a.note{color:#8a7a55}
       d.dataset.r = r; d.dataset.c = c;
       if (g.wall[r][c]) d.textContent = "🧱";
       else if (g.star && g.star[0] === r && g.star[1] === c) d.textContent = "⭐";
-      else if (g.s && g.s[0] === r && g.s[1] === c) { d.className += " start"; d.textContent = "🏁"; }
+      else if (g.s && g.s[0] === r && g.s[1] === c) { d.className += " start"; if (!robot) d.textContent = "🏁"; }
       b.appendChild(d);
     }
     if (robot) { robot.style.width = cell + "px"; robot.style.height = cell + "px"; }
@@ -382,15 +386,16 @@ a.note{color:#8a7a55}
     $("run").disabled = true;
     placeRobot(G.g.s, true);
     setMsg("หุ่นยนต์กำลังเดิน…", "");
-    var rb = $("robot");
+    var rb = $("robot"), prev = G.g.s;
+    pose("walk");
     for (var i = 0; i < sim.steps.length; i++) {
       if (G.token !== token) return;
       clearMarks(); markPath(sim.steps[i].path, "run");
-      if (sim.trail[i]) { placeRobot(sim.trail[i]); beep(420 + (i % 5) * 40, 0.08); }
+      if (sim.trail[i]) { if (sim.trail[i][1] !== prev[1]) rb.style.setProperty("--dir", sim.trail[i][1] > prev[1] ? 1 : -1); prev = sim.trail[i]; placeRobot(sim.trail[i]); beep(420 + (i % 5) * 40, 0.08); }
       else {
         // collision on this step
         markPath(sim.steps[i].path, "err");
-        rb.classList.add("bump"); beep(160, 0.25, "square");
+        rb.classList.add("bump"); pose("wrong"); beep(160, 0.25, "square");
         await sleep(450); rb.classList.remove("bump");
         setMsg(sim.reason === "wall" ? "ชนกำแพง! มีบั๊ก 🐞 ลองแก้การ์ดสีแดง" : "ตกขอบ! มีบั๊ก 🐞 ลองแก้การ์ดสีแดง", "bad");
         finish(); return;
@@ -413,15 +418,21 @@ a.note{color:#8a7a55}
         var nx = LEVELS.filter(function (x) { return x.id === l.id + 1; })[0];
         if (nx) { var nb = el("button", "small", "ด่านต่อไป ➡"); nb.onclick = function () { openLevel(nx); }; extra.push(nb); }
       }
+      pose("correct");
       setMsg("เก่งมาก! 🎉 " + starStr(st) + (st < 3 ? " (ใช้การ์ดน้อยลงได้ดาวเพิ่ม)" : ""), "good", extra);
-    } else setMsg("ยังไม่ถึงดาว ลองดูอีกครั้ง 🔍", "bad");
+    } else { pose("wrong"); setMsg("ยังไม่ถึงดาว ลองดูอีกครั้ง 🔍", "bad"); }
     finish();
+  }
+  // ท่าตัวละคร: walk/correct/wrong แล้วกลับ idle (correct/wrong เล่น 0.8 วิ)
+  function pose(s) {
+    var rb = $("robot"); clearTimeout(rb._pose); rb.dataset.state = s;
+    if (s === "correct" || s === "wrong") rb._pose = setTimeout(function () { rb.dataset.state = "idle"; }, 900);
   }
   function finish() { G.running = false; $("run").disabled = false; }
   function retry() {
     if (G.token) G.token = null;
     clearTimeout(G.timer); G.running = false; $("run").disabled = false;
-    $("robot").classList.remove("bump"); clearMarks(); placeRobot(G.g.s, true);
+    $("robot").classList.remove("bump"); pose("idle"); $("robot").style.setProperty("--dir", 1); clearMarks(); placeRobot(G.g.s, true);
     setMsg(G.level.tip || "", "");
   }
   function clearAll() {

@@ -1,8 +1,8 @@
-function mountHero(board,start){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const root=document.createElement('span');
-  root.className='walker hero';
+// ใส่ชิ้นส่วนตัวละครลงใน root (ใช้ทั้ง quiz.html และ index.html); ท่าทางคุมด้วย root.dataset.state
+function heroRig(root){
+  root.classList.add('hero');
   root.setAttribute('aria-hidden','true');
+  root.dataset.state='idle';
   root.innerHTML='<span class="face"><span class="rig"><span class="torso"></span></span></span>';
   const rig=root.querySelector('.rig'), torso=root.querySelector('.torso');
   for(const name of ['leg-right','leg-left','arm-right','body','arm-left','head']){
@@ -13,6 +13,13 @@ function mountHero(board,start){
     if(name.startsWith('leg'))rig.insertBefore(layer,torso);
     else torso.append(layer);
   }
+  return root;
+}
+function mountHero(board,start){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const root=document.createElement('span');
+  root.className='walker';
+  heroRig(root);
   board.append(root);
   let current=start;
   function position(i){
