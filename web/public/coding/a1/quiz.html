@@ -200,7 +200,7 @@ a.btn{display:inline-flex;align-items:center}
   }
   function toggle(list, v, node, cls) { var i = list.indexOf(v); if (i < 0) list.push(v); else list.splice(i, 1); node.classList.toggle(cls, i < 0); node.setAttribute("aria-pressed", i < 0); }
   function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
-  var round = 0, solved = false, replay = null; // replay = วิธีเล่นภาพเฉลยของข้อปัจจุบัน
+  var round = 0, solved = false, replay = null, cur = null; // cur = โจทย์ข้อปัจจุบัน (ไว้ลองใหม่) // replay = วิธีเล่นภาพเฉลยของข้อปัจจุบัน
   function teacher(pose, text) {
     msg.textContent = "";
     var box = el("div", "teacher", null, msg), img = el("img", "", null, box);
@@ -253,13 +253,13 @@ a.btn{display:inline-flex;align-items:center}
       say = teacher(ok ? "correct" : "wrong", ok ? "เก่งมาก! 🎉 ถูก " + (++score) + " ข้อแล้ว" : "ยังไม่ถูกนะคะ ดูภาพแล้วลองใหม่ 🔍");
       app.parentNode.querySelector("#msg").scrollIntoView({ block: "nearest" });
       if (ok) { solved = true; button("ข้อต่อไป ➡", function () { play(id); }, say); }
-      else button("👩‍🏫 ดูเฉลย", function () { clearWalk(); round++; teacher("teach", "นี่คือคำตอบที่ถูกค่ะ"); var key = round; app.inert = true;
+      else button("🔄 ลองข้อนี้ใหม่", function () { play(id, cur); }, say), button("👩‍🏫 ดูเฉลย", function () { clearWalk(); round++; teacher("teach", "นี่คือคำตอบที่ถูกค่ะ"); var key = round; app.inert = true;
         Promise.resolve(replay(true, undefined, true)).finally(function () { if (round === key) app.inert = false; }); }, say);
     });
   }
-  function play(id) {
+  function play(id, again) {
     resetHero();
-    var q = make[id](), start = q.w ? q.w.cells[0] : -1, c = {};
+    var q = cur = again || make[id](), start = q.w ? q.w.cells[0] : -1, c = {};
     app.textContent = ""; msg.textContent = ""; round++; solved = false;
     document.getElementById("title").textContent = GAMES[id];
     document.getElementById("home").hidden = false;
