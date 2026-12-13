@@ -244,9 +244,9 @@ a.btn{display:inline-flex;align-items:center}
     var mine = ++round; clearWalk();
     var say = teacher("think", "ครูเดินให้ดูนะคะ 👀");
     var tried = Array.prototype.slice.call(arguments, 2);
-    Promise.resolve(hero && hero.react(ok)).then(function () {
-      if (mine !== round || (hero && !ok)) return;
-      return replay.apply(null, [ok].concat(tried));
+    // เดินตามคำตอบที่เลือกก่อน (ผิดก็เดิน) แล้วค่อยดีใจ/ส่ายหัวตรงจุดที่ไปถึง
+    Promise.resolve(replay.apply(null, [ok].concat(tried))).then(function () {
+      if (mine === round && hero) return hero.react(ok);
     }).then(function () {
       if (mine !== round) return;
       app.inert = false;
@@ -426,7 +426,8 @@ a.btn{display:inline-flex;align-items:center}
         }));
       }
       var moves = tried || q.w.moves;
-      return animate(grid, start, moves, null, null, answer ? null : hero).then(function (p) {
+      if (hero) hero.jump(start);
+      return animate(grid, start, moves, null, null, hero).then(function (p) {
         if (p < 0) return;
         if (id === "visit") q.w.cells.forEach(function (c) { if (q.at[c]) mark(c, true); });
         else if (id === "order") Object.keys(q.at).forEach(function (c) { var passed = q.w.cells.indexOf(+c) >= 0; if (passed !== q.missed) mark(+c, true); });

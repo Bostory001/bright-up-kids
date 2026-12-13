@@ -30,6 +30,7 @@ function mountHero(board,start){
   }
   return {
     remove(){observer.disconnect();root.remove()},
+    jump(i){current=i;root.dataset.state='idle';place()},
     async react(ok){
       root.dataset.state=ok?'correct':'wrong';
       await play(reduced.matches?[{opacity:1},{opacity:.4},{opacity:1}]:[{opacity:1},{opacity:1}],reduced.matches?180:800);
