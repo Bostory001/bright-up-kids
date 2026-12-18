@@ -199,6 +199,30 @@ heroRig(document.getElementById("robot"));
   function starsFor(cards, par) { return cards <= par ? 3 : cards <= par + 2 ? 2 : 1; }
   LEVELS.forEach(function (l) { l.par = count(l.sol); });
 
+  // ด่านสุ่ม: ยิ่งผ่านมาก กระดานยิ่งใหญ่ กำแพงยิ่งเยอะ · สุ่มซ้ำจนได้ด่านที่ไปถึงดาวได้และไม่สั้นเกินไป
+  function randomLevel(n) {
+    var size = 5 + Math.min(2, Math.floor(n / 4)), wallP = 0.15 + Math.min(0.15, n * 0.015);
+    for (var tries = 0; tries < 500; tries++) {
+      var rows = [];
+      for (var r = 0; r < size; r++) {
+        var row = "";
+        for (var c = 0; c < size; c++) row += Math.random() < wallP ? "#" : ".";
+        rows.push(row);
+      }
+      var a = Math.floor(Math.random() * size * size), b = Math.floor(Math.random() * size * size);
+      if (a === b) continue;
+      var put = function (i, ch) { var rr = Math.floor(i / size), cc = i % size; rows[rr] = rows[rr].slice(0, cc) + ch + rows[rr].slice(cc + 1); };
+      put(a, "S"); put(b, "*");
+      var sp = shortest(parse(rows));
+      if (sp >= size) return { id: 0, rnd: n + 1, rows: rows, loops: n >= 3, par: sp, tip: "ด่านสุ่ม ใช้การ์ดน้อยที่สุดได้ 3 ดาว" };
+    }
+    return { id: 0, rnd: n + 1, rows: OPEN5, loops: true, par: 8, tip: "ด่านสุ่ม" }; // แทบไม่เกิด: สุ่มไม่ได้ 500 ครั้ง
+  }
+  window.__selfTestRandom = function () {
+    for (var n = 0; n < 40; n++) { var l = randomLevel(n), g = parse(l.rows); if (shortest(g) !== l.par || l.par < 1) return false; }
+    return true;
+  };
+
   window.__selfTest = function () {
     return LEVELS.map(function (l) {
       var g = parse(l.rows), s = simulate(g, l.sol);
@@ -243,6 +267,13 @@ heroRig(document.getElementById("robot"));
       });
       body.appendChild(t);
     });
+    body.appendChild(el("h2", null, "🎲 ด่านสุ่ม ไม่มีวันหมด"));
+    var t3 = el("div", "tiles"), rb = el("button", "tile");
+    rb.style.gridColumn = "span 2"; rb.style.fontSize = "20px";
+    rb.appendChild(el("span", null, "เล่นด่านสุ่ม"));
+    rb.appendChild(el("small", null, "ผ่านแล้ว " + (progress.rnd || 0) + " ด่าน"));
+    rb.onclick = function () { openLevel(randomLevel(progress.rnd || 0), true); };
+    t3.appendChild(rb); body.appendChild(t3);
     body.appendChild(el("h2", null, "🧠 ฝึกคิด"));
     var q = el("a", null, "เกมฝึกคิดลูกศร 13 แบบ ➡"); q.href = "quiz.html";
     q.style.cssText = "display:block;padding:20px;border-radius:16px;background:#fff;color:inherit;font-weight:700;text-align:center;box-shadow:0 3px 0 var(--line)";
@@ -259,7 +290,7 @@ heroRig(document.getElementById("robot"));
   var G = null; // {level, g, prog, sel, running, cap, timer}
   function openLevel(l, custom) {
     G = { level: l, g: parse(l.rows), prog: l.preset ? clone(l.preset) : [], sel: null, running: false, custom: !!custom };
-    $("gtitle").textContent = custom ? (l.mine ? "ด่านของฉัน" : "เขาวงกตของเพื่อน") : "ด่าน " + l.id;
+    $("gtitle").textContent = custom ? (l.rnd ? "ด่านสุ่ม #" + l.rnd : l.mine ? "ด่านของฉัน" : "เขาวงกตของเพื่อน") : "ด่าน " + l.id;
     $("gstars").textContent = custom ? "" : starStr(progress[l.id] || 0);
     $("addLoop").hidden = !(l.loops);
     buildBoard($("board"), G.g, "robot");
@@ -409,7 +440,10 @@ heroRig(document.getElementById("robot"));
       beep(660, 0.12); setTimeout(function () { beep(880, 0.18); }, 130);
       if (!G.custom) { if ((progress[l.id] || 0) < st) { progress[l.id] = st; save(); } $("gstars").textContent = starStr(progress[l.id]); }
       var extra = [];
-      if (G.custom) {
+      if (l.rnd) {
+        if ((progress.rnd || 0) < l.rnd) { progress.rnd = l.rnd; save(); }
+        var rn = el("button", "small", "ด่านใหม่ 🎲"); rn.onclick = function () { openLevel(randomLevel(progress.rnd || 0), true); }; extra.push(rn);
+      } else if (G.custom) {
         if (G.fromMaker) {
           var sb = el("button", "small", "🔗 ส่งให้เพื่อน"); sb.onclick = shareMaze; extra.push(sb);
           var eb = el("button", "small", "✏️ แก้ด่าน"); eb.onclick = function () { openMaker(true); }; extra.push(eb);
