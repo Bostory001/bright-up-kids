@@ -16,6 +16,7 @@
 | `docs/` | เอกสารธุรกิจ/ระบบ (ฟีเจอร์, ข้อตัดสินใจ, ทีม agent) |
 | `docs/BENCHMARK_ONION.md` | สำรวจ Onion Academy (洋葱学园) — โครงที่เอามาใช้ได้ / ที่ยังไม่ต้องสนใจ (งาน B4) |
 | `docs/CHARACTER_SHEET.md` | **หน้าตาตัวละครฉบับเดียว** (ต้นกล้า โบ๊ท มีมี่ แพรว ครูแอน มะนาว โกโก้) — prompt พร้อมใช้อยู่ที่ `marketing/video/characters/PROMPTS.md` |
+| **`docs/HANDOFF.md`** | **ไฟล์กลางส่งต่องาน — อ่านก่อนเริ่มทุก session** ว่ากำลังทำอะไร ขั้นถัดไปคืออะไร ห้ามแตะอะไร · อัปเดตก่อนจบ session |
 | `ROADMAP.md` | รอบงานที่ทำไปแล้ว R1-R45 + ขั้นเปิดระบบจริง S1-S5 — "ทำต่อไป" = ทำข้อถัดไปที่ยังไม่ติ๊ก |
 | `BACKLOG.md` | **งานข้างหน้าทั้งหมด** แบ่งเป็น EPIC A-H + แผน sprint + PIC (agent ที่รับผิดชอบแต่ละ task) |
 | `.claude/agents/` | agent 10 ตัว — แผนผังทีมและสายงานอยู่ที่ [docs/AGENT_TEAM.md](docs/AGENT_TEAM.md) |

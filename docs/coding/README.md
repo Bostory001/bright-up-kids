@@ -12,12 +12,13 @@
 | [B2](courses/B2-scratch-draw.md) | Scratch วาดรูปด้วยโค้ด (Pen) | ป.4–6 | 6 | Scratch + Pen | B1 |
 | [B3](courses/B3-scratch-first-game.md) | Scratch เกมแรก (ตัวแปร+เงื่อนไข) | ป.4–6 | 8 | Scratch | B1 |
 | [B4](courses/B4-scratch-advanced-project.md) | Scratch ฟังก์ชัน + โปรเจกต์ใหญ่ | ป.5–6 | 8 | Scratch | B3 |
+| [V1](courses/V1-builder-cycle.md) | **นักสร้างตัวน้อย: วงจรนักสร้าง 6 ขั้น (Vibe Coding ที่ครูคุม)** | ป.4–6 | 8 | AI (ครูพิมพ์) + [ใบงานนักสร้าง](../../worksheets/coding-builder-cycle.html) | A1 / B1 |
 | [C1](courses/C1-python-start.md) | Python เริ่มต้น | ม.1–3 | 6 | Python + Thonny | — / B3 |
 | [C2](courses/C2-python-turtle.md) | Python วาดรูปด้วย turtle | ม.1–3 | 6 | Python + Thonny | C1 |
 | [C3](courses/C3-python-decisions-loops.md) | Python ตัดสินใจและวนซ้ำ | ม.1–3 | 6 | Python + Thonny | C1 |
 | [C4](courses/C4-python-lists-functions-project.md) | Python list · ฟังก์ชัน · โปรเจกต์ | ม.2–3 | 8 | Python + Thonny | C2, C3 |
 
-รวม 10 คอร์ส · 68 คาบ · คาบละ 60 นาที
+รวม 11 คอร์ส · 76 คาบ · คาบละ 60 นาที
 
 ### เส้นทางการเรียน
 ```
