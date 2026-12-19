@@ -15,7 +15,7 @@
 | J8 คอร์ส V1 วงจรนักสร้าง 6 ขั้น (SDLC ฉบับเด็ก) | 🔄 ร่างแล้ว · **รอ content-reviewer + ทดลองสอน** | `docs/coding/courses/V1-builder-cycle.md`, `worksheets/coding-builder-cycle.html` |
 | J10 วิเคราะห์คู่แข่ง BSD | ✅ | `docs/COMPETITOR_BSD.md` · ข้อมูลดิบในเครื่อง `research/competitor-bsd/` (ไม่ commit, ลิขสิทธิ์คู่แข่ง) |
 | คลิปสื่อสาร | ✅ บทคลิป A ถ่ายได้เลย / B รอ J2+J4 | `marketing/social/VIDEO_BUILDER.md` |
-| J3 ผลงานนักเรียน + ครูอนุมัติ + QR | ✅ ขึ้นเว็บจริงแล้ว 19 ธ.ค. · **ส่วนผลงาน HTML (commit ถัดมา) รอ push** | `routes/portfolio.ts`, `components/Portfolio.tsx`, `play/projects`, `admin/projects`, `p/[id]` |
+| J3 ผลงานนักเรียน + ครูอนุมัติ + QR | ✅ ขึ้นเว็บจริงแล้ว 19 ธ.ค. (รวมผลงาน HTML) · เหลือลองบน iPad + บัญชีเด็กจริง | `routes/portfolio.ts`, `components/Portfolio.tsx`, `play/projects`, `admin/projects`, `p/[id]` |
 | J5 J6 J7 J9 | ⬜ ยังไม่เริ่ม | ดู BACKLOG |
 | **J4 เด็กสั่ง AI เอง** | ⛔ **ห้ามเริ่มโค้ด** จนกว่า J0 + J6 + J7 เสร็จ | — |
 
