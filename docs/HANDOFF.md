@@ -10,7 +10,7 @@
 | งาน | สถานะ | ไฟล์ |
 |---|---|---|
 | J0 เช็กลิสต์ความปลอดภัย AI เด็ก | ✅ เขียนแล้ว (ทุกข้อยัง ☐) | `docs/AI_KIDS_SAFETY.md` |
-| J1 ด่านสุ่มไม่จำกัด | ✅ ในเกมหุ่นยนต์ · ทดสอบในเบราว์เซอร์แล้ว · เหลือไต่แนวคิด if/ฟังก์ชัน | `web/public/coding/a1/index.html` (`randomLevel`, `__selfTestRandom`) |
+| J1 ด่านสุ่ม + if + ฟังก์ชัน | ✅ 25 ด่าน ทดสอบในเบราว์เซอร์แล้ว (19 ธ.ค.) | `web/public/coding/a1/index.html` (`randomLevel`, `__selfTestRandom`) |
 | J2 สร้างด่าน + แชร์ | 🔄 หน้าสร้างเขาวงกต + ลิงก์ "ส่งให้เพื่อน" มีอยู่แล้ว · **เหลือ QR + ครูอนุมัติ** | `index.html` ส่วน maker · lib `qrcode` ติดตั้งอยู่แล้วใน web/ |
 | J8 คอร์ส V1 วงจรนักสร้าง 6 ขั้น (SDLC ฉบับเด็ก) | 🔄 ร่างแล้ว · **รอ content-reviewer + ทดลองสอน** | `docs/coding/courses/V1-builder-cycle.md`, `worksheets/coding-builder-cycle.html` |
 | J10 วิเคราะห์คู่แข่ง BSD | ✅ | `docs/COMPETITOR_BSD.md` · ข้อมูลดิบในเครื่อง `research/competitor-bsd/` (ไม่ commit, ลิขสิทธิ์คู่แข่ง) |
@@ -23,7 +23,6 @@
 1. J2: เด็กเก็บด่านเป็นผลงานได้แล้ว (ครูอนุมัติ + QR ผ่าน J3) · ปุ่ม "ส่งให้เพื่อน" เดิมยังแชร์ด่านตรงโดยไม่ผ่านครู (ลิงก์มีแค่ผังด่าน ไม่มีข้อมูลเด็ก) — เจ้าของตัดสินว่าจะคงไว้ไหม
 2. ส่ง V1 + V0 (`docs/coding/courses/V0-my-page.md` คาบเดียว ป.3 ใช้สอนจริง 20 ธ.ค.) ให้ `content-reviewer` ตรวจ → แก้ตามผลสอน → ติ๊ก J8
 3. ⏸ J4/J6/J7 พัก: เจ้าของให้ไม่ใช้ API ก่อน (19 ธ.ค.)
-4. J1 ต่อ: หมวด if/ฟังก์ชันในเกมหุ่นยนต์
 
 **ระวัง (สถานะ git ณ 18 ธ.ค.)**
 - ไฟล์ที่**ไม่ใช่งานของรอบนี้** ค้างใน `git status` อยู่ก่อนแล้ว — อย่า commit รวมโดยไม่ถามเจ้าของ: `web/src/generated/data-dictionary.json` (แก้ค้าง), `docs/lessons/`, `marketing/social/demo/compare-m1/`, `thai-money/`, `worksheets/math-p5-*`, `web/public/characters/สังคม/`, โฟลเดอร์ `ไฟล์ของแฟรนไชส์/` (เอกสาร HQ ห้าม commit), `docs/7j-tutor/` + `docs/7J-TUTOR-*.md` (ห้าม commit)

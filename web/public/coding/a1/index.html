@@ -20,7 +20,7 @@ h2{font-size:19px;margin:20px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;font-weight:700;font-size:22px}
 .tile small{font-weight:400;font-size:14px;letter-spacing:1px;color:#c98a00}
-.tile.fix{background:#ffeef0}.tile.loop{background:#eef6ff}.tile.mk{background:#eefaf3}
+.tile.fix{background:#ffeef0}.tile.loop{background:#eef6ff}.tile.mk{background:#eefaf3}.tile.iff{background:#fff1e0}.tile.fn{background:#f4edff}
 #board{position:relative;margin:8px auto;border:4px solid #d9b45f;border-radius:14px;background:#fff;display:grid;overflow:hidden;touch-action:manipulation}
 .cell{border:1px solid #f3e8c8;display:flex;align-items:center;justify-content:center;font-size:var(--fs,32px);user-select:none}
 .cell.wall{background:#e9d9b5}.cell.start{background:#fff6d9}
@@ -42,6 +42,12 @@ h2{font-size:19px;margin:20px 0 8px}
 .loopbox .head{display:flex;align-items:center;gap:6px;width:100%}
 .loopbox .nbtn{min-height:48px;min-width:64px;font-weight:700;font-size:22px;background:#fff}
 .loopbox .empty{color:#6b86b8;font-size:15px;padding:0 6px}
+.loopbox.fnbox{flex-basis:100%;background:#f4edff;border-color:#c4a7f5}.loopbox.fnbox .empty{color:#7a5bb0}
+.pc.call,.pad .fnb{background:#7c3aed;color:#fff}.pad .fnb,.pad .ifb{font-size:17px;padding:4px}.pad .ifb{background:#b45309}
+.ifcard{display:flex;align-items:center;gap:4px;background:#fff1e0;border:3px solid #f0b46a;border-radius:14px;padding:4px}
+.ifcard .lbl{min-height:56px;padding:0 8px;font-size:16px;font-weight:700;background:transparent;box-shadow:none}
+.ifcard.sel{outline:4px solid #111;outline-offset:2px}.ifcard.run{outline:4px solid #f5c400;outline-offset:2px}
+.ifcard.err{border-color:var(--red);background:#ffdcdc;animation:bump .4s}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .pad button{min-height:72px;font-size:34px;font-weight:700;color:#fff}
 .pad .wide{grid-column:span 2;font-size:20px;color:var(--ink)}
@@ -79,6 +85,8 @@ a.note{color:#8a7a55}
     <button class="L" data-d="L" aria-label="ซ้าย">←</button>
     <button class="R" data-d="R" aria-label="ขวา">→</button>
     <button class="loopb" id="addLoop">🔁 ทำซ้ำ</button>
+    <button class="ifb" id="addIf">❓ ถ้าตัน</button>
+    <button class="fnb" id="addCall">🧩 ท่าพิเศษ</button>
     <button class="endb" id="endLoop">จบกล่อง ✅</button>
     <button class="wide tool" id="del">🗑 ลบ</button>
     <button class="go" id="run">▶ เริ่ม!</button>
@@ -109,6 +117,9 @@ heroRig(document.getElementById("robot"));
   var DIRS = { U: [-1, 0, "↑"], D: [1, 0, "↓"], L: [0, -1, "←"], R: [0, 1, "→"] };
   var M = function (d) { return { t: "m", d: d }; };
   var Rp = function (n) { return { t: "r", n: n, b: Array.prototype.slice.call(arguments, 1) }; };
+  var Q = function (d, e) { return { t: "q", d: d, e: e }; }; // ถ้า: ไป d · ถ้า d ตัน (กำแพง/ขอบ) ไป e แทน
+  var F = function () { return { t: "f", b: Array.prototype.slice.call(arguments) }; }; // นิยามท่าพิเศษ อยู่ใบแรกของโปรแกรมเสมอ
+  var CALL = { t: "c" }; // เรียกท่าพิเศษ
   var OPEN5 = ["S....", ".....", ".....", ".....", "....*"];
 
   var LEVELS = [
@@ -139,12 +150,36 @@ heroRig(document.getElementById("robot"));
     { id: 14, sec: "C", fix: true, loops: true, rows: OPEN5, preset: [Rp(3, M("R"), M("D"))], sol: [Rp(4, M("R"), M("D"))],
       tip: "แตะเลขข้างกล่อง 🔁 เพื่อเปลี่ยนจำนวนรอบ" },
     { id: 15, sec: "C", fix: true, loops: true, rows: OPEN5, preset: [Rp(4, M("D")), Rp(3, M("R"))], sol: [Rp(4, M("D")), Rp(4, M("R"))],
-      tip: "กล่องไหนทำซ้ำน้อยเกินไป" }
+      tip: "กล่องไหนทำซ้ำน้อยเกินไป" },
+
+    { id: 16, sec: "D", loops: true, ifs: true, cap: 3, rows: ["S.#..", "#..#.", "##.#.", ".....", "....*"], sol: [Rp(8, Q("R", "D"))],
+      tip: "การ์ด ❓: ไปทางขวา ถ้าตันค่อยลง ใส่ไว้ในกล่อง 🔁" },
+    { id: 17, sec: "D", loops: true, ifs: true, cap: 4, rows: ["..#..*", "##..#.", "...#.#", "......", "#.....", ".S...."], sol: [Rp(9, Q("U", "R"))],
+      tip: "แตะลูกศรบนการ์ด ❓ เพื่อเปลี่ยนทิศ" },
+    { id: 18, sec: "D", loops: true, ifs: true, cap: 4, rows: ["......", ".....S", "....##", "##..#.", "...##.", "*.#..."], sol: [Rp(9, Q("D", "L"))],
+      tip: "ดาวอยู่ซ้ายล่าง ทางไหนไปก่อน ถ้าตันไปทางไหน" },
+    { id: 19, sec: "D", fix: true, loops: true, ifs: true, rows: [".##...", "#.##.*", "...#..", "..#..#", "....#.", "S.#.#."],
+      preset: [Rp(9, Q("R", "D"))], sol: [Rp(9, Q("R", "U"))], tip: "มีบั๊ก 🐞 ตอนทางตัน หุ่นยนต์ควรไปทางไหน" },
+    { id: 20, sec: "D", loops: true, ifs: true, cap: 6, rows: ["...##.", "...###", "S.##*#", ".#....", "..#.##", "#....."], sol: [Rp(6, Q("D", "R")), Rp(5, Q("U", "R"))],
+      tip: "ใช้ 2 กล่อง: ช่วงแรกลง ช่วงหลังขึ้น" },
+
+    { id: 21, sec: "E", fn: true, cap: 7, rows: [".......", "S......", ".......", ".......", "......*"], sol: [F(M("R"), M("R"), M("D")), CALL, CALL, CALL],
+      tip: "ใส่ → → ↓ ในกล่องท่าพิเศษ กด จบกล่อง ✅ แล้วแตะ 🧩 หลายครั้ง" },
+    { id: 22, sec: "E", fix: true, fn: true, rows: ["S.#....", ".......", "#......", "###...*"],
+      preset: [F(M("D"), M("R")), CALL, CALL, CALL], sol: [F(M("D"), M("R"), M("R")), CALL, CALL, CALL], tip: "มีบั๊ก 🐞 ในท่าพิเศษ แก้ที่เดียว ถูกทุกครั้งที่เรียกใช้" },
+    { id: 23, sec: "E", fn: true, cap: 8, rows: [".......", "S......", ".#.....", "......#", "......*"], sol: [F(M("R"), M("R"), M("D"), M("R")), CALL, M("D"), CALL],
+      tip: "ใช้ท่าพิเศษ 2 ครั้ง มีลูกศรคั่นตรงกลางได้" },
+    { id: 24, sec: "E", fn: true, ifs: true, cap: 6, rows: ["......", "S#....", "......", "......", "......", ".....*"], sol: [F(Q("R", "D"), Q("R", "D"), M("D")), CALL, CALL, CALL],
+      tip: "ใส่การ์ด ❓ ในท่าพิเศษได้ด้วย" },
+    { id: 25, sec: "E", fn: true, ifs: true, cap: 8, rows: ["......*", ".......", ".......", ".......", "..#....", ".......", "S#...#."], sol: [F(Q("R", "U"), M("R"), M("U")), CALL, CALL, CALL, CALL],
+      tip: "ด่านสุดท้าย! มองหาท่าที่ทำซ้ำ ๆ แล้วระวังทางตัน" }
   ];
   var SECS = {
     A: { title: "⭐ ไปหาดาว", cls: "" },
     B: { title: "🐞 ล่าบั๊ก", cls: "fix" },
-    C: { title: "🔁 ทำซ้ำ", cls: "loop" }
+    C: { title: "🔁 ทำซ้ำ", cls: "loop" },
+    D: { title: "❓ ถ้า...แล้ว", cls: "iff" },
+    E: { title: "🧩 ท่าพิเศษ (ฟังก์ชัน)", cls: "fn" }
   };
 
   // ---------- pure logic ----------
@@ -162,21 +197,28 @@ heroRig(document.getElementById("robot"));
     return g;
   }
   function clone(p) { return JSON.parse(JSON.stringify(p)); }
-  function count(p) { return p.reduce(function (a, it) { return a + 1 + (it.t === "r" ? count(it.b) : 0); }, 0); }
+  function count(p) { return p.reduce(function (a, it) { return a + (it.t === "f" ? 0 : 1) + (it.b ? count(it.b) : 0); }, 0); }
   function flatten(p) {
-    var out = [];
+    var out = [], fn = p[0] && p[0].t === "f" ? p[0].b : [];
+    function add(it, path) {
+      if (it.t === "c") fn.forEach(function (x, j) { out.push({ d: x.d, e: x.e, path: [0, j], via: path }); });
+      else out.push({ d: it.d, e: it.e, path: path });
+    }
     p.forEach(function (it, i) {
-      if (it.t === "m") out.push({ d: it.d, path: [i] });
-      else for (var k = 0; k < it.n; k++) it.b.forEach(function (x, j) { out.push({ d: x.d, path: [i, j] }); });
+      if (it.t === "f") return;
+      if (it.t !== "r") add(it, [i]);
+      else for (var k = 0; k < it.n; k++) it.b.forEach(function (x, j) { add(x, [i, j]); });
     });
     return out.slice(0, 300);
   }
+  function blocked(g, r, c) { return r < 0 || c < 0 || r >= g.R || c >= g.C ? "out" : g.wall[r][c] ? "wall" : ""; }
   function simulate(g, prog) {
     var steps = flatten(prog), pos = g.s.slice(), trail = [];
     for (var i = 0; i < steps.length; i++) {
-      var v = DIRS[steps[i].d], nr = pos[0] + v[0], nc = pos[1] + v[1];
-      if (nr < 0 || nc < 0 || nr >= g.R || nc >= g.C) return { ok: false, reason: "out", at: i, steps: steps, trail: trail, pos: pos };
-      if (g.wall[nr][nc]) return { ok: false, reason: "wall", at: i, steps: steps, trail: trail, pos: pos };
+      var v = DIRS[steps[i].d];
+      if (steps[i].e && blocked(g, pos[0] + v[0], pos[1] + v[1])) v = DIRS[steps[i].e];
+      var nr = pos[0] + v[0], nc = pos[1] + v[1], why = blocked(g, nr, nc);
+      if (why) return { ok: false, reason: why, at: i, steps: steps, trail: trail, pos: pos };
       pos = [nr, nc]; trail.push(pos);
       if (pos[0] === g.star[0] && pos[1] === g.star[1]) return { ok: true, steps: steps.slice(0, i + 1), trail: trail, pos: pos };
     }
@@ -255,7 +297,7 @@ heroRig(document.getElementById("robot"));
   // ---------- menu ----------
   function renderMenu() {
     var body = $("menuBody"); body.textContent = "";
-    ["A", "B", "C"].forEach(function (sec) {
+    Object.keys(SECS).forEach(function (sec) {
       body.appendChild(el("h2", null, SECS[sec].title));
       var t = el("div", "tiles");
       LEVELS.filter(function (l) { return l.sec === sec; }).forEach(function (l) {
@@ -288,11 +330,12 @@ heroRig(document.getElementById("robot"));
 
   // ---------- game ----------
   var G = null; // {level, g, prog, sel, running, cap, timer}
+  function blank(l) { return l.fn ? [F()] : []; }
   function openLevel(l, custom) {
-    G = { level: l, g: parse(l.rows), prog: l.preset ? clone(l.preset) : [], sel: null, running: false, custom: !!custom };
+    G = { level: l, g: parse(l.rows), prog: l.preset ? clone(l.preset) : blank(l), sel: l.fn && !l.preset ? [0] : null, running: false, custom: !!custom };
     $("gtitle").textContent = custom ? (l.rnd ? "ด่านสุ่ม #" + l.rnd : l.mine ? "ด่านของฉัน" : "เขาวงกตของเพื่อน") : "ด่าน " + l.id;
     $("gstars").textContent = custom ? "" : starStr(progress[l.id] || 0);
-    $("addLoop").hidden = !(l.loops);
+    $("addLoop").hidden = !(l.loops); $("addIf").hidden = !l.ifs; $("addCall").hidden = !l.fn;
     buildBoard($("board"), G.g, "robot");
     placeRobot(G.g.s, true);
     setMsg(l.tip || (l.fix ? "โปรแกรมนี้มีบั๊ก 🐞" : "สั่งหุ่นยนต์ให้ไปถึงดาว"), "");
@@ -333,14 +376,14 @@ heroRig(document.getElementById("robot"));
   function getAt(path) { var it = G.prog[path[0]]; return path.length > 1 ? it.b[path[1]] : it; }
   function containerOf(path) { return path.length > 1 ? G.prog[path[0]].b : G.prog; }
   function capFull() { return G.level.cap && count(G.prog) >= G.level.cap; }
-  function addMove(d) {
+  function addCard(card) {
     if (G.running) return;
-    if (capFull()) { setMsg("การ์ดเต็มแล้ว ลองใช้ 🔁 ทำซ้ำ", "bad"); return; }
-    var card = M(d);
+    if (card.t === "c" && G.sel && G.prog[G.sel[0]].t === "f") { setMsg("เรียกท่าพิเศษข้างในตัวเองไม่ได้ กด จบกล่อง ✅ ก่อน", "bad"); return; }
+    if (capFull()) { setMsg("การ์ดเต็มแล้ว ลองใช้ " + (G.level.fn ? "🧩 ท่าพิเศษ" : G.level.ifs ? "❓ ถ้าตัน ในกล่อง 🔁" : "🔁 ทำซ้ำ"), "bad"); return; }
     if (!G.sel) { G.prog.push(card); G.sel = null; }
     else {
       var it = getAt(G.sel);
-      if (it.t === "r") { it.b.push(card); G.sel = [G.sel[0], it.b.length - 1]; }
+      if (it.b) { it.b.push(card); G.sel = [G.sel[0], it.b.length - 1]; }
       else { var arr = containerOf(G.sel), i = G.sel[G.sel.length - 1]; arr.splice(i + 1, 0, card); G.sel = G.sel.slice(0, -1).concat(i + 1); }
     }
     beep(520, 0.07); setMsg("", ""); renderProg();
@@ -357,41 +400,56 @@ heroRig(document.getElementById("robot"));
   function del() {
     if (G.running) return;
     if (G.sel) {
+      if (getAt(G.sel).t === "f") { setMsg("กล่องท่าพิเศษลบไม่ได้ แตะการ์ดข้างในก่อนลบ", "bad"); return; }
       var arr = containerOf(G.sel), i = G.sel[G.sel.length - 1];
       arr.splice(i, 1);
       if (G.sel.length > 1) G.sel = i > 0 ? [G.sel[0], i - 1] : [G.sel[0]];
-      else G.sel = i > 0 ? [i - 1] : null;
+      else G.sel = i > 0 && arr[i - 1].t !== "f" ? [i - 1] : null;
     } else if (G.prog.length) {
       var last = G.prog[G.prog.length - 1];
-      if (last.t === "r" && last.b.length) last.b.pop(); else G.prog.pop();
+      if (last.b && last.b.length) last.b.pop(); else if (last.t !== "f") G.prog.pop();
     }
     beep(300, 0.07); renderProg();
   }
   function renderProg() {
     var p = $("prog"); p.textContent = "";
-    $("endLoop").hidden = !(G.sel && (G.sel.length > 1 || getAt(G.sel).t === "r"));
+    $("endLoop").hidden = !(G.sel && (G.sel.length > 1 || getAt(G.sel).b));
     if (!G.prog.length) p.appendChild(el("span", "hint", "แตะลูกศรด้านล่างเพื่อใส่การ์ด"));
     G.prog.forEach(function (it, i) {
-      if (it.t === "m") p.appendChild(card(it, [i]));
-      else p.appendChild(loopBox(it, i));
+      p.appendChild(it.b ? loopBox(it, i) : card(it, [i]));
     });
+    if (G.prog.length === 1 && G.prog[0].t === "f") p.appendChild(el("span", "hint", "โปรแกรมหลัก: กด จบกล่อง ✅ แล้วแตะ 🧩 ท่าพิเศษ"));
   }
   function samePath(a, b) { return a && b && a.length === b.length && a.every(function (x, k) { return x === b[k]; }); }
   function card(it, path) {
-    var b = el("button", "pc " + it.d, DIRS[it.d][2]);
+    if (it.t === "q") return ifCard(it, path);
+    var b = it.t === "c" ? el("button", "pc call", "🧩") : el("button", "pc " + it.d, DIRS[it.d][2]);
+    if (it.t === "c") b.setAttribute("aria-label", "ทำท่าพิเศษ");
     b.dataset.path = path.join("-");
     if (samePath(G.sel, path)) b.className += " sel";
     b.onclick = function (e) { e.stopPropagation(); if (G.running) return; G.sel = samePath(G.sel, path) ? null : path; renderProg(); };
     return b;
   }
+  function ifCard(it, path) {
+    var box = el("div", "ifcard" + (samePath(G.sel, path) ? " sel" : "")); box.dataset.path = path.join("-");
+    function dir(k, label) {
+      var b = el("button", "pc " + it[k], DIRS[it[k]][2]); b.setAttribute("aria-label", label + " " + DIRS[it[k]][2] + " แตะเพื่อเปลี่ยนทิศ");
+      b.onclick = function (e) { e.stopPropagation(); if (G.running) return; it[k] = "URDL"["URDL".indexOf(it[k]) + 1] || "U"; beep(600, 0.05); renderProg(); };
+      return b;
+    }
+    var lbl = el("button", "lbl", "ถ้าตัน ไป");
+    lbl.onclick = function (e) { e.stopPropagation(); if (G.running) return; G.sel = samePath(G.sel, path) ? null : path; renderProg(); };
+    box.appendChild(dir("d", "ไปทาง")); box.appendChild(lbl); box.appendChild(dir("e", "ถ้าตันไปทาง"));
+    return box;
+  }
   function loopBox(it, i) {
-    var box = el("div", "loopbox" + (samePath(G.sel, [i]) ? " sel" : ""));
+    var isFn = it.t === "f", box = el("div", "loopbox" + (isFn ? " fnbox" : "") + (samePath(G.sel, [i]) ? " sel" : ""));
     box.dataset.path = String(i);
     var head = el("div", "head");
-    head.appendChild(el("span", null, "🔁 ทำซ้ำ"));
+    head.appendChild(el("span", null, isFn ? "🧩 ท่าพิเศษ =" : "🔁 ทำซ้ำ"));
     var n = el("button", "nbtn", it.n + " ครั้ง");
     n.onclick = function (e) { e.stopPropagation(); if (G.running) return; it.n = it.n >= 9 ? 2 : it.n + 1; beep(600, 0.05); renderProg(); };
-    head.appendChild(n);
+    if (!isFn) head.appendChild(n);
     var pick = el("button", "small", samePath(G.sel, [i]) ? "เลือกอยู่" : "เลือกกล่อง");
     pick.onclick = function (e) { e.stopPropagation(); if (G.running) return; G.sel = samePath(G.sel, [i]) ? null : [i]; renderProg(); };
     head.appendChild(pick);
@@ -411,8 +469,8 @@ heroRig(document.getElementById("robot"));
   }
   async function run() {
     if (G.running) return;
-    if (!G.prog.length) { setMsg("ใส่การ์ดก่อนนะ", "bad"); return; }
     var l = G.level, sim = simulate(G.g, G.prog), token = {};
+    if (!sim.steps.length) { setMsg(l.fn ? "ใส่การ์ดในกล่องท่าพิเศษ แล้วแตะ 🧩 ในโปรแกรมหลักด้วยนะ" : "ใส่การ์ดก่อนนะ", "bad"); return; }
     G.token = token; G.running = true; G.sel = null; renderProg(); clearMarks();
     $("run").disabled = true;
     placeRobot(G.g.s, true);
@@ -421,7 +479,7 @@ heroRig(document.getElementById("robot"));
     pose("walk");
     for (var i = 0; i < sim.steps.length; i++) {
       if (G.token !== token) return;
-      clearMarks(); markPath(sim.steps[i].path, "run");
+      clearMarks(); markPath(sim.steps[i].path, "run"); if (sim.steps[i].via) markPath(sim.steps[i].via, "run");
       if (sim.trail[i]) { if (sim.trail[i][1] !== prev[1]) rb.style.setProperty("--dir", sim.trail[i][1] > prev[1] ? 1 : -1); prev = sim.trail[i]; placeRobot(sim.trail[i]); beep(420 + (i % 5) * 40, 0.08); }
       else {
         // collision on this step
@@ -472,7 +530,7 @@ heroRig(document.getElementById("robot"));
   }
   function clearAll() {
     if (G.running) return;
-    G.prog = []; G.sel = null; retry(); renderProg();
+    G.prog = blank(G.level); G.sel = G.level.fn ? [0] : null; retry(); renderProg();
   }
   function toMenu() { if (G) { G.token = null; clearTimeout(G.timer); } renderMenu(); show("menu"); }
 
@@ -548,8 +606,8 @@ heroRig(document.getElementById("robot"));
   }
 
   // ---------- wiring ----------
-  document.querySelectorAll("#pad [data-d]").forEach(function (b) { b.onclick = function () { addMove(b.dataset.d); }; });
-  $("addLoop").onclick = addLoop; $("del").onclick = del; $("run").onclick = run;
+  document.querySelectorAll("#pad [data-d]").forEach(function (b) { b.onclick = function () { addCard(M(b.dataset.d)); }; });
+  $("addLoop").onclick = addLoop; $("addIf").onclick = function () { addCard(Q("R", "D")); }; $("addCall").onclick = function () { addCard(clone(CALL)); }; $("del").onclick = del; $("run").onclick = run;
   $("retry").onclick = retry; $("clear").onclick = clearAll;
   $("endLoop").onclick = function () { if (G.running) return; G.sel = null; renderProg(); };
   $("back").onclick = toMenu; $("mback").onclick = toMenu;
