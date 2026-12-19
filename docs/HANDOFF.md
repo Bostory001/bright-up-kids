@@ -15,11 +15,12 @@
 | J8 คอร์ส V1 วงจรนักสร้าง 6 ขั้น (SDLC ฉบับเด็ก) | 🔄 ร่างแล้ว · **รอ content-reviewer + ทดลองสอน** | `docs/coding/courses/V1-builder-cycle.md`, `worksheets/coding-builder-cycle.html` |
 | J10 วิเคราะห์คู่แข่ง BSD | ✅ | `docs/COMPETITOR_BSD.md` · ข้อมูลดิบในเครื่อง `research/competitor-bsd/` (ไม่ commit, ลิขสิทธิ์คู่แข่ง) |
 | คลิปสื่อสาร | ✅ บทคลิป A ถ่ายได้เลย / B รอ J2+J4 | `marketing/social/VIDEO_BUILDER.md` |
-| J3 J5 J6 J7 J9 | ⬜ ยังไม่เริ่ม | ดู BACKLOG |
+| J3 ผลงานนักเรียน + ครูอนุมัติ + QR | ✅ commit แล้ว · **ยังไม่ push/ขึ้นเว็บจริง** | `routes/portfolio.ts`, `components/Portfolio.tsx`, `play/projects`, `admin/projects`, `p/[id]` |
+| J5 J6 J7 J9 | ⬜ ยังไม่เริ่ม | ดู BACKLOG |
 | **J4 เด็กสั่ง AI เอง** | ⛔ **ห้ามเริ่มโค้ด** จนกว่า J0 + J6 + J7 เสร็จ | — |
 
 **ขั้นถัดไป (เรียงตามลำดับ)**
-1. J2: เพิ่ม QR ในหน้าสร้างเขาวงกต (ใช้ lib `qrcode` ที่มี) — ครูอนุมัติต้องผ่าน `impact-analyst` ก่อนถ้าแตะ route/types
+1. J2: เด็กเก็บด่านเป็นผลงานได้แล้ว (ครูอนุมัติ + QR ผ่าน J3) · ปุ่ม "ส่งให้เพื่อน" เดิมยังแชร์ด่านตรงโดยไม่ผ่านครู (ลิงก์มีแค่ผังด่าน ไม่มีข้อมูลเด็ก) — เจ้าของตัดสินว่าจะคงไว้ไหม
 2. ส่ง V1 ให้ `content-reviewer` ตรวจ → แก้ → ติ๊ก J8
 3. J7: ประเมินค่า API ต่อเด็ก (`biz-analyst` · ห้ามเดาราคา ต้องเช็กราคาจริงของ Anthropic)
 4. J6: ความยินยอมผู้ปกครองเรื่อง AI (แตะ `types.ts` Student → `impact-analyst` ก่อน)

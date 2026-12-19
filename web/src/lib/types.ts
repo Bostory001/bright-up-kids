@@ -729,3 +729,57 @@ export interface Achievement {
   coins: number;
   check: (p: PlayerProfile) => boolean;
 }
+
+/**
+ * โปรไฟล์ผลงานของนักเรียน (id = studentId) — หน้าแชร์ /p/<shareId> เปิดได้โดยไม่ต้องเข้าระบบ จึงไม่เก็บชื่อจริงหรือชื่อโรงเรียน
+ * @collection portfolios
+ */
+export interface Portfolio {
+  id: string;
+  /** นามแฝงที่ครูอนุมัติแล้ว */
+  name?: string;
+  /** แนะนำตัวที่ครูอนุมัติแล้ว */
+  bio?: string;
+  /** ฉบับที่เด็กแก้ รอครูตรวจ — หน้าแชร์ยังแสดงฉบับเดิม */
+  draft?: { name: string; bio?: string; at: string };
+  /** เหตุผลที่ครูให้แก้โปรไฟล์ */
+  reviewNote?: string;
+  /** รหัสสุ่มในลิงก์แชร์ · ว่าง = ปิดแชร์ · เปิดใหม่ได้รหัสใหม่ ลิงก์เก่าใช้ไม่ได้ */
+  shareId?: string;
+  /** เวลาที่ผู้ปกครองยินยอมให้แชร์ */
+  shareConsentAt?: string;
+  /** ผู้บันทึกความยินยอม (id ผู้ปกครอง หรือครูที่ยืนยันแทน) */
+  shareConsentBy?: string;
+}
+
+/**
+ * ผลงาน 1 ชิ้นของนักเรียน — ส่งแล้วแก้ไม่ได้ (ลบแล้วส่งใหม่) เพื่อให้สิ่งที่แชร์ตรงกับสิ่งที่ครูตรวจ
+ * @collection projects
+ */
+export interface Project {
+  id: string;
+  studentId: string;
+  title: string;
+  /** หนูทำอะไร / ได้เรียนรู้อะไร */
+  about: string;
+  /** ขั้นตอนที่ทำ ลองอะไร แก้อะไร */
+  steps?: string;
+  /** ลิงก์เปิดเล่น — เฉพาะเว็บใน PROJECT_HOSTS หรือด่านเขาวงกตของเรา */
+  url?: string;
+  hasImage: boolean;
+  status: "pending" | "approved" | "rejected";
+  /** ข้อความจากครูเมื่อให้แก้ */
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+
+/**
+ * รูปผลงาน (id = project id) แยกเก็บเพื่อให้รายการผลงานโหลดเร็ว
+ * @collection project_images
+ */
+export interface ProjectImage {
+  id: string;
+  dataUrl: string;
+}

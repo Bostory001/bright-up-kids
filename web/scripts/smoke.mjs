@@ -702,6 +702,46 @@ check("Trimmed password rejected", (await otherOwner.call("auth/login", { userna
 check("Exact password with spaces works", (await otherOwner.call("auth/login", { username: "boss", password: "  owner-pass-2  ", code: totp(ownerSecret) })).status === 200);
 check("Change password accepts exact current password", (await owner.call("auth/password", { current: "  owner-pass-2  ", next: "owner-pass-3" })).status === 200);
 
+// ---------- J3: ผลงานนักเรียน + หน้าแชร์ ----------
+const artist = new Client();
+const parentB = new Client();
+await parentB.call("auth/login", { username: "0812345678", password: "parent-new-pass" });
+r = await teacher.call("admin/students", { nickname: "ศิลปิน", fullName: "ด.ช.วาดเก่ง ทดสอบ", grade: 2, pdpaConsent: true });
+const artistId = r.data.student?.id;
+await artist.call("auth/student", { code: r.data.studentCode ?? r.data.student?.code, pin: r.data.pin });
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const work = { title: "เขาวงกตแมว", about: "สร้างด่านเอง", url: "https://x.example/coding/a1/#maze=S..,.X.,..*", image: PNG };
+check("ผลงาน: ลิงก์เว็บอื่น → 400", (await artist.call("play/projects", { ...work, url: "https://evil.example/" })).status === 400);
+check("ผลงาน: รูปปลอม → 400", (await artist.call("play/projects", { ...work, image: "data:text/html;base64,AAAA" })).status === 400);
+r = await artist.call("play/projects", work);
+const workId = r.data.project?.id;
+check("เด็กส่งผลงาน = รอครูตรวจ", r.data.project?.status === "pending" && r.data.project.url === "/coding/a1/index.html#maze=S..,.X.,..*");
+check("นามแฝงเป็นชื่อจริง → 400", (await artist.call("play/portfolio", { name: "วาดเก่ง" })).status === 400);
+check("เด็กส่งโปรไฟล์", (await artist.call("play/portfolio", { name: "นักวาดเขาวงกต", bio: "ชอบแมว" })).status === 200);
+check("เด็กคนอื่นลบ/ดูรูปผลงานเราไม่ได้ → 404", (await secondKid.call("play/projects/" + workId, {}, "DELETE")).status === 404 && (await secondKid.call("play/projects/" + workId + "/image")).status === 404);
+check("เด็กอนุมัติ/เปิดแชร์เองไม่ได้ → 403", (await artist.call("admin/projects/" + workId + "/review", { status: "approved" })).status === 403 && (await artist.call("admin/portfolios/" + artistId + "/share", { on: true, consent: true })).status === 403);
+check("เปิดแชร์โดยไม่มีความยินยอม → 400", (await teacher.call("admin/portfolios/" + artistId + "/share", { on: true })).status === 400);
+r = await teacher.call("admin/portfolios/" + artistId + "/share", { on: true, consent: true });
+const shareId = r.data.shareId;
+check("ครูเปิดแชร์เมื่อยินยอมแล้ว", typeof shareId === "string" && shareId.length >= 20);
+r = await anon.call("portfolio/" + shareId);
+check("ก่อนครูตรวจ หน้าแชร์ไม่แสดงผลงานและนามแฝง", r.status === 200 && r.data.projects.length === 0 && r.data.name === "นักสร้างตัวน้อย" && (await anon.call("portfolio/" + shareId + "/image/" + workId)).status === 404);
+check("อนุมัติโปรไฟล์ฉบับที่ไม่ใช่ล่าสุด → 409", (await teacher.call("admin/portfolios/" + artistId + "/review", { status: "approved", at: "old" })).status === 409);
+const draftAt = (await teacher.call("admin/projects")).data.students.find((x) => x.id === artistId).draft.at;
+check("ครูอนุมัติโปรไฟล์ + ผลงาน", (await teacher.call("admin/portfolios/" + artistId + "/review", { status: "approved", at: draftAt })).status === 200 && (await teacher.call("admin/projects/" + workId + "/review", { status: "approved" })).status === 200);
+r = await anon.call("portfolio/" + shareId);
+check("หน้าแชร์แสดงผลงานที่อนุมัติ", r.data.name === "นักวาดเขาวงกต" && r.data.projects.length === 1 && (await anon.call("portfolio/" + shareId + "/image/" + workId)).data.dataUrl === PNG);
+check("หน้าแชร์ไม่มีข้อมูลเด็ก", !/วาดเก่ง|ศิลปิน|BUK\d|studentId|grade|coins/.test(JSON.stringify(r.data)) && !JSON.stringify(r.data).includes(artistId));
+check("ผู้ปกครองคนอื่นดู/เปิดแชร์ไม่ได้ → 404", (await parentB.call("parent/portfolios/" + artistId)).status === 404 && (await parentB.call("parent/portfolios/" + artistId + "/share", { on: true, consent: true })).status === 404 && (await parentB.call("parent/projects/" + workId + "/image")).status === 404);
+r = await parentB.call("parent/portfolios/" + student.id + "/share", { on: true, consent: true });
+check("ผู้ปกครองเปิดแชร์ของลูกตัวเองได้", r.status === 200 && (await parentB.call("parent/portfolios/" + student.id)).data.shareId === r.data.shareId);
+await teacher.call("admin/projects/" + workId + "/review", { status: "rejected", note: "เอาชื่อออก" });
+check("ถอนอนุมัติ → หายจากหน้าแชร์", (await anon.call("portfolio/" + shareId)).data.projects.length === 0);
+await teacher.call("admin/portfolios/" + artistId + "/share", { on: false });
+check("ปิดแชร์ → ลิงก์เดิมใช้ไม่ได้", (await anon.call("portfolio/" + shareId)).status === 404);
+check("เปิดใหม่ได้ลิงก์ใหม่", (await teacher.call("admin/portfolios/" + artistId + "/share", { on: true, consent: true })).data.shareId !== shareId);
+check("เด็กลบผลงานตัวเองได้", (await artist.call("play/projects/" + workId, {}, "DELETE")).status === 200 && (await artist.call("play/projects")).data.projects.length === 0);
+
 // ---------- รีเซ็ต / ปิดบัญชี ----------
 const teacherId = (await owner.call("admin/users")).data.users.find((u) => u.username === "kru-a").id;
 await owner.call(`admin/users/${teacherId}/reset`, {});

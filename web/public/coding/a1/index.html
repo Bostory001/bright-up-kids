@@ -446,6 +446,7 @@ heroRig(document.getElementById("robot"));
       } else if (G.custom) {
         if (G.fromMaker) {
           var sb = el("button", "small", "🔗 ส่งให้เพื่อน"); sb.onclick = shareMaze; extra.push(sb);
+          var kb = el("button", "small", "🎨 เก็บเป็นผลงาน"); kb.onclick = keepMaze; extra.push(kb);
           var eb = el("button", "small", "✏️ แก้ด่าน"); eb.onclick = function () { openMaker(true); }; extra.push(eb);
         } else { var mb = el("button", "small", "⬅ เมนู"); mb.onclick = toMenu; extra.push(mb); }
       } else {
@@ -524,6 +525,11 @@ heroRig(document.getElementById("robot"));
     var done = function () { setMsg("คัดลอกลิงก์แล้ว! ส่งให้เพื่อนได้เลย 🔗", "good"); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt("คัดลอกลิงก์นี้", url); });
     else window.prompt("คัดลอกลิงก์นี้", url);
+  }
+  // ส่งต่อให้หน้า "ผลงานของหนู" ผ่าน sessionStorage ถ้ายังไม่ได้เข้าระบบ ด่านจะไม่หาย
+  function keepMaze() {
+    try { sessionStorage.setItem("buk-maze", location.origin + "/coding/a1/index.html#maze=" + mazeCode()); } catch (e) {}
+    location.href = "/play/projects";
   }
   function mazeFromHash() {
     var h = location.hash || "";

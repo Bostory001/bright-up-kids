@@ -14,6 +14,7 @@ import "@/lib/server/routes/online";
 import "@/lib/server/routes/supplies";
 import "@/lib/server/routes/docs";
 import "@/lib/server/routes/lessons";
+import "@/lib/server/routes/portfolio";
 
 // API ทั้งหมดอยู่ใน lib/server/routes/* — ไฟล์นี้แค่ส่งต่อ
 async function handle(req: Request, ctx: RouteContext<"/api/[...path]">) {

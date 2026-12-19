@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorText } from "@/components/ui";
+import { ParentPortfolio } from "@/components/Portfolio";
 import { api, go, useLoad } from "@/lib/client/api";
+import { shrinkImage } from "@/lib/client/image";
 import type { Invoice } from "@/lib/types";
 import { gradeLabel } from "@/lib/grade";
 
@@ -42,17 +44,6 @@ interface Child {
 }
 
 const thaiDay = (d?: string) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" }) : "—");
-
-// ย่อรูปสลิปในเครื่องก่อนส่ง (ด้านยาว ≤ 1000px, JPEG) ให้เล็กพอเก็บในฐานข้อมูล
-async function shrinkImage(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.7);
-}
 
 // สรุปให้ผู้ปกครองอ่านจบใน 1 นาที: ลูกยังไม่แม่นเรื่องไหน + สิ่งที่ช่วยได้วันนี้ (คิดจาก summary 7 วันที่ API ส่งมาอยู่แล้ว)
 const WEAK = 70;
@@ -208,6 +199,8 @@ export default function ParentPage() {
           </div>
 
           <ChildInsight child={c} />
+
+          <ParentPortfolio studentId={c.id} nickname={c.nickname} />
 
           <div>
             <div className="text-sm font-medium text-gray-600">ค่าเรียน</div>

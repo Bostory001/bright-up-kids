@@ -951,6 +951,7 @@ export default function PlayPage() {
             {([["stats", "📊 สรุปของฉัน"], ["wardrobe", "👕 แต่งตัว"], ["shop", "🎁 แลกของ"]] as const).map(([k, label]) => (
               <button key={k} aria-pressed={meTab === k} onClick={() => setMeTab(k)} className={pill(meTab === k)}>{label}</button>
             ))}
+            <Link href="/play/projects" className={pill(false) + " flex items-center"}>🎨 ผลงานของหนู</Link>
           </div>
 
           {meTab === "stats" && (

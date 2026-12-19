@@ -499,3 +499,14 @@ test("คลาสออนไลน์: ตรวจลิงก์ Meet แล
   assert.equal(minutesOf("17:30"), 1050);
   assert.match(meetMessage("ฟ้า", got[1]), /meet\.google\.com\/abc-defg-hij/);
 });
+
+test("Portfolio: รับเฉพาะลิงก์เว็บผลงานที่รู้จัก และไม่ให้ใช้ชื่อจริง", async () => {
+  const { projectUrl, hasRealName } = await import("../src/lib/portfolio.ts");
+  assert.equal(projectUrl("https://scratch.mit.edu/projects/123"), "https://scratch.mit.edu/projects/123");
+  assert.equal(projectUrl("http://localhost:3000/coding/a1/#maze=S..,.X.,..*"), "/coding/a1/index.html#maze=S..,.X.,..*");
+  for (const bad of ["javascript:alert(1)", "http://scratch.mit.edu/projects/1", "https://scratch.mit.edu.evil.io/", "https://scratch.mit.edu@evil.io/", "https://evil.io/", "//evil.io/x", "https://x.io/coding/a1/#maze=<b>", "data:text/html,x", "not a link"]) {
+    assert.equal(projectUrl(bad), null, bad);
+  }
+  assert.equal(hasRealName("สมชาย สายโค้ด", "ด.ช.สมชาย ใจดี"), true);
+  assert.equal(hasRealName("นักสร้างจรวด", "ด.ช.สมชาย ใจดี"), false);
+});
