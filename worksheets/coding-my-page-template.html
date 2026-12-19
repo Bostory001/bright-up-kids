@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าเว็บของฉัน</title>
+<style>
+:root{--c1:#0369a1;--c2:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Sarabun","Leelawadee UI",Tahoma,sans-serif;font-size:20px;line-height:1.5;color:#fff;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2)) fixed}
+main{max-width:720px;margin:auto;padding:20px}
+.face{font-size:96px;animation:float 2s infinite alternate ease-in-out}
+@keyframes float{to{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.face{animation:none}}
+h1{font-size:2.2rem;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0}
+.card{background:#fff;color:#1f2937;border-radius:20px;padding:16px}
+.row .card{flex:1 1 150px;font-weight:700}
+#q{font-size:2.4rem;font-weight:700;margin:4px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{min-height:72px;font:inherit;font-size:1.6rem;font-weight:700;border:0;border-radius:18px;background:#fde047;color:#1f2937}
+#msg{min-height:2.5em;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="face" id="face"></div>
+  <h1 id="name"></h1>
+  <p id="intro"></p>
+  <div class="row" id="likes"></div>
+  <section class="card">
+    <h2 style="margin:0">เกมสูตรคูณ</h2>
+    <p style="margin:0">ดาวของฉัน <b id="score">0</b> ⭐</p>
+    <p id="q"></p>
+    <div id="choices"></div>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+<script>
+// ===== แก้ตรงนี้ได้เลย (ใช้นามแฝง ห้ามใส่ชื่อจริง/โรงเรียน) =====
+const ME = {
+  face: "🚀",
+  name: "นักสำรวจอวกาศ",
+  intro: "สวัสดี! นี่คือหน้าเว็บที่ฉันออกแบบเอง",
+  likes: ["🐱 แมว", "🎨 วาดรูป", "🍉 แตงโม"],
+  tables: [2, 3, 4, 5], // แม่สูตรคูณที่อยากฝึก
+};
+// ==========================================================
+
+const $ = (id) => document.getElementById(id);
+$("face").textContent = ME.face;
+$("name").textContent = ME.name;
+$("intro").textContent = ME.intro;
+for (const like of ME.likes) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.textContent = like;
+  $("likes").append(card);
+}
+
+const rand = (n) => Math.floor(Math.random() * n);
+let score = 0;
+function ask() {
+  const a = ME.tables[rand(ME.tables.length)], b = 1 + rand(12), answer = a * b;
+  const choices = new Set([answer]);
+  while (choices.size < 4) choices.add(Math.max(1, answer + rand(13) - 6));
+  $("q").textContent = `${a} × ${b} = ?`;
+  $("choices").replaceChildren(...[...choices].sort((x, y) => x - y).map((n) => {
+    const button = document.createElement("button");
+    button.textContent = n;
+    button.onclick = () => {
+      if (n === answer) $("score").textContent = ++score;
+      $("msg").textContent = n === answer ? "ถูกต้อง เก่งมาก! 🎉" : `เกือบแล้ว! ${a} × ${b} = ${answer}`;
+      ask();
+    };
+    return button;
+  }));
+}
+ask();
+</script>
+</body>
+</html>
