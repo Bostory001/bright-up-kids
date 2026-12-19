@@ -1,8 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { ACHIEVEMENTS, levelProgress } from "../../gamification";
-import { hasRealName, projectUrl } from "../../portfolio";
-import type { PlayerProfile, Portfolio, Project, ProjectImage, Student } from "../../types";
+import { hasRealName, MAX_HTML_BYTES, projectUrl } from "../../portfolio";
+import type { PlayerProfile, Portfolio, Project, ProjectHtml, ProjectImage, Student } from "../../types";
 import { omit } from "../auth";
 import { route, STAFF, staffUser, studentOf } from "../router";
 import type { Store } from "../store";
@@ -19,6 +19,12 @@ async function imageOf(store: Store, project: Project | null) {
   const image = project?.hasImage ? await store.get<ProjectImage>("project_images", project.id) : null;
   if (!image) throw new HttpError(404, "ไม่พบรูป");
   return { dataUrl: image.dataUrl };
+}
+
+async function htmlOf(store: Store, project: Project | null) {
+  const doc = project?.hasHtml ? await store.get<ProjectHtml>("project_html", project.id) : null;
+  if (!doc) throw new HttpError(404, "ไม่พบหน้าเว็บนี้");
+  return { html: doc.html };
 }
 
 // เปิดแชร์ต้องมีความยินยอมทุกครั้ง · ปิดแล้วลิงก์เก่าตายทันที
@@ -49,6 +55,7 @@ route("GET", "play/projects", STUDENT, async (ctx) => {
     draft: portfolio?.draft ?? null,
     reviewNote: portfolio?.reviewNote ?? null,
     shareId: portfolio?.shareId ?? null,
+    homeProjectId: portfolio?.homeProjectId ?? null,
     projects: newest(projects).map(forFamily),
   };
 });
@@ -61,6 +68,18 @@ route("POST", "play/portfolio", STUDENT, async (ctx) => {
   await ctx.store.update<Portfolio>("portfolios", student.id, (cur) => ({ ...omit(cur ?? { id: student.id }, ["reviewNote"]), draft }));
 });
 
+// เลือกผลงาน HTML ของตัวเองเป็นหน้าโปรไฟล์ (projectId ว่าง = กลับไปใช้แบบเดิม)
+route("POST", "play/portfolio/home", STUDENT, async (ctx) => {
+  const student = studentOf(ctx);
+  const projectId = optStr(ctx.body.projectId, 40);
+  const project = projectId ? await ctx.store.get<Project>("projects", projectId) : null;
+  if (projectId && (project?.studentId !== student.id || !project.hasHtml)) throw new HttpError(404, "ไม่พบหน้าเว็บนี้");
+  await ctx.store.update<Portfolio>("portfolios", student.id, (cur) => {
+    const next: Portfolio = omit(cur ?? { id: student.id }, ["homeProjectId"]);
+    return projectId ? { ...next, homeProjectId: projectId } : next;
+  });
+});
+
 route("POST", "play/projects", STUDENT, async (ctx) => {
   const student = studentOf(ctx);
   const { body, store } = ctx;
@@ -71,11 +90,16 @@ route("POST", "play/projects", STUDENT, async (ctx) => {
   if (url === null) throw new HttpError(400, "ใช้ได้เฉพาะลิงก์จาก Scratch, Code.org, MakeCode หรือเขาวงกตของเรา");
   const dataUrl = body.image ? str(body.image, "รูปผลงาน", 700_000) : undefined;
   if (dataUrl && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) throw new HttpError(400, "ไฟล์ต้องเป็นรูปภาพ");
-  if (!url && !dataUrl) throw new HttpError(400, "ใส่ลิงก์หรือรูปผลงานอย่างน้อย 1 อย่างนะ");
+  const html = body.html ? str(body.html, "โค้ดหน้าเว็บ", MAX_HTML_BYTES) : undefined;
+  if (html && Buffer.byteLength(html) > MAX_HTML_BYTES) throw new HttpError(400, "หน้าเว็บใหญ่เกินไป ลองลดรูปในโค้ดลงนะ");
+  if (html && !/<[a-z!]/i.test(html)) throw new HttpError(400, "โค้ดนี้ยังไม่ใช่หน้าเว็บ (HTML) ลองก๊อปมาใหม่ทั้งหมดนะ");
+  if (html && url) throw new HttpError(400, "เลือกอย่างใดอย่างหนึ่งนะ: ลิงก์ หรือหน้าเว็บ HTML");
+  if (!url && !dataUrl && !html) throw new HttpError(400, "ใส่ลิงก์ หน้าเว็บ หรือรูปผลงานอย่างน้อย 1 อย่างนะ");
   if ((await store.list<Project>("projects", { studentId: student.id })).length >= MAX_PROJECTS) throw new HttpError(400, `เก็บได้ ${MAX_PROJECTS} ชิ้น ลบชิ้นเก่าก่อนนะ`);
 
-  const project: Project = { id: newId(), studentId: student.id, title, about, steps: optStr(body.steps, 500), url, hasImage: Boolean(dataUrl), status: "pending", createdAt: nowIso() };
+  const project: Project = { id: newId(), studentId: student.id, title, about, steps: optStr(body.steps, 500), url, hasImage: Boolean(dataUrl), hasHtml: Boolean(html), status: "pending", createdAt: nowIso() };
   if (dataUrl) await store.set("project_images", { id: project.id, dataUrl } satisfies ProjectImage);
+  if (html) await store.set("project_html", { id: project.id, html } satisfies ProjectHtml);
   await store.set("projects", project);
   return { project: forFamily(project) };
 });
@@ -85,11 +109,17 @@ route("DELETE", "play/projects/:id", STUDENT, async (ctx) => {
   if (project?.studentId !== studentOf(ctx).id) throw new HttpError(404, "ไม่พบผลงาน");
   await ctx.store.remove("projects", ctx.params.id);
   await ctx.store.remove("project_images", ctx.params.id);
+  await ctx.store.remove("project_html", ctx.params.id);
 });
 
 route("GET", "play/projects/:id/image", STUDENT, async (ctx) => {
   const project = await ctx.store.get<Project>("projects", ctx.params.id);
   return imageOf(ctx.store, project?.studentId === studentOf(ctx).id ? project : null);
+});
+
+route("GET", "play/projects/:id/html", STUDENT, async (ctx) => {
+  const project = await ctx.store.get<Project>("projects", ctx.params.id);
+  return htmlOf(ctx.store, project?.studentId === studentOf(ctx).id ? project : null);
 });
 
 // ---------- ครู ----------
@@ -113,6 +143,8 @@ route("GET", "admin/projects", STAFF, async ({ store }) => {
 });
 
 route("GET", "admin/projects/:id/image", STAFF, async ({ store, params }) => imageOf(store, await store.get<Project>("projects", params.id)));
+
+route("GET", "admin/projects/:id/html", STAFF, async ({ store, params }) => htmlOf(store, await store.get<Project>("projects", params.id)));
 
 route("POST", "admin/projects/:id/review", STAFF, async (ctx) => {
   const status = oneOf(ctx.body.status, ["approved", "rejected"] as const, "ผลตรวจ");
@@ -169,6 +201,12 @@ route("GET", "parent/projects/:id/image", PARENT, async ({ store, params, me }) 
   return imageOf(store, project?.status === "approved" ? project : null);
 });
 
+route("GET", "parent/projects/:id/html", PARENT, async ({ store, params, me }) => {
+  const project = await store.get<Project>("projects", params.id);
+  await myChild(store, project?.studentId, me!.id);
+  return htmlOf(store, project?.status === "approved" ? project : null);
+});
+
 // ---------- หน้าแชร์ (ไม่ต้องเข้าระบบ) ----------
 
 async function shared(store: Store, shareId: string) {
@@ -192,7 +230,9 @@ route("GET", "portfolio/:shareId", "public", async ({ store, params, req }) => {
     equipped: profile?.equipped ?? {},
     level: levelProgress(profile?.xp ?? 0).level,
     badges: ACHIEVEMENTS.filter((a) => profile?.achievementIds.includes(a.id)).map((a) => ({ name: a.name, emoji: a.emoji })),
-    projects: newest(projects).map(({ id, title, about, steps, url, hasImage }) => ({ id, title, about, steps, url, hasImage })),
+    // projects มีเฉพาะที่อนุมัติแล้ว หน้าโปรไฟล์ที่ยังไม่ตรวจจึงไม่หลุดออกมา
+    homeProjectId: projects.find((p) => p.id === portfolio.homeProjectId)?.id ?? null,
+    projects: newest(projects).map(({ id, title, about, steps, url, hasImage, hasHtml }) => ({ id, title, about, steps, url, hasImage, hasHtml })),
   };
 });
 
@@ -201,4 +241,11 @@ route("GET", "portfolio/:shareId/image/:id", "public", async ({ store, params, r
   const portfolio = await shared(store, params.shareId);
   const project = await store.get<Project>("projects", params.id);
   return imageOf(store, project?.studentId === portfolio.id && project.status === "approved" ? project : null);
+});
+
+route("GET", "portfolio/:shareId/html/:id", "public", async ({ store, params, req }) => {
+  rateLimit(req, "portfolio-html", 300, 60_000);
+  const portfolio = await shared(store, params.shareId);
+  const project = await store.get<Project>("projects", params.id);
+  return htmlOf(store, project?.studentId === portfolio.id && project.status === "approved" ? project : null);
 });

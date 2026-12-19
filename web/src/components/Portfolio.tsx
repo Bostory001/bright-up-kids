@@ -2,16 +2,17 @@
 
 import QRCode from "qrcode";
 import { type ReactNode, useEffect, useState } from "react";
+import { PlayHtmlButton } from "@/components/HtmlFrame";
 import { Button, ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
 import type { Project } from "@/lib/types";
 
 // ชิ้นส่วนที่หน้าเด็ก ครู ผู้ปกครอง และหน้าแชร์ใช้ร่วมกัน
 
-export type ProjectView = Pick<Project, "id" | "title" | "about" | "steps" | "url" | "hasImage">;
+export type ProjectView = Pick<Project, "id" | "title" | "about" | "steps" | "url" | "hasImage" | "hasHtml">;
 
-/** imagePath = API ของรูปสำหรับผู้ใช้หน้านั้น (แต่ละบทบาทมีสิทธิ์ต่างกัน) */
-export function ProjectCard({ project: p, imagePath, children }: { project: ProjectView; imagePath: string; children?: ReactNode }) {
+/** imagePath/htmlPath = API ของรูปและหน้าเว็บสำหรับผู้ใช้หน้านั้น (แต่ละบทบาทมีสิทธิ์ต่างกัน) */
+export function ProjectCard({ project: p, imagePath, htmlPath, children }: { project: ProjectView; imagePath: string; htmlPath: string; children?: ReactNode }) {
   const image = useLoad<{ dataUrl: string }>(p.hasImage ? imagePath : null);
   const own = p.url?.startsWith("/");
   return (
@@ -22,7 +23,7 @@ export function ProjectCard({ project: p, imagePath, children }: { project: Proj
           {image.data ? <img src={image.data.dataUrl} alt={`รูปผลงาน ${p.title}`} className="h-full w-full object-contain" /> : (image.error ?? "กำลังโหลดรูป...")}
         </div>
       ) : (
-        <div aria-hidden="true" className="flex aspect-video items-center justify-center rounded-2xl bg-sky-100 text-6xl">{own ? "🤖" : "🎮"}</div>
+        <div aria-hidden="true" className="flex aspect-video items-center justify-center rounded-2xl bg-sky-100 text-6xl">{own ? "🤖" : p.hasHtml ? "🌐" : "🎮"}</div>
       )}
       <h3 className="text-xl font-bold break-words">{p.title}</h3>
       <p className="whitespace-pre-line break-words text-gray-700">{p.about}</p>
@@ -32,6 +33,7 @@ export function ProjectCard({ project: p, imagePath, children }: { project: Proj
           <p className="mt-2 whitespace-pre-line break-words text-gray-700">{p.steps}</p>
         </details>
       )}
+      {p.hasHtml && <PlayHtmlButton path={htmlPath} title={p.title} />}
       {p.url && (
         <a href={p.url} target="_blank" rel="noopener noreferrer" className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-amber-500 px-4 text-lg font-bold text-gray-950">
           ▶ ลองเล่น
@@ -97,7 +99,7 @@ export function ParentPortfolio({ studentId, nickname }: { studentId: string; ni
       <ErrorText>{error || actionError}</ErrorText>
       {data?.projects.length === 0 && <p className="text-sm text-gray-600">ยังไม่มีผลงานที่ครูตรวจแล้ว</p>}
       <div className="grid gap-3 sm:grid-cols-2">
-        {data?.projects.map((p) => <ProjectCard key={p.id} project={p} imagePath={`parent/projects/${p.id}/image`} />)}
+        {data?.projects.map((p) => <ProjectCard key={p.id} project={p} imagePath={`parent/projects/${p.id}/image`} htmlPath={`parent/projects/${p.id}/html`} />)}
       </div>
       {data?.shareId && (
         <>

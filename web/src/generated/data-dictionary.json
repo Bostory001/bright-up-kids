@@ -2134,6 +2134,12 @@
         "description": "รหัสสุ่มในลิงก์แชร์ · ว่าง = ปิดแชร์ · เปิดใหม่ได้รหัสใหม่ ลิงก์เก่าใช้ไม่ได้"
       },
       {
+        "name": "homeProjectId",
+        "type": "string",
+        "required": false,
+        "description": "id ผลงาน HTML ที่เด็กเลือกเป็นหน้าโปรไฟล์ — แสดงเมื่อครูอนุมัติแล้วเท่านั้น"
+      },
+      {
         "name": "shareConsentAt",
         "type": "string",
         "required": false,
@@ -2195,6 +2201,12 @@
         "description": ""
       },
       {
+        "name": "hasHtml",
+        "type": "boolean",
+        "required": false,
+        "description": "เป็นหน้าเว็บ/เกม HTML ที่เก็บโค้ดไว้ในระบบ"
+      },
+      {
         "name": "status",
         "type": "\"pending\" | \"approved\" | \"rejected\"",
         "required": true,
@@ -2239,6 +2251,25 @@
       },
       {
         "name": "dataUrl",
+        "type": "string",
+        "required": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "collection": "project_html",
+    "name": "ProjectHtml",
+    "description": "โค้ดหน้าเว็บ/เกมของผลงาน (id = project id) — แสดงใน iframe sandbox เท่านั้น ห้ามเสิร์ฟเป็นหน้าเว็บตรง ๆ",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "html",
         "type": "string",
         "required": true,
         "description": ""

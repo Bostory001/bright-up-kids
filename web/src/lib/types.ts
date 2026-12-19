@@ -746,6 +746,8 @@ export interface Portfolio {
   reviewNote?: string;
   /** รหัสสุ่มในลิงก์แชร์ · ว่าง = ปิดแชร์ · เปิดใหม่ได้รหัสใหม่ ลิงก์เก่าใช้ไม่ได้ */
   shareId?: string;
+  /** id ผลงาน HTML ที่เด็กเลือกเป็นหน้าโปรไฟล์ — แสดงเมื่อครูอนุมัติแล้วเท่านั้น */
+  homeProjectId?: string;
   /** เวลาที่ผู้ปกครองยินยอมให้แชร์ */
   shareConsentAt?: string;
   /** ผู้บันทึกความยินยอม (id ผู้ปกครอง หรือครูที่ยืนยันแทน) */
@@ -767,6 +769,8 @@ export interface Project {
   /** ลิงก์เปิดเล่น — เฉพาะเว็บใน PROJECT_HOSTS หรือด่านเขาวงกตของเรา */
   url?: string;
   hasImage: boolean;
+  /** เป็นหน้าเว็บ/เกม HTML ที่เก็บโค้ดไว้ในระบบ */
+  hasHtml?: boolean;
   status: "pending" | "approved" | "rejected";
   /** ข้อความจากครูเมื่อให้แก้ */
   reviewNote?: string;
@@ -782,4 +786,13 @@ export interface Project {
 export interface ProjectImage {
   id: string;
   dataUrl: string;
+}
+
+/**
+ * โค้ดหน้าเว็บ/เกมของผลงาน (id = project id) — แสดงใน iframe sandbox เท่านั้น ห้ามเสิร์ฟเป็นหน้าเว็บตรง ๆ
+ * @collection project_html
+ */
+export interface ProjectHtml {
+  id: string;
+  html: string;
 }

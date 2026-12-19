@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // กันโค้ดใน iframe ผลงานเด็ก (HtmlFrame) พาไปเว็บอื่น · เว้นหน้า LINE ที่ใช้ LIFF SDK
+      { source: "/((?!parent/line).*)", headers: [{ key: "Content-Security-Policy", value: "frame-src 'none'" }] },
       // service worker ต้องไม่ถูก cache ไม่งั้นอัปเดตแอปแล้วเครื่องลูกค้าไม่ได้ของใหม่
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

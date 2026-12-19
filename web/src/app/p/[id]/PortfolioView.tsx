@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AvatarSvg } from "@/components/AvatarSvg";
+import { LoadedHtml } from "@/components/HtmlFrame";
 import { ProjectCard, type ProjectView } from "@/components/Portfolio";
 import { BRAND_FULL } from "@/lib/brand";
 import { useLoad } from "@/lib/client/api";
@@ -14,6 +15,7 @@ interface Shared {
   equipped: PlayerProfile["equipped"];
   level: number;
   badges: { name: string; emoji: string }[];
+  homeProjectId: string | null;
   projects: ProjectView[];
 }
 
@@ -36,11 +38,16 @@ export function PortfolioView() {
             </ul>
           </div>
         </header>
+        {data.homeProjectId && (
+          <section aria-label="หน้าโปรไฟล์ที่สร้างเอง" className="overflow-hidden rounded-3xl bg-white shadow-md">
+            <LoadedHtml path={`portfolio/${id}/html/${data.homeProjectId}`} title={`หน้าโปรไฟล์ของ ${data.name}`} className="block h-[80dvh] w-full border-0" />
+          </section>
+        )}
         <section className="grid gap-3">
           <h2 className="text-2xl font-bold">ผลงานที่สร้างเอง ({data.projects.length})</h2>
           {data.projects.length === 0 && <p className="text-gray-700">กำลังสร้างผลงานชิ้นแรกอยู่ แวะมาดูใหม่นะ</p>}
           <div className="grid gap-4 sm:grid-cols-2">
-            {data.projects.map((p) => <ProjectCard key={p.id} project={p} imagePath={`portfolio/${id}/image/${p.id}`} />)}
+            {data.projects.map((p) => <ProjectCard key={p.id} project={p} imagePath={`portfolio/${id}/image/${p.id}`} htmlPath={`portfolio/${id}/html/${p.id}`} />)}
           </div>
         </section>
         <footer className="text-center text-sm text-gray-600">

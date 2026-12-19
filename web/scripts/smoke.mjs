@@ -740,6 +740,16 @@ check("ถอนอนุมัติ → หายจากหน้าแช�
 await teacher.call("admin/portfolios/" + artistId + "/share", { on: false });
 check("ปิดแชร์ → ลิงก์เดิมใช้ไม่ได้", (await anon.call("portfolio/" + shareId)).status === 404);
 check("เปิดใหม่ได้ลิงก์ใหม่", (await teacher.call("admin/portfolios/" + artistId + "/share", { on: true, consent: true })).data.shareId !== shareId);
+check("HTML: ไม่ใช่หน้าเว็บ → 400, ใหญ่เกิน → 400", (await artist.call("play/projects", { title: "x", about: "x", html: "hello" })).status === 400 && (await artist.call("play/projects", { title: "x", about: "x", html: "<p>" + "ก".repeat(300_000) })).status === 400);
+r = await artist.call("play/projects", { title: "เว็บของหนู", about: "หน้าแนะนำตัว", html: "<h1>hi</h1>" });
+const webId = r.data.project?.id;
+const share2 = (await teacher.call("admin/portfolios/" + artistId + "/share", { on: true, consent: true })).data.shareId;
+check("HTML: เด็กคนอื่นดู/ใช้เป็นหน้าโปรไฟล์ไม่ได้ → 404", (await secondKid.call("play/projects/" + webId + "/html")).status === 404 && (await secondKid.call("play/portfolio/home", { projectId: webId })).status === 404);
+check("HTML: เลือกเป็นหน้าโปรไฟล์", (await artist.call("play/portfolio/home", { projectId: webId })).status === 200);
+check("HTML: ก่อนครูตรวจไม่หลุดออกหน้าแชร์", (await anon.call("portfolio/" + share2)).data.homeProjectId === null && (await anon.call("portfolio/" + share2 + "/html/" + webId)).status === 404);
+await teacher.call("admin/projects/" + webId + "/review", { status: "approved" });
+check("HTML: อนุมัติแล้วขึ้นเป็นหน้าโปรไฟล์", (await anon.call("portfolio/" + share2)).data.homeProjectId === webId && (await anon.call("portfolio/" + share2 + "/html/" + webId)).data.html === "<h1>hi</h1>");
+check("เด็กลบผลงาน HTML → หายจากหน้าแชร์", (await artist.call("play/projects/" + webId, {}, "DELETE")).status === 200 && (await anon.call("portfolio/" + share2)).data.homeProjectId === null);
 check("เด็กลบผลงานตัวเองได้", (await artist.call("play/projects/" + workId, {}, "DELETE")).status === 200 && (await artist.call("play/projects")).data.projects.length === 0);
 
 // ---------- รีเซ็ต / ปิดบัญชี ----------

@@ -55,7 +55,7 @@ export default function AdminProjectsPage() {
       <h1 className="text-2xl font-bold">ผลงานนักเรียน</h1>
       <ErrorText>{error || actionError}</ErrorText>
       <p className="rounded-2xl bg-amber-100 p-3 text-sm text-amber-950">
-        ก่อนอนุมัติ เปิดผลงานดูจริง: ต้องไม่มี <b>ชื่อจริง ใบหน้า ชื่อโรงเรียน เบอร์โทร</b> ทั้งในข้อความ รูป และหน้าลิงก์ (รวมชื่อบัญชี Scratch)
+        ก่อนอนุมัติ เปิดผลงานดูจริง: ต้องไม่มี <b>ชื่อจริง ใบหน้า ชื่อโรงเรียน เบอร์โทร</b> ทั้งในข้อความ รูป หน้าเว็บ และหน้าลิงก์ (รวมชื่อบัญชี Scratch) · หน้าเว็บ HTML ให้กดเล่นจนจบทุกหน้า
       </p>
 
       <h2 className="text-lg font-bold">รอตรวจ ({pending.length + drafts.length})</h2>
@@ -77,7 +77,7 @@ export default function AdminProjectsPage() {
           );
         })}
         {pending.map((p) => (
-          <ProjectCard key={p.id} project={p} imagePath={`admin/projects/${p.id}/image`}>
+          <ProjectCard key={p.id} project={p} imagePath={`admin/projects/${p.id}/image`} htmlPath={`admin/projects/${p.id}/html`}>
             <span className="text-sm text-gray-600">โดย {p.studentName}</span>
             <div className="flex gap-2">
               <Button disabled={busy} onClick={() => approve(`admin/projects/${p.id}/review`)}>อนุมัติผลงาน</Button>
@@ -106,7 +106,7 @@ export default function AdminProjectsPage() {
           {reviewed.length === 0 && <p className="text-sm text-gray-600">ยังไม่มีผลงานที่ตรวจแล้ว</p>}
           <div className="grid gap-4 md:grid-cols-2">
             {reviewed.map((p) => (
-              <ProjectCard key={p.id} project={p} imagePath={`admin/projects/${p.id}/image`}>
+              <ProjectCard key={p.id} project={p} imagePath={`admin/projects/${p.id}/image`} htmlPath={`admin/projects/${p.id}/html`}>
                 <div className="flex items-center justify-between gap-2">
                   <Badge color={p.status === "approved" ? "green" : "red"}>{p.status === "approved" ? "อนุมัติแล้ว" : "ให้แก้"}</Badge>
                   {p.status === "approved" && <button disabled={busy} className="text-sm text-gray-600 underline" onClick={() => askToFix(`admin/projects/${p.id}/review`)}>ถอนออกจากหน้าแชร์</button>}
