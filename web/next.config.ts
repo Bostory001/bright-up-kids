@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // เกม AR แปลงหน่วย: หน้าเดียวที่เปิดกล้องได้ (ต้องอยู่หลังกฎรวมด้านบน ค่าหลังทับค่าก่อน)
+      { source: "/coding/units/index.html", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }] },
       // กันโค้ดใน iframe ผลงานเด็ก (HtmlFrame) พาไปเว็บอื่น · เว้นหน้า LINE ที่ใช้ LIFF SDK
       { source: "/((?!parent/line).*)", headers: [{ key: "Content-Security-Policy", value: "frame-src 'none'" }] },
       // service worker ต้องไม่ถูก cache ไม่งั้นอัปเดตแอปแล้วเครื่องลูกค้าไม่ได้ของใหม่

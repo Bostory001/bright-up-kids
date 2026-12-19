@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>นักวัดจิ๋วผจญภัย</title>
+<style>
+  :root {
+    --ink: #162447;
+    --ink-soft: #3a4f7a;
+    --card-bg: #ffffff;
+    --card-warm: #fffdf5;
+    --border-navy: #1f3c88;
+    --sky-top: #7ed6f4;
+    --sky-mid: #b8ecff;
+    --wall: #fff5d6;
+    --wall-shade: #f4e1a6;
+    --board: #1f5c43;
+    --board-frame: #9e6232;
+    --desk: #d6934d;
+    --desk-dark: #a66a2c;
+    --accent-yellow: #ffca28;
+    --accent-yellow-dark: #d99b00;
+    --accent-green: #27ae60;
+    --accent-green-dark: #1b7f45;
+    --accent-blue: #2d8cf0;
+    --accent-blue-dark: #1a66b8;
+    --accent-pink: #ff6b8b;
+    --accent-pink-dark: #cc4161;
+    --accent-purple: #8e5ef0;
+    --accent-purple-dark: #6339bd;
+    --accent-orange: #ff8c42;
+    --accent-orange-dark: #d1621c;
+    --danger: #e74c3c;
+    --radius: 20px;
+    --shadow-solid: 0 5px 0 rgba(22, 36, 71, 0.22);
+    --font-ui: "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Tahoma", "Sukhumvit Set", system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: #8fd3f4;
+  }
+
+  /* Full-screen background layers */
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #cameraVideo {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    display: none;
+    background: #000;
+  }
+
+  #cameraVideo.active {
+    display: block;
+  }
+
+  /* Cartoon classroom fallback background (pure CSS/SVG, zero network) */
+  #classroomBg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffefc2 0%, #fff6d9 58%, #e8c38e 58%, #d4a363 100%);
+  }
+
+  #classroomBg .wall-trim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    height: 3.5%;
+    background: #b87c41;
+    border-top: 3px solid #8f5b28;
+    border-bottom: 3px solid #8f5b28;
+  }
+
+  #classroomBg .board {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(68vw, 680px);
+    height: 34%;
+    background: var(--board);
+    border: 10px solid var(--board-frame);
+    border-radius: 14px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.12), inset 0 0 0 3px #2e7a5b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.42);
+    font-size: clamp(14px, 2.2vw, 22px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    pointer-events: none;
+  }
+
+  #classroomBg .chalk-tray {
+    position: absolute;
+    bottom: -14px;
+    left: 12%;
+    right: 12%;
+    height: 12px;
+    background: #b8753e;
+    border-radius: 4px;
+  }
+
+  #classroomBg .window {
+    position: absolute;
+    top: 9%;
+    left: 4%;
+    width: min(17vw, 150px);
+    height: 29%;
+    background: linear-gradient(180deg, #64ccf5 0%, #c8f1ff 100%);
+    border: 8px solid #fffdf5;
+    border-radius: 12px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+
+  #classroomBg .window::before,
+  #classroomBg .window::after {
+    content: "";
+    position: absolute;
+    background: #fffdf5;
+  }
+
+  #classroomBg .window::before {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    transform: translateX(-50%);
+  }
+
+  #classroomBg .window::after {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 6px;
+    transform: translateY(-50%);
+  }
+
+  #classroomBg .sun {
+    position: absolute;
+    top: 10%;
+    right: 14%;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffd93d;
+  }
+
+  #classroomBg .cloud {
+    position: absolute;
+    top: 58%;
+    left: -20px;
+    width: 62px;
+    height: 20px;
+    background: #ffffff;
+    border-radius: 20px;
+    opacity: 0.9;
+    animation: driftCloud 18s linear infinite;
+  }
+
+  @keyframes driftCloud {
+    0% { transform: translateX(-30px); }
+    100% { transform: translateX(180px); }
+  }
+
+  #classroomBg .clock {
+    position: absolute;
+    top: 9%;
+    right: 5%;
+    width: clamp(56px, 8vw, 82px);
+    height: clamp(56px, 8vw, 82px);
+    background: #fff;
+    border: 6px solid #e74c3c;
+    border-radius: 50%;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+  }
+
+  #classroomBg .clock::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 30%;
+    background: #162447;
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%) rotate(35deg);
+    border-radius: 4px;
+  }
+
+  #classroomBg .clock::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 22%;
+    background: #e74c3c;
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%) rotate(-70deg);
+    border-radius: 4px;
+  }
+
+  #classroomBg .flags {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+  }
+
+  #classroomBg .flag {
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 32px solid var(--accent-pink);
+  }
+
+  #classroomBg .flag:nth-child(2n) { border-top-color: var(--accent-yellow); }
+  #classroomBg .flag:nth-child(3n) { border-top-color: var(--accent-blue); }
+  #classroomBg .flag:nth-child(4n) { border-top-color: var(--accent-green); }
+
+  #classroomBg .desk {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 920px;
+    height: 15%;
+    background: var(--desk);
+    border-top: 8px solid #f0b169;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -4px 0 rgba(0,0,0,0.08);
+  }
+
+  #classroomBg .desk-item-left {
+    position: absolute;
+    left: 6%;
+    top: -36px;
+    font-size: clamp(32px, 5vw, 48px);
+    pointer-events: none;
+  }
+
+  #classroomBg .desk-item-right {
+    position: absolute;
+    right: 6%;
+    top: -34px;
+    font-size: clamp(32px, 5vw, 48px);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    #classroomBg .window, #classroomBg .clock {
+      display: none;
+    }
+    #classroomBg .board {
+      width: 88vw;
+      height: 28%;
+      top: 10%;
+    }
+  }
+
+  /* Overlay screens */
+  .screen {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-y: auto;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* Solid opaque card for high readability over live camera */
+  .solid-card {
+    background: var(--card-bg);
+    border: 4px solid var(--border-navy);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-solid);
+  }
+
+  /* Chunky kid-friendly buttons (min-height 64px) */
+  .btn {
+    min-height: 64px;
+    padding: 12px 20px;
+    border-radius: 18px;
+    border: 4px solid var(--ink);
+    font-family: var(--font-ui);
+    font-size: clamp(18px, 2.8vw, 23px);
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1.2;
+    text-align: center;
+    transition: transform 0.08s ease;
+    box-shadow: 0 5px 0 var(--ink);
+    background: var(--accent-blue);
+  }
+
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .btn-yellow { background: var(--accent-yellow); color: var(--ink); }
+  .btn-green  { background: var(--accent-green); color: #fff; }
+  .btn-pink   { background: var(--accent-pink); color: #fff; }
+  .btn-purple { background: var(--accent-purple); color: #fff; }
+  .btn-orange { background: var(--accent-orange); color: #fff; }
+  .btn-white  { background: #ffffff; color: var(--ink); }
+  .btn-red    { background: var(--danger); color: #fff; }
+
+  .btn-sm {
+    min-height: 64px;
+    padding: 8px 14px;
+    font-size: clamp(15px, 2.2vw, 19px);
+    border-width: 3px;
+    box-shadow: 0 4px 0 var(--ink);
+    border-radius: 16px;
+  }
+
+  /* Start screen */
+  #startScreen {
+    align-items: center;
+    gap: 14px;
+  }
+
+  .start-panel {
+    width: min(100%, 760px);
+    padding: clamp(16px, 3vw, 28px);
+    background: var(--card-warm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .game-title {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    color: var(--border-navy);
+    line-height: 1.15;
+  }
+
+  .game-subtitle {
+    margin: 0;
+    font-size: clamp(16px, 2.5vw, 21px);
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .notice-pill {
+    background: #fff3cd;
+    border: 3px solid #d99b00;
+    color: #5c3d00;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 700;
+    line-height: 1.4;
+    width: 100%;
+  }
+
+  .cam-status {
+    background: #eef6ff;
+    border: 3px solid #2d8cf0;
+    color: #163b6d;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 700;
+    width: 100%;
+  }
+
+  .cam-status.error {
+    background: #fff0f0;
+    border-color: #d64545;
+    color: #7d1919;
+  }
+
+  .cam-status.ok {
+    background: #e9fbf0;
+    border-color: #27ae60;
+    color: #145c32;
+  }
+
+  .start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .start-actions .btn {
+    flex: 1 1 190px;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .stage-btn {
+    min-height: 76px;
+    padding: 10px 12px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+
+  .stage-btn .stage-sub {
+    font-size: clamp(13px, 1.8vw, 15px);
+    font-weight: 600;
+    opacity: 0.96;
+  }
+
+  /* Game screen */
+  #gameScreen {
+    overflow: hidden auto;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-badge {
+    min-height: 64px;
+    padding: 6px 14px;
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 0 4px 0 rgba(22,36,71,0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Question & AR showcase area */
+  .play-zone {
+    position: relative;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .question-box {
+    width: min(100%, 840px);
+    padding: 10px 16px;
+    text-align: center;
+    background: #ffffff;
+    z-index: 18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stage-chip {
+    display: inline-block;
+    background: #e8f0fe;
+    border: 2px solid var(--border-navy);
+    color: var(--border-navy);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: clamp(13px, 1.8vw, 15px);
+    font-weight: 800;
+  }
+
+  .cam-note-chip {
+    display: none;
+    background: #fff3cd;
+    border: 2px solid #c98f00;
+    color: #5c3d00;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: clamp(12px, 1.6vw, 14px);
+    font-weight: 700;
+  }
+
+  .cam-note-chip.show {
+    display: inline-block;
+  }
+
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .question-text {
+    margin: 0;
+    font-size: clamp(21px, 3.8vw, 32px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  /* Floating object showcase */
+  .object-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 28px);
+    width: min(100%, 840px);
+    z-index: 16;
+    flex-wrap: wrap;
+  }
+
+  .ar-object-card {
+    background: #ffffff;
+    border: 4px solid var(--border-navy);
+    border-radius: 22px;
+    padding: 8px 18px;
+    box-shadow: 0 5px 0 rgba(22,36,71,0.22);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: floatObj 3.2s ease-in-out infinite;
+  }
+
+  .ar-object-card.second {
+    animation-delay: 1.4s;
+  }
+
+  @keyframes floatObj {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .ar-emoji {
+    font-size: clamp(38px, 6.8vw, 62px);
+    line-height: 1;
+  }
+
+  .ar-label-col {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .ar-obj-name {
+    font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+
+  .ar-obj-len {
+    font-size: clamp(20px, 3.2vw, 28px);
+    font-weight: 900;
+    color: var(--border-navy);
+  }
+
+  .vs-badge {
+    background: var(--accent-yellow);
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  /* Balloon answer zone */
+  .balloon-arena {
+    position: relative;
+    width: min(100%, 920px);
+    flex: 1 0 auto;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: clamp(10px, 2vw, 20px);
+    padding: 8px 4px 20px;
+    flex-wrap: wrap;
+    z-index: 15;
+  }
+
+  .balloon-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: floatBalloon var(--float-dur, 4.2s) ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+    flex: 1 1 140px;
+    max-width: 215px;
+    min-width: 120px;
+  }
+
+  @keyframes floatBalloon {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(4px, -10px); }
+    50% { transform: translate(-3px, -16px); }
+    75% { transform: translate(-5px, -6px); }
+  }
+
+  .balloon-btn {
+    position: relative;
+    width: 100%;
+    min-height: clamp(82px, 14vh, 118px);
+    padding: 12px 10px;
+    border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+    border: 4px solid var(--ink);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: clamp(20px, 3.2vw, 27px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: inset -10px -8px 0 rgba(0,0,0,0.16), inset 8px 8px 0 rgba(255,255,255,0.28), 0 6px 0 rgba(22,36,71,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    transition: transform 0.1s ease, opacity 0.2s ease;
+  }
+
+  .balloon-btn.light-text {
+    color: var(--ink);
+    text-shadow: none;
+  }
+
+  .balloon-btn::after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 10px solid var(--ink);
+  }
+
+  .balloon-string {
+    width: 3px;
+    height: 22px;
+    background: var(--ink);
+    margin-top: 8px;
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  .balloon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .balloon-c0 { background: #ff5e78; }
+  .balloon-c1 { background: #2d8cf0; }
+  .balloon-c2 { background: #ffca28; color: var(--ink); text-shadow: none; }
+  .balloon-c3 { background: #27ae60; }
+
+  .balloon-wrap.shake .balloon-btn {
+    animation: shakeWrong 0.35s ease;
+  }
+
+  @keyframes shakeWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+    75% { transform: translateX(-6px); }
+  }
+
+  .balloon-wrap.tried .balloon-btn {
+    opacity: 0.55;
+    filter: grayscale(0.3);
+  }
+
+  .balloon-wrap.pop {
+    animation: popOut 0.32s ease forwards;
+  }
+
+  @keyframes popOut {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.28); opacity: 0.9; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  /* Visual hint bar */
+  .hint-bar {
+    display: none;
+    width: min(100%, 840px);
+    padding: 10px 14px;
+    background: #fff8db;
+    border: 4px solid #d99b00;
+    border-radius: 18px;
+    box-shadow: 0 4px 0 rgba(22,36,71,0.2);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  .hint-bar.show {
+    display: flex;
+  }
+
+  .hint-bar.success {
+    background: #e6ffed;
+    border-color: #1b7f45;
+  }
+
+  .hint-text {
+    font-size: clamp(16px, 2.5vw, 21px);
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .hint-svg-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Summary screen */
+  #summaryScreen {
+    align-items: center;
+  }
+  .start-panel, .summary-card { margin: auto 0; }
+
+  .summary-card {
+    width: min(100%, 660px);
+    padding: clamp(18px, 3.5vw, 30px);
+    background: var(--card-warm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .stars-row {
+    font-size: clamp(38px, 7vw, 56px);
+    letter-spacing: 6px;
+    line-height: 1.1;
+  }
+
+  .advice-box {
+    width: 100%;
+    background: #eef6ff;
+    border: 3px solid var(--border-navy);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  /* Reference table modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 25, 45, 0.72);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: min(100%, 620px);
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 20px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: clamp(22px, 3.6vw, 28px);
+    font-weight: 900;
+    color: var(--border-navy);
+    text-align: center;
+  }
+
+  .unit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(17px, 2.7vw, 22px);
+    font-weight: 800;
+  }
+
+  .unit-table th, .unit-table td {
+    border: 3px solid var(--border-navy);
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .unit-table th {
+    background: #e8f0fe;
+    color: var(--border-navy);
+  }
+
+  .rule-tips {
+    background: #fff8db;
+    border: 3px solid #d99b00;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: clamp(15px, 2.3vw, 19px);
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  /* Star burst overlay */
+  #fxLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+
+  .fx-star {
+    position: absolute;
+    font-size: 32px;
+    will-change: transform, opacity;
+    animation: burstStar 0.9s ease-out forwards;
+  }
+
+  @keyframes burstStar {
+    0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(220deg); opacity: 0; }
+  }
+
+  @media (max-width: 640px), (max-height: 520px) {
+    .lb { display: none; }
+    .top-bar { flex-wrap: nowrap; gap: 4px; }
+    .top-bar .hud-group { flex-wrap: nowrap; gap: 4px; }
+    .btn-sm { width: 64px; padding: 4px; font-size: 24px; }
+    .chips-row .stage-chip { display: none; }
+  }
+  @media (max-width: 640px) {
+    .top-bar { flex-wrap: wrap; }
+    .top-bar .hud-group { width: 100%; justify-content: space-between; }
+    .hud-badge { min-height: 40px; padding: 2px 12px; }
+    .question-box { padding: 6px 10px; }
+    .question-text { font-size: 20px; }
+    .object-stage { flex-wrap: nowrap; gap: 6px; }
+    .ar-object-card { padding: 4px 10px; gap: 8px; }
+    .ar-object-card:not(:only-child) { flex-direction: column; flex: 1 1 0; gap: 2px; }
+    .ar-object-card:not(:only-child) .ar-label-col { text-align: center; }
+    .ar-emoji { font-size: 34px; }
+    .balloon-arena { min-height: 0; padding: 18px 4px 4px; gap: 6px 10px; }
+    .balloon-btn { min-height: 72px; padding: 6px; }
+    .balloon-string { height: 8px; }
+    .hint-bar { padding: 6px 10px; gap: 4px; }
+  }
+
+  /* Landscape phone compact adjustments */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .hud-badge, .btn-sm {
+      min-height: 64px;
+      padding: 6px 10px;
+      font-size: 15px;
+    }
+    .question-box {
+      padding: 6px 12px;
+      gap: 3px;
+    }
+    .question-text {
+      font-size: 19px;
+    }
+    .ar-object-card {
+      padding: 4px 12px;
+      gap: 8px;
+    }
+    .ar-emoji {
+      font-size: 32px;
+    }
+    .ar-obj-len {
+      font-size: 18px;
+    }
+    .balloon-arena {
+      min-height: 112px;
+      padding: 4px 4px 10px;
+    }
+    .balloon-btn {
+      min-height: 76px;
+      font-size: 18px;
+    }
+    .balloon-string {
+      height: 12px;
+      margin-top: 6px;
+    }
+    .hint-bar {
+      padding: 6px 10px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Cartoon classroom fallback scene -->
+  <div id="classroomBg" aria-hidden="true">
+    <div class="flags">
+      <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+      <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+      <div class="flag"></div><div class="flag"></div>
+    </div>
+    <div class="window">
+      <div class="sun"></div>
+      <div class="cloud"></div>
+    </div>
+    <div class="board">
+      <div>ห้องเรียนนักวัดจิ๋ว</div>
+      <div class="chalk-tray"></div>
+    </div>
+    <div class="clock"></div>
+    <div class="wall-trim"></div>
+    <div class="desk">
+      <div class="desk-item-left">📚✏️</div>
+      <div class="desk-item-right">📐📏</div>
+    </div>
+  </div>
+
+  <!-- Live rear camera background (starts ONLY on user click) -->
+  <video id="cameraVideo" autoplay playsinline muted></video>
+
+  <!-- Star explosion FX layer -->
+  <div id="fxLayer" aria-hidden="true"></div>
+
+  <!-- START SCREEN -->
+  <section id="startScreen" class="screen active">
+    <div class="start-panel solid-card">
+      <h1 class="game-title">🎈 นักวัดจิ๋วผจญภัย 📏</h1>
+      <p class="game-subtitle">ฝึกแปลงหน่วยความยาว ป.3 · เมตร (ม.) เซนติเมตร (ซม.) มิลลิเมตร (มม.)</p>
+
+      <div class="notice-pill">
+        ภาพกล้องใช้เป็นฉากหลังเท่านั้น ไม่ได้วัดขนาดจริง<br>
+        ไม่ถ่ายรูป ไม่บันทึกวิดีโอ ไม่ส่งภาพออกจากเครื่อง และปิดกล้องอัตโนมัติเมื่อจบเกมหรือกดออก
+      </div>
+
+      <div id="camStatus" class="cam-status">
+        ตอนนี้ใช้ฉากห้องเรียนการ์ตูนอยู่ (กด “เปิดกล้อง” ได้ถ้าต้องการฉากหลังเป็นภาพสด)
+      </div>
+
+      <div class="start-actions">
+        <button id="btnToggleCamStart" class="btn btn-green" type="button">📷 เปิดกล้อง</button>
+        <button id="btnOpenTableStart" class="btn btn-yellow" type="button">📊 ดูตารางหน่วย</button>
+        <button id="btnToggleSoundStart" class="btn btn-white" type="button">🔊 เสียง: เปิด</button>
+      </div>
+
+      <div style="width:100%; font-size:clamp(18px,2.5vw,21px); font-weight:900; color:var(--border-navy); margin-top:2px;">
+        เลือกด่านเพื่อเริ่มเล่น (ด่านละ 5 ข้อ ไม่จับเวลา)
+      </div>
+
+      <div class="stage-grid">
+        <button class="btn stage-btn btn-pink" type="button" data-stage="1">
+          <span>ด่าน 1</span>
+          <span class="stage-sub">ซม. เป็น มม.</span>
+          <span class="stage-sub" id="best-1">⭐ 0/5</span>
+        </button>
+        <button class="btn stage-btn btn-blue" type="button" data-stage="2">
+          <span>ด่าน 2</span>
+          <span class="stage-sub">ม. เป็น ซม.</span>
+          <span class="stage-sub" id="best-2">⭐ 0/5</span>
+        </button>
+        <button class="btn stage-btn btn-green" type="button" data-stage="3">
+          <span>ด่าน 3</span>
+          <span class="stage-sub">แปลงกลับ (หารลงตัว)</span>
+          <span class="stage-sub" id="best-3">⭐ 0/5</span>
+        </button>
+        <button class="btn stage-btn btn-orange" type="button" data-stage="4">
+          <span>ด่าน 4</span>
+          <span class="stage-sub">หน่วยผสม</span>
+          <span class="stage-sub" id="best-4">⭐ 0/5</span>
+        </button>
+        <button class="btn stage-btn btn-purple" type="button" data-stage="5">
+          <span>ด่าน 5</span>
+          <span class="stage-sub">เปรียบเทียบความยาว</span>
+          <span class="stage-sub" id="best-5">⭐ 0/5</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen" class="screen">
+    <header class="top-bar">
+      <div class="hud-group">
+        <div class="hud-badge" id="hudStage">ด่าน 1 · ข้อ 1/5</div>
+        <div class="hud-badge" id="hudStars">⭐ 0 ดาว</div>
+      </div>
+      <div class="hud-group">
+        <button id="btnOpenTableGame" class="btn btn-yellow btn-sm" type="button" aria-label="ดูตารางหน่วย">📊 <span class="lb">ดูตารางหน่วย</span></button>
+        <button id="btnToggleCamGame" class="btn btn-white btn-sm" type="button" aria-label="เปิดกล้อง">📷 <span class="lb">เปิดกล้อง</span></button>
+        <button id="btnToggleSoundGame" class="btn btn-white btn-sm" type="button" aria-label="เสียง">🔊 <span class="lb">เสียง</span></button>
+        <button id="btnExitGame" class="btn btn-red btn-sm" type="button" aria-label="ออก">🚪 <span class="lb">ออก</span></button>
+      </div>
+    </header>
+
+    <main class="play-zone">
+      <div class="question-box solid-card">
+        <div class="chips-row">
+          <span class="stage-chip" id="stageChip">ด่าน 1: ซม. เป็น มม.</span>
+          <span class="cam-note-chip" id="camNoteChip">ภาพกล้องเป็นฉากหลังเท่านั้น ไม่ได้วัดขนาดจริง</span>
+        </div>
+        <h2 class="question-text" id="questionText">...</h2>
+      </div>
+
+      <div class="object-stage" id="objectStage"></div>
+
+      <div class="balloon-arena" id="balloonArena"></div>
+
+      <div class="hint-bar" id="hintBar" role="status" aria-live="polite">
+        <div class="hint-svg-wrap" id="hintSvg"></div>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- SUMMARY SCREEN -->
+  <section id="summaryScreen" class="screen">
+    <div class="summary-card solid-card">
+      <h2 class="game-title" id="summaryTitle">จบด่านแล้ว!</h2>
+      <div class="stars-row" id="summaryStars">⭐⭐⭐⭐⭐</div>
+      <div style="font-size:clamp(20px,3vw,26px); font-weight:900; color:var(--ink);" id="summaryScoreText">ได้ 5 / 5 ดาว</div>
+      <div style="font-size:clamp(16px,2.3vw,19px); font-weight:700; color:var(--ink-soft);" id="summaryTotalText">ดาวรวมทุกด่าน: 0 / 25</div>
+      <div class="advice-box" id="summaryAdvice">...</div>
+      <div class="start-actions">
+        <button id="btnReplayStage" class="btn btn-yellow" type="button">🔄 เล่นด่านนี้อีกครั้ง</button>
+        <button id="btnNextStage" class="btn btn-green" type="button">➡️ ไปด่านถัดไป</button>
+        <button id="btnOpenTableSummary" class="btn btn-blue" type="button">📊 ดูตารางหน่วย</button>
+        <button id="btnHomeSummary" class="btn btn-white" type="button">🏠 กลับหน้าแรก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIT REFERENCE TABLE MODAL -->
+  <div id="tableModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tableModalTitle">
+    <div class="modal-card solid-card">
+      <h3 class="modal-title" id="tableModalTitle">📊 ตารางเทียบหน่วยความยาว</h3>
+
+      <table class="unit-table">
+        <thead>
+          <tr>
+            <th>หน่วยใหญ่</th>
+            <th>เท่ากับ</th>
+            <th>หน่วยเล็ก</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1 ม. (เมตร)</td>
+            <td>=</td>
+            <td>100 ซม.</td>
+          </tr>
+          <tr>
+            <td>1 ซม. (เซนติเมตร)</td>
+            <td>=</td>
+            <td>10 มม.</td>
+          </tr>
+          <tr>
+            <td>1 ม. (เมตร)</td>
+            <td>=</td>
+            <td>1,000 มม.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Inline SVG visual ruler diagram -->
+      <svg viewBox="0 0 440 112" width="100%" style="background:#f5f9ff; border:3px solid #1f3c88; border-radius:14px;" aria-label="ภาพแสดง 1 เซนติเมตร เท่ากับ 10 มิลลิเมตร">
+        <text x="220" y="24" text-anchor="middle" font-size="16" font-weight="800" fill="#1f3c88">ตัวอย่างบนไม้บรรทัด: 1 ซม. = 10 มม.</text>
+        <rect x="40" y="42" width="360" height="44" rx="6" fill="#ffca28" stroke="#162447" stroke-width="3"/>
+        <line x1="60" y1="42" x2="60" y2="76" stroke="#162447" stroke-width="4"/>
+        <line x1="92" y1="42" x2="92" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="124" y1="42" x2="124" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="156" y1="42" x2="156" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="188" y1="42" x2="188" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="220" y1="42" x2="220" y2="68" stroke="#162447" stroke-width="3"/>
+        <line x1="252" y1="42" x2="252" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="284" y1="42" x2="284" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="316" y1="42" x2="316" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="348" y1="42" x2="348" y2="58" stroke="#162447" stroke-width="2"/>
+        <line x1="380" y1="42" x2="380" y2="76" stroke="#162447" stroke-width="4"/>
+        <text x="60" y="99" text-anchor="middle" font-size="14" font-weight="800" fill="#162447">0</text>
+        <text x="220" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#d1621c">5 มม.</text>
+        <text x="380" y="99" text-anchor="middle" font-size="14" font-weight="800" fill="#162447">1 ซม. (10 มม.)</text>
+      </svg>
+
+      <div class="rule-tips">
+        • <b>หน่วยใหญ่ → หน่วยเล็ก</b> ใช้คูณ (×)<br>
+        &nbsp;&nbsp;ม. เป็น ซม. → คูณ 100 &nbsp;|&nbsp; ซม. เป็น มม. → คูณ 10<br>
+        • <b>หน่วยเล็ก → หน่วยใหญ่</b> ใช้หาร (÷)<br>
+        &nbsp;&nbsp;ซม. เป็น ม. → หาร 100 &nbsp;|&nbsp; มม. เป็น ซม. → หาร 10
+      </div>
+
+      <button id="btnCloseTable" class="btn btn-green" type="button" style="width:100%;">ปิดตารางหน่วย</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     1) REALISTIC OBJECT CATALOGS (size ranges in natural unit)
+     --------------------------------------------------------- */
+  const CM_OBJECTS = [
+    { name: "ดินสอ", emoji: "✏️", min: 10, max: 19 },
+    { name: "ปากกา", emoji: "🖊️", min: 12, max: 16 },
+    { name: "ยางลบ", emoji: "🧽", min: 3, max: 6 },
+    { name: "คลิปหนีบกระดาษ", emoji: "📎", min: 3, max: 5 },
+    { name: "กุญแจ", emoji: "🔑", min: 4, max: 7 },
+    { name: "สีเทียน", emoji: "🖍️", min: 7, max: 11 },
+    { name: "แปรงสีฟัน", emoji: "🪥", min: 14, max: 19 },
+    { name: "ช้อน", emoji: "🥄", min: 13, max: 18 },
+    { name: "ไม้บรรทัดเล็ก", emoji: "📏", min: 15, max: 20 },
+    { name: "หนอนผีเสื้อ", emoji: "🐛", min: 2, max: 5 },
+    { name: "เปลือกหอย", emoji: "🐚", min: 3, max: 8 },
+    { name: "ลูกสน", emoji: "🌰", min: 2, max: 4 },
+    { name: "ใบไม้", emoji: "🍃", min: 5, max: 12 },
+    { name: "แคร์รอต", emoji: "🥕", min: 12, max: 20 }
+  ];
+
+  const M_OBJECTS = [
+    { name: "โต๊ะกินข้าว", emoji: "🍽️", min: 1, max: 3 },
+    { name: "ม้านั่งไม้", emoji: "🪑", min: 2, max: 3 },
+    { name: "กระดานดำ", emoji: "🟩", min: 2, max: 4 },
+    { name: "รถยนต์", emoji: "🚗", min: 3, max: 5 },
+    { name: "ห้องเรียน", emoji: "🏫", min: 6, max: 9 },
+    { name: "เชือกกระโดด", emoji: "🪢", min: 2, max: 4 },
+    { name: "ริบบิ้น", emoji: "🎀", min: 1, max: 8 },
+    { name: "ทางเดินหน้าห้อง", emoji: "🚶", min: 5, max: 9 },
+    { name: "รถโรงเรียน", emoji: "🚌", min: 7, max: 9 },
+    { name: "โต๊ะทำงานครู", emoji: "🪵", min: 1, max: 2 }
+  ];
+
+  const SMALL_MM_OBJECTS = [
+    { name: "มด", emoji: "🐜", min: 4, max: 9 },
+    { name: "เมล็ดข้าว", emoji: "🌾", min: 5, max: 9 },
+    { name: "เต่าทอง", emoji: "🐞", min: 5, max: 10 },
+    { name: "ผึ้ง", emoji: "🐝", min: 10, max: 18 },
+    { name: "กระดุม", emoji: "🔘", min: 10, max: 25 },
+    { name: "เหรียญ", emoji: "🪙", min: 18, max: 28 },
+    { name: "ลูกปัด", emoji: "🔴", min: 4, max: 28 }
+  ];
+
+  const STAGE_NAMES = {
+    1: "ด่าน 1: ซม. เป็น มม.",
+    2: "ด่าน 2: ม. เป็น ซม.",
+    3: "ด่าน 3: แปลงกลับ (หารลงตัว)",
+    4: "ด่าน 4: หน่วยผสม",
+    5: "ด่าน 5: เปรียบเทียบความยาว"
+  };
+
+  const TOPIC_LABELS = {
+    cm_to_mm: "การแปลง เซนติเมตร (ซม.) เป็น มิลลิเมตร (มม.) — จำว่า 1 ซม. = 10 มม.",
+    m_to_cm: "การแปลง เมตร (ม.) เป็น เซนติเมตร (ซม.) — จำว่า 1 ม. = 100 ซม.",
+    mm_to_cm: "การแปลงกลับ มิลลิเมตร (มม.) เป็น เซนติเมตร (ซม.) — นำไปหาร 10",
+    cm_to_m: "การแปลงกลับ เซนติเมตร (ซม.) เป็น เมตร (ม.) — นำไปหาร 100",
+    mix_m_cm: "หน่วยผสม เมตรและเซนติเมตร เป็น ซม. — แปลง ม. เป็น ซม. แล้วค่อยบวกเศษ",
+    mix_cm_mm: "หน่วยผสม เซนติเมตรและมิลลิเมตร เป็น มม. — แปลง ซม. เป็น มม. แล้วค่อยบวกเศษ",
+    compare: "การเปรียบเทียบความยาว — แปลงทั้งสองข้างให้เป็นหน่วยเดียวกันก่อนเทียบ"
+  };
+
+  /* ---------------------------------------------------------
+     2) UTILITY FUNCTIONS (Integer math only)
+     --------------------------------------------------------- */
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pick(arr) {
+    return arr[randInt(0, arr.length - 1)];
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function fmt(num) {
+    return num.toLocaleString("th-TH");
+  }
+
+  function buildUniqueNumericChoices(correct, candidateDistractors, unitLabel) {
+    const used = new Set([correct]);
+    const wrong = [];
+
+    for (const val of candidateDistractors) {
+      if (Number.isInteger(val) && val > 0 && !used.has(val)) {
+        used.add(val);
+        wrong.push(val);
+        if (wrong.length === 3) break;
+      }
+    }
+
+    // Safe fallback if misconception pool collides on tiny numbers (always integer > 0, unique)
+    const fallbackSteps = [1, 2, 3, 5, 10, 20, 100];
+    let idx = 0;
+    while (wrong.length < 3) {
+      const step = fallbackSteps[idx % fallbackSteps.length] * (Math.floor(idx / fallbackSteps.length) + 1);
+      const candPlus = correct + step;
+      if (!used.has(candPlus)) {
+        used.add(candPlus);
+        wrong.push(candPlus);
+      } else {
+        const candMinus = correct - step;
+        if (candMinus > 0 && !used.has(candMinus)) {
+          used.add(candMinus);
+          wrong.push(candMinus);
+        }
+      }
+      idx++;
+    }
+
+    const combined = shuffle([
+      { value: correct, label: `${fmt(correct)} ${unitLabel}`, isCorrect: true },
+      ...wrong.map(v => ({ value: v, label: `${fmt(v)} ${unitLabel}`, isCorrect: false }))
+    ]);
+    return combined;
+  }
+
+  /* ---------------------------------------------------------
+     3) QUESTION GENERATORS (Computed dynamically, zero hardcode)
+     --------------------------------------------------------- */
+  function genStage1Question() {
+    const obj = pick(CM_OBJECTS);
+    const cm = randInt(Math.max(1, obj.min), Math.min(20, obj.max));
+    const answer = cm * 10; // 1 ซม. = 10 มม.
+    const distractors = [
+      cm * 100,       // คูณ 100 แทน 10
+      cm + 10,        // บวกแทนคูณ
+      cm * 10 + 10,   // เกินไป 10
+      cm,             // ลืมแปลงหน่วย
+      cm * 10 - 10    // ขาดไป 10
+    ];
+    return {
+      stage: 1,
+      topic: "cm_to_mm",
+      key: `s1-${obj.name}-${cm}`,
+      prompt: `${obj.name}ยาว ${cm} ซม. เท่ากับกี่ มม.?`,
+      objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${cm} ซม.` }],
+      choices: buildUniqueNumericChoices(answer, distractors, "มม."),
+      correctValue: answer,
+      unit: "มม.",
+      hintText: `1 ซม. มี 10 มม. ดังนั้น ${cm} ซม. = ${cm} × 10 มม.`,
+      hintType: "cm_to_mm",
+      hintNums: [cm, 10]
+    };
+  }
+
+  function genStage2Question() {
+    const obj = pick(M_OBJECTS);
+    const m = randInt(Math.max(1, obj.min), Math.min(9, obj.max));
+    const answer = m * 100; // 1 ม. = 100 ซม.
+    const distractors = [
+      m * 10,          // คูณ 10 แทน 100
+      m * 1000,        // คูณ 1,000 แทน 100
+      m + 100,         // บวกแทนคูณ
+      (m + 1) * 100,   // เกิน 100
+      m * 100 + 10     // สับสนหลักสิบ
+    ];
+    return {
+      stage: 2,
+      topic: "m_to_cm",
+      key: `s2-${obj.name}-${m}`,
+      prompt: `${obj.name}ยาว ${m} ม. เท่ากับกี่ ซม.?`,
+      objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${m} ม.` }],
+      choices: buildUniqueNumericChoices(answer, distractors, "ซม."),
+      correctValue: answer,
+      unit: "ซม.",
+      hintText: `1 ม. มี 100 ซม. ดังนั้น ${m} ม. = ${m} × 100 ซม.`,
+      hintType: "m_to_cm",
+      hintNums: [m, 100]
+    };
+  }
+
+  function genStage3Question(forcedType) {
+    const sub = forcedType || (randInt(0, 1) === 0 ? "mm_to_cm" : "cm_to_m");
+    if (sub === "mm_to_cm") {
+      const obj = pick(CM_OBJECTS);
+      const cm = randInt(Math.max(1, obj.min), Math.min(20, obj.max));
+      const mm = cm * 10; // exact divisible by 10
+      const answer = mm / 10;
+      const distractors = [
+        mm * 10,                 // คูณแทนหาร
+        Math.floor(mm / 100),    // หาร 100 แทน 10
+        mm,                      // ลืมแปลงหน่วย
+        answer + 10,             // เกิน 10
+        answer + 1,              // เกิน 1
+        answer - 1               // ขาด 1
+      ];
+      return {
+        stage: 3,
+        topic: "mm_to_cm",
+        key: `s3a-${obj.name}-${mm}`,
+        prompt: `${obj.name}ยาว ${fmt(mm)} มม. เท่ากับกี่ ซม.?`,
+        objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${fmt(mm)} มม.` }],
+        choices: buildUniqueNumericChoices(answer, distractors, "ซม."),
+        correctValue: answer,
+        unit: "ซม.",
+        hintText: `10 มม. = 1 ซม. ดังนั้น ${fmt(mm)} มม. = ${fmt(mm)} ÷ 10 ซม.`,
+        hintType: "mm_to_cm",
+        hintNums: [mm, 10]
+      };
+    } else {
+      const obj = pick(M_OBJECTS);
+      const m = randInt(Math.max(1, obj.min), Math.min(9, obj.max));
+      const cm = m * 100; // exact divisible by 100
+      const answer = cm / 100;
+      const distractors = [
+        cm / 10,        // หาร 10 แทน 100
+        cm * 10,        // คูณแทนหาร
+        cm,             // ลืมแปลง
+        answer + 10,    // สับสนหลักสิบ
+        answer + 1,     // เกิน 1
+        answer - 1      // ขาด 1
+      ];
+      return {
+        stage: 3,
+        topic: "cm_to_m",
+        key: `s3b-${obj.name}-${cm}`,
+        prompt: `${obj.name}ยาว ${fmt(cm)} ซม. เท่ากับกี่ ม.?`,
+        objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${fmt(cm)} ซม.` }],
+        choices: buildUniqueNumericChoices(answer, distractors, "ม."),
+        correctValue: answer,
+        unit: "ม.",
+        hintText: `100 ซม. = 1 ม. ดังนั้น ${fmt(cm)} ซม. = ${fmt(cm)} ÷ 100 ม.`,
+        hintType: "cm_to_m",
+        hintNums: [cm, 100]
+      };
+    }
+  }
+
+  function genStage4Question(forcedType) {
+    const sub = forcedType || (randInt(0, 1) === 0 ? "mix_m_cm" : "mix_cm_mm");
+    if (sub === "mix_m_cm") {
+      const obj = pick(M_OBJECTS);
+      const m = randInt(Math.max(1, obj.min), Math.min(8, obj.max));
+      const remCm = randInt(1, 95);
+      const answer = m * 100 + remCm;
+      const distractors = [
+        m * 10 + remCm,                 // คูณ 10 แทน 100
+        m * 100,                        // ลืมบวกเศษ ซม.
+        m * 1000 + remCm,               // คูณ 1000 แทน 100
+        m + remCm,                      // นำเลขมาบวกกันตรง ๆ
+        Number(`${m}${remCm}`)          // เอาเลขมาต่อกันเมื่อเศษหลักเดียว
+      ];
+      return {
+        stage: 4,
+        topic: "mix_m_cm",
+        key: `s4a-${obj.name}-${m}-${remCm}`,
+        prompt: `${obj.name}ยาว ${m} ม. ${remCm} ซม. เท่ากับกี่ ซม.?`,
+        objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${m} ม. ${remCm} ซม.` }],
+        choices: buildUniqueNumericChoices(answer, distractors, "ซม."),
+        correctValue: answer,
+        unit: "ซม.",
+        hintText: `1 ม. = 100 ซม. ดังนั้น ${m} ม. ${remCm} ซม. = (${m} × 100) + ${remCm} ซม.`,
+        hintType: "mix_m_cm",
+        hintNums: [m, remCm]
+      };
+    } else {
+      const obj = pick(CM_OBJECTS);
+      const cm = randInt(Math.max(1, obj.min), Math.min(19, obj.max));
+      const remMm = randInt(1, 9);
+      const answer = cm * 10 + remMm;
+      const distractors = [
+        cm * 100 + remMm,        // คูณ 100 แทน 10
+        cm * 10,                 // ลืมบวกเศษ มม.
+        cm + remMm,              // นำเลขมาบวกกันตรง ๆ
+        cm * 10 + remMm * 10     // คูณเศษด้วย 10 เกินมา
+      ];
+      return {
+        stage: 4,
+        topic: "mix_cm_mm",
+        key: `s4b-${obj.name}-${cm}-${remMm}`,
+        prompt: `${obj.name}ยาว ${cm} ซม. ${remMm} มม. เท่ากับกี่ มม.?`,
+        objects: [{ name: obj.name, emoji: obj.emoji, lenText: `${cm} ซม. ${remMm} มม.` }],
+        choices: buildUniqueNumericChoices(answer, distractors, "มม."),
+        correctValue: answer,
+        unit: "มม.",
+        hintText: `1 ซม. = 10 มม. ดังนั้น ${cm} ซม. ${remMm} มม. = (${cm} × 10) + ${remMm} มม.`,
+        hintType: "mix_cm_mm",
+        hintNums: [cm, remMm]
+      };
+    }
+  }
+
+  function genStage5Question(desiredOutcome) {
+    // 3 comparison families with realistic object sizes
+    const family = pick(["cm_vs_m", "mm_vs_cm", "mix_vs_cm"]);
+    const outcome = desiredOutcome || pick(["first", "second", "equal"]);
+
+    let itemA, itemB, textA, textB, mmA, mmB, hintText;
+
+    function pickObjectForMeters(meters, excludeName) {
+      const target = Math.max(1, Math.min(9, Math.round(meters)));
+      let pool = M_OBJECTS.filter(o => o.name !== excludeName && o.min <= target && o.max >= target);
+      if (!pool.length) {
+        pool = M_OBJECTS.filter(o => o.name !== excludeName && (Math.abs(o.min - target) <= 1 || Math.abs(o.max - target) <= 1));
+      }
+      if (!pool.length) pool = M_OBJECTS.filter(o => o.name !== excludeName);
+      return pick(pool);
+    }
+
+    function pickObjectForCm(cm, excludeName) {
+      if (cm <= 2.8) {
+        const mm = Math.round(cm * 10);
+        return pick(SMALL_MM_OBJECTS.filter(o => o.name !== excludeName && o.min <= mm && o.max >= mm));
+      }
+      const target = Math.max(2, Math.min(20, Math.round(cm)));
+      let pool = CM_OBJECTS.filter(o => o.name !== excludeName && o.min <= target && o.max >= target);
+      if (!pool.length) pool = CM_OBJECTS.filter(o => o.name !== excludeName && o.min <= target + 2 && o.max >= target - 2);
+      if (!pool.length) pool = CM_OBJECTS.filter(o => o.name !== excludeName);
+      return pick(pool);
+    }
+
+    if (family === "cm_vs_m") {
+      const m = randInt(1, 5);
+      let cm;
+      if (outcome === "equal") {
+        cm = m * 100;
+      } else {
+        const delta = pick([10, 20, 25, 30, 50, 80]);
+        cm = outcome === "first" ? m * 100 + delta : Math.max(80, m * 100 - delta);
+      }
+      const objM = pickObjectForMeters(m, null);
+      const objCm = pickObjectForMeters(cm / 100, objM.name);
+
+      const firstIsCm = randInt(0, 1) === 0;
+      if (firstIsCm) {
+        itemA = objCm; textA = `${fmt(cm)} ซม.`; mmA = cm * 10;
+        itemB = objM;  textB = `${m} ม.`;         mmB = m * 1000;
+      } else {
+        itemA = objM;  textA = `${m} ม.`;         mmA = m * 1000;
+        itemB = objCm; textB = `${fmt(cm)} ซม.`; mmB = cm * 10;
+      }
+      hintText = `1 ม. = 100 ซม. ดังนั้น ${m} ม. = ${m} × 100 ซม. แล้วลองเทียบกับ ${fmt(cm)} ซม.`;
+    } else if (family === "mm_vs_cm") {
+      const cm = randInt(1, 9);
+      let mm;
+      if (outcome === "equal") {
+        mm = cm * 10;
+      } else {
+        const delta = pick([2, 3, 5, 8, 12]);
+        mm = outcome === "first" ? cm * 10 + delta : Math.max(4, cm * 10 - delta);
+      }
+      const objCm = pickObjectForCm(cm, null);
+      const objMm = pickObjectForCm(mm / 10, objCm.name);
+
+      const firstIsMm = randInt(0, 1) === 0;
+      if (firstIsMm) {
+        itemA = objMm; textA = `${fmt(mm)} มม.`; mmA = mm;
+        itemB = objCm; textB = `${cm} ซม.`;      mmB = cm * 10;
+      } else {
+        itemA = objCm; textA = `${cm} ซม.`;      mmA = cm * 10;
+        itemB = objMm; textB = `${fmt(mm)} มม.`; mmB = mm;
+      }
+      hintText = `1 ซม. = 10 มม. ดังนั้น ${cm} ซม. = ${cm} × 10 มม. แล้วลองเทียบกับ ${fmt(mm)} มม.`;
+    } else {
+      // mix (m + cm) vs cm
+      const m = randInt(1, 4);
+      const rem = pick([15, 20, 25, 35, 40, 50, 60, 75]);
+      const mixTotalCm = m * 100 + rem;
+      let cm;
+      if (outcome === "equal") {
+        cm = mixTotalCm;
+      } else {
+        const delta = pick([5, 10, 20, 30, 50]);
+        cm = outcome === "first" ? mixTotalCm + delta : Math.max(80, mixTotalCm - delta);
+      }
+      const objMix = pickObjectForMeters(mixTotalCm / 100, null);
+      const objCm = pickObjectForMeters(cm / 100, objMix.name);
+
+      const firstIsMix = randInt(0, 1) === 0;
+      if (firstIsMix) {
+        itemA = objMix; textA = `${m} ม. ${rem} ซม.`; mmA = mixTotalCm * 10;
+        itemB = objCm;  textB = `${fmt(cm)} ซม.`;     mmB = cm * 10;
+      } else {
+        itemA = objCm;  textA = `${fmt(cm)} ซม.`;     mmA = cm * 10;
+        itemB = objMix; textB = `${m} ม. ${rem} ซม.`; mmB = mixTotalCm * 10;
+      }
+      hintText = `แปลง ${m} ม. ${rem} ซม. เป็น ซม. ก่อน: (${m} × 100) + ${rem} ซม. แล้วเทียบกับ ${fmt(cm)} ซม.`;
+    }
+
+    // Determine exact answer strictly by comparing base mm integers
+    const correctKey = mmA > mmB ? "first" : (mmB > mmA ? "second" : "equal");
+
+    const choices = [
+      { value: "first",  label: "อันแรก",     isCorrect: correctKey === "first" },
+      { value: "second", label: "อันที่สอง",   isCorrect: correctKey === "second" },
+      { value: "equal",  label: "ยาวเท่ากัน", isCorrect: correctKey === "equal" }
+    ];
+
+    return {
+      stage: 5,
+      topic: "compare",
+      key: `s5-${itemA.name}-${textA}-${itemB.name}-${textB}`,
+      prompt: "อันไหนยาวกว่ากัน?",
+      objects: [
+        { tag: "① อันแรก", name: itemA.name, emoji: itemA.emoji, lenText: textA },
+        { tag: "② อันที่สอง", name: itemB.name, emoji: itemB.emoji, lenText: textB }
+      ],
+      choices,
+      correctValue: correctKey,
+      unit: "",
+      hintText,
+      hintType: "compare",
+      hintNums: [mmA, mmB]
+    };
+  }
+
+  function generateStageQuestions(stageNum) {
+    const questions = [];
+    const seen = new Set();
+
+    let plan = [];
+    if (stageNum === 3) {
+      plan = shuffle(["mm_to_cm", "mm_to_cm", "cm_to_m", "cm_to_m", pick(["mm_to_cm", "cm_to_m"])]);
+    } else if (stageNum === 4) {
+      plan = shuffle(["mix_m_cm", "mix_m_cm", "mix_cm_mm", "mix_cm_mm", pick(["mix_m_cm", "mix_cm_mm"])]);
+    } else if (stageNum === 5) {
+      plan = shuffle(["first", "second", "equal", pick(["first", "second"]), pick(["first", "second", "equal"])]);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      let q = null;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        if (stageNum === 1) q = genStage1Question();
+        else if (stageNum === 2) q = genStage2Question();
+        else if (stageNum === 3) q = genStage3Question(plan[i]);
+        else if (stageNum === 4) q = genStage4Question(plan[i]);
+        else q = genStage5Question(plan[i]);
+        if (!seen.has(q.key)) {
+          seen.add(q.key);
+          break;
+        }
+      }
+      questions.push(q);
+    }
+    return questions;
+  }
+
+  /* ---------------------------------------------------------
+     4) WEB AUDIO SOUND SYNTHESIZER (Zero external audio)
+     --------------------------------------------------------- */
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playTone(freq, startOffset, duration, type, volume) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.14, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+
+  function sfxClick() {
+    playTone(520, 0, 0.07, "triangle", 0.1);
+  }
+
+  function sfxPopCorrect() {
+    // Balloon pop burst + cheerful chime
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playTone(220, 0, 0.06, "sine", 0.16);
+    playTone(523.25, 0.04, 0.18, "triangle", 0.14);
+    playTone(659.25, 0.12, 0.2, "triangle", 0.14);
+    playTone(783.99, 0.20, 0.28, "triangle", 0.16);
+  }
+
+  function sfxWrongGentle() {
+    playTone(300, 0, 0.16, "sine", 0.11);
+    playTone(250, 0.12, 0.2, "sine", 0.09);
+  }
+
+  function sfxStageClear() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => playTone(n, i * 0.11, 0.34, "triangle", 0.15));
+  }
+
+  /* ---------------------------------------------------------
+     5) CAMERA CONTROLLER (User-triggered only, auto-stop on exit)
+     --------------------------------------------------------- */
+  let cameraStream = null;
+  let cameraOn = false;
+  let camReq = 0;        // เปลี่ยนเลขเมื่อสั่งปิด คำขอที่ค้างอยู่จะถูกทิ้ง
+  let camBusy = false;
+
+  const videoEl = document.getElementById("cameraVideo");
+  const camStatusEl = document.getElementById("camStatus");
+  const camNoteChip = document.getElementById("camNoteChip");
+  const btnToggleCamStart = document.getElementById("btnToggleCamStart");
+  const btnToggleCamGame = document.getElementById("btnToggleCamGame");
+
+  function updateCamUI(msg, kind) {
+    if (msg) {
+      camStatusEl.textContent = msg;
+      camStatusEl.className = "cam-status" + (kind ? " " + kind : "");
+    }
+    const label = cameraOn ? "📷 ปิดกล้อง" : "📷 เปิดกล้อง";
+    btnToggleCamStart.textContent = label;
+    btnToggleCamGame.innerHTML = label.replace(" ", ' <span class="lb">') + "</span>";
+    btnToggleCamGame.setAttribute("aria-label", label.slice(3));
+    btnToggleCamStart.className = cameraOn ? "btn btn-red" : "btn btn-green";
+    btnToggleCamGame.className = cameraOn ? "btn btn-red btn-sm" : "btn btn-white btn-sm";
+    camNoteChip.classList.toggle("show", cameraOn);
+  }
+
+  function stopCamera(customMsg) {
+    camReq++;
+    camBusy = false;
+    if (cameraStream) {
+      try {
+        cameraStream.getTracks().forEach(track => track.stop());
+      } catch (_) {}
+      cameraStream = null;
+    }
+    videoEl.srcObject = null;
+    videoEl.classList.remove("active");
+    cameraOn = false;
+    updateCamUI(customMsg || "ปิดกล้องแล้ว กลับไปใช้ฉากห้องเรียนการ์ตูน", "");
+  }
+
+  async function startCamera() {
+    if (cameraOn) {
+      stopCamera();
+      return;
+    }
+    if (camBusy) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      updateCamUI("อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับกล้อง เล่นต่อด้วยฉากห้องเรียนการ์ตูนได้เลย!", "error");
+      return;
+    }
+    const req = ++camReq;
+    camBusy = true;
+    try {
+      updateCamUI("กำลังขออนุญาตเปิดกล้องหลัง...", "");
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      if (req !== camReq) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      cameraStream = stream;
+      videoEl.srcObject = stream;
+      await videoEl.play();
+      if (req !== camReq) return;
+      camBusy = false;
+      videoEl.classList.add("active");
+      cameraOn = true;
+      updateCamUI("เปิดกล้องหลังแล้ว! (ใช้เป็นฉากหลังเท่านั้น ไม่ได้วัดขนาดจริง ไม่บันทึกภาพ)", "ok");
+    } catch (_) {
+      if (req !== camReq) return;
+      stopCamera("เปิดกล้องไม่ได้หรือไม่ได้รับอนุญาต เล่นต่อด้วยฉากห้องเรียนการ์ตูนได้ทันที!");
+      camStatusEl.className = "cam-status error";
+    }
+  }
+
+  // Ensure camera LED always turns off when leaving page
+  window.addEventListener("pagehide", function () {
+    if (cameraOn || camBusy) stopCamera();
+  });
+  window.addEventListener("beforeunload", function () {
+    if (cameraOn || camBusy) stopCamera();
+  });
+
+  /* ---------------------------------------------------------
+     6) HINT VISUAL SVG BUILDER
+     --------------------------------------------------------- */
+  function buildHintSvg(q) {
+    if (q.hintType === "cm_to_mm" || q.hintType === "mm_to_cm") {
+      return `
+        <svg viewBox="0 0 220 44" width="180" height="36" aria-hidden="true">
+          <rect x="4" y="6" width="212" height="32" rx="8" fill="#ffca28" stroke="#162447" stroke-width="3"/>
+          <text x="110" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#162447">1 ซม. = 10 มม.</text>
+        </svg>`;
+    }
+    if (q.hintType === "m_to_cm" || q.hintType === "cm_to_m") {
+      return `
+        <svg viewBox="0 0 220 44" width="180" height="36" aria-hidden="true">
+          <rect x="4" y="6" width="212" height="32" rx="8" fill="#7ed6f4" stroke="#162447" stroke-width="3"/>
+          <text x="110" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#162447">1 ม. = 100 ซม.</text>
+        </svg>`;
+    }
+    if (q.hintType === "mix_m_cm") {
+      const [m, rem] = q.hintNums;
+      return `
+        <svg viewBox="0 0 240 44" width="210" height="38" aria-hidden="true">
+          <rect x="4" y="6" width="142" height="32" rx="8" fill="#7ed6f4" stroke="#162447" stroke-width="3"/>
+          <text x="75" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">${m} ม. = ${m}×100</text>
+          <text x="157" y="28" text-anchor="middle" font-size="18" font-weight="900" fill="#162447">+</text>
+          <rect x="168" y="6" width="68" height="32" rx="8" fill="#ffca28" stroke="#162447" stroke-width="3"/>
+          <text x="202" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">${rem} ซม.</text>
+        </svg>`;
+    }
+    if (q.hintType === "mix_cm_mm") {
+      const [cm, rem] = q.hintNums;
+      return `
+        <svg viewBox="0 0 240 44" width="210" height="38" aria-hidden="true">
+          <rect x="4" y="6" width="142" height="32" rx="8" fill="#a8f0c6" stroke="#162447" stroke-width="3"/>
+          <text x="75" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">${cm} ซม. = ${cm}×10</text>
+          <text x="157" y="28" text-anchor="middle" font-size="18" font-weight="900" fill="#162447">+</text>
+          <rect x="168" y="6" width="68" height="32" rx="8" fill="#ffca28" stroke="#162447" stroke-width="3"/>
+          <text x="202" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">${rem} มม.</text>
+        </svg>`;
+    }
+    return `
+      <svg viewBox="0 0 220 44" width="180" height="36" aria-hidden="true">
+        <rect x="4" y="6" width="100" height="32" rx="8" fill="#ff9eb0" stroke="#162447" stroke-width="3"/>
+        <text x="54" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">① อันแรก</text>
+        <rect x="116" y="6" width="100" height="32" rx="8" fill="#8dc8ff" stroke="#162447" stroke-width="3"/>
+        <text x="166" y="27" text-anchor="middle" font-size="13" font-weight="800" fill="#162447">② อันที่สอง</text>
+      </svg>`;
+  }
+
+  /* ---------------------------------------------------------
+     7) GAME STATE & SCREEN CONTROLLER
+     --------------------------------------------------------- */
+  const state = {
+    currentStage: 1,
+    questions: [],
+    qIndex: 0,
+    starsEarned: 0,
+    hadWrongOnCurrent: false,
+    missedTopics: new Set(),
+    bestStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    locked: false,
+    nextTimer: 0
+  };
+
+  const screens = {
+    start: document.getElementById("startScreen"),
+    game: document.getElementById("gameScreen"),
+    summary: document.getElementById("summaryScreen")
+  };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(el => el.classList.remove("active"));
+    screens[name].classList.add("active");
+  }
+
+  function refreshBestBadges() {
+    for (let s = 1; s <= 5; s++) {
+      const el = document.getElementById("best-" + s);
+      if (el) el.textContent = `⭐ ${state.bestStars[s]}/5`;
+    }
+  }
+
+  function spawnStarBurst(x, y) {
+    const layer = document.getElementById("fxLayer");
+    const icons = ["⭐", "🌟", "✨", "🎉"];
+    for (let i = 0; i < 12; i++) {
+      const sp = document.createElement("span");
+      sp.className = "fx-star";
+      sp.textContent = icons[i % icons.length];
+      const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.3);
+      const dist = 70 + Math.random() * 90;
+      sp.style.left = (x - 16) + "px";
+      sp.style.top = (y - 16) + "px";
+      sp.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+      layer.appendChild(sp);
+      setTimeout(() => sp.remove(), 950);
+    }
+  }
+
+  function startStage(stageNum) {
+    ensureAudio();
+    sfxClick();
+    state.currentStage = stageNum;
+    state.questions = generateStageQuestions(stageNum);
+    state.qIndex = 0;
+    state.starsEarned = 0;
+    state.missedTopics = new Set();
+    state.locked = false;
+    showScreen("game");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = state.questions[state.qIndex];
+    state.hadWrongOnCurrent = false;
+    state.locked = false;
+
+    document.getElementById("hudStage").textContent = `ด่าน ${state.currentStage} · ข้อ ${state.qIndex + 1}/5`;
+    document.getElementById("hudStars").textContent = `⭐ ${state.starsEarned} ดาว`;
+    document.getElementById("stageChip").textContent = STAGE_NAMES[state.currentStage];
+    document.getElementById("questionText").textContent = q.prompt;
+
+    const hintBar = document.getElementById("hintBar");
+    hintBar.className = "hint-bar";
+    document.getElementById("hintSvg").innerHTML = "";
+    document.getElementById("hintText").textContent = "";
+
+    // Floating object card(s)
+    const objStage = document.getElementById("objectStage");
+    objStage.innerHTML = "";
+    q.objects.forEach((obj, idx) => {
+      if (idx === 1) {
+        const vs = document.createElement("div");
+        vs.className = "vs-badge";
+        vs.textContent = "กับ";
+        objStage.appendChild(vs);
+      }
+      const card = document.createElement("div");
+      card.className = "ar-object-card" + (idx === 1 ? " second" : "");
+      card.innerHTML = `
+        <div class="ar-emoji" aria-hidden="true">${obj.emoji}</div>
+        <div class="ar-label-col">
+          <div class="ar-obj-name">${obj.tag ? obj.tag + " · " : ""}${obj.name}</div>
+          <div class="ar-obj-len">${obj.lenText}</div>
+        </div>
+      `;
+      objStage.appendChild(card);
+    });
+
+    // Floating balloons
+    const arena = document.getElementById("balloonArena");
+    arena.innerHTML = "";
+    q.choices.forEach((choice, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "balloon-wrap";
+      wrap.style.setProperty("--float-dur", `${(3.8 + idx * 0.45).toFixed(2)}s`);
+      wrap.style.setProperty("--float-delay", `${(idx * 0.35).toFixed(2)}s`);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `balloon-btn balloon-c${idx % 4}`;
+      btn.textContent = choice.label;
+      btn.addEventListener("click", function () {
+        handleChoice(choice, wrap, btn, q);
+      });
+
+      const str = document.createElement("div");
+      str.className = "balloon-string";
+      wrap.appendChild(btn);
+      wrap.appendChild(str);
+      arena.appendChild(wrap);
+    });
+  }
+
+  function handleChoice(choice, wrap, btn, q) {
+    if (state.locked) return;
+    ensureAudio();
+
+    const hintBar = document.getElementById("hintBar");
+    const hintSvg = document.getElementById("hintSvg");
+    const hintText = document.getElementById("hintText");
+
+    if (choice.isCorrect) {
+      state.locked = true;
+      state.starsEarned += 1;
+      document.getElementById("hudStars").textContent = `⭐ ${state.starsEarned} ดาว`;
+
+      const rect = btn.getBoundingClientRect();
+      spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      wrap.classList.add("pop");
+      sfxPopCorrect();
+
+      hintBar.className = "hint-bar show success";
+      hintSvg.innerHTML = `<span style="font-size:32px;" aria-hidden="true">🌟</span>`;
+      hintText.textContent = `เก่งมาก! ได้ 1 ดาว (${choice.label})`;
+
+      state.nextTimer = setTimeout(() => {
+        if (state.qIndex + 1 < state.questions.length) {
+          state.qIndex += 1;
+          renderQuestion();
+        } else {
+          finishStage();
+        }
+      }, 1050);
+    } else {
+      state.hadWrongOnCurrent = true;
+      state.missedTopics.add(q.topic);
+      sfxWrongGentle();
+
+      wrap.classList.remove("shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("shake");
+      wrap.classList.add("tried");
+
+      hintBar.className = "hint-bar show";
+      hintSvg.innerHTML = buildHintSvg(q);
+      hintText.textContent = `ลองใหม่อีกครั้งนะ! คำใบ้: ${q.hintText}`;
+      hintBar.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+
+  function finishStage() {
+    sfxStageClear();
+    if (state.starsEarned > state.bestStars[state.currentStage]) {
+      state.bestStars[state.currentStage] = state.starsEarned;
+    }
+    refreshBestBadges();
+
+    // Turn off camera automatically when finishing the game (Stage 5)
+    if (state.currentStage === 5 && (cameraOn || camBusy)) {
+      stopCamera("จบครบ 5 ด่านแล้ว ปิดกล้องให้อัตโนมัติ");
+    }
+
+    const totalAll = Object.values(state.bestStars).reduce((a, b) => a + b, 0);
+    document.getElementById("summaryTitle").textContent =
+      Object.values(state.bestStars).every(Boolean) ? "🎉 ยินดีด้วย! จบครบทั้ง 5 ด่าน 🎉" : `🎉 จบด่าน ${state.currentStage} แล้ว!`;
+    document.getElementById("summaryStars").textContent = "⭐".repeat(state.starsEarned);
+    document.getElementById("summaryScoreText").textContent = `ได้ ${state.starsEarned} / 5 ดาว`;
+    document.getElementById("summaryTotalText").textContent = `ดาวสะสมรวมทุกด่าน: ${totalAll} / 25`;
+
+    const adviceEl = document.getElementById("summaryAdvice");
+    if (state.missedTopics.size === 0) {
+      adviceEl.innerHTML = "<b>เยี่ยมมาก!</b> ตอบถูกตั้งแต่ครั้งแรกทุกข้อเลย พร้อมลุยด่านต่อไปแล้ว!";
+    } else {
+      const items = Array.from(state.missedTopics).map(t => `• ${TOPIC_LABELS[t]}`).join("<br>");
+      adviceEl.innerHTML = `<b>เรื่องที่ควรฝึกเพิ่มเติม:</b><br>${items}`;
+    }
+
+    const nextBtn = document.getElementById("btnNextStage");
+    if (state.currentStage < 5) {
+      nextBtn.style.display = "inline-flex";
+      nextBtn.textContent = `➡️ ไปด่าน ${state.currentStage + 1}`;
+    } else {
+      nextBtn.style.display = "none";
+    }
+
+    showScreen("summary");
+  }
+
+  function exitToHome() {
+    clearTimeout(state.nextTimer);
+    sfxClick();
+    if (cameraOn || camBusy) {
+      stopCamera("ปิดกล้องเรียบร้อยแล้ว กลับไปใช้ฉากห้องเรียนการ์ตูน");
+    }
+    refreshBestBadges();
+    showScreen("start");
+  }
+
+  /* ---------------------------------------------------------
+     8) SOUND TOGGLE & MODAL CONTROLS
+     --------------------------------------------------------- */
+  const btnSoundStart = document.getElementById("btnToggleSoundStart");
+  const btnSoundGame = document.getElementById("btnToggleSoundGame");
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    btnSoundStart.textContent = soundEnabled ? "🔊 เสียง: เปิด" : "🔇 เสียง: ปิด";
+    btnSoundGame.innerHTML = soundEnabled ? '🔊 <span class="lb">เสียง</span>' : '🔇 <span class="lb">ปิด</span>';
+    if (soundEnabled) {
+      ensureAudio();
+      sfxClick();
+    }
+  }
+
+  const tableModal = document.getElementById("tableModal");
+  function openTable() {
+    sfxClick();
+    tableModal.classList.add("open");
+  }
+  function closeTable() {
+    sfxClick();
+    tableModal.classList.remove("open");
+  }
+
+  /* ---------------------------------------------------------
+     9) WIRE EVENTS
+     --------------------------------------------------------- */
+  btnToggleCamStart.addEventListener("click", startCamera);
+  btnToggleCamGame.addEventListener("click", startCamera);
+  btnSoundStart.addEventListener("click", toggleSound);
+  btnSoundGame.addEventListener("click", toggleSound);
+
+  document.getElementById("btnOpenTableStart").addEventListener("click", openTable);
+  document.getElementById("btnOpenTableGame").addEventListener("click", openTable);
+  document.getElementById("btnOpenTableSummary").addEventListener("click", openTable);
+  document.getElementById("btnCloseTable").addEventListener("click", closeTable);
+  tableModal.addEventListener("click", function (e) {
+    if (e.target === tableModal) closeTable();
+  });
+
+  document.getElementById("btnExitGame").addEventListener("click", exitToHome);
+  document.getElementById("btnHomeSummary").addEventListener("click", exitToHome);
+  document.getElementById("btnReplayStage").addEventListener("click", function () {
+    startStage(state.currentStage);
+  });
+  document.getElementById("btnNextStage").addEventListener("click", function () {
+    if (state.currentStage < 5) startStage(state.currentStage + 1);
+  });
+
+  document.querySelectorAll("[data-stage]").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const stageNum = Number(btn.getAttribute("data-stage"));
+      startStage(stageNum);
+    });
+  });
+
+  refreshBestBadges();
+})();
+</script>
+</body>
+</html>

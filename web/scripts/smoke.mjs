@@ -760,6 +760,9 @@ r = await owner.call(`admin/students/${student.id}/pin`, {});
 check("PIN reset revokes existing student session", (await kid.call("play/home")).status === 401);
 check("PIN ใหม่ใช้ได้ PIN เก่าใช้ไม่ได้", (await new Client().call("auth/student", { code: creds.studentCode, pin: r.data.pin })).status === 200 && (r.data.pin === creds.pin || (await new Client().call("auth/student", { code: creds.studentCode, pin: creds.pin })).status === 401));
 
+const camera = async (path) => (await fetch(BASE + path)).headers.get("permissions-policy")?.match(/camera=\([^)]*\)/)?.[0];
+check("กล้องเปิดได้เฉพาะหน้าเกม AR", (await camera("/coding/units/index.html")) === "camera=(self)" && (await camera("/coding/a1/index.html")) === "camera=()" && (await camera("/play/projects")) === "camera=()");
+
 console.log(`\n${passed} ผ่าน, ${failures.length} ไม่ผ่าน`);
 if (failures.length) {
   console.log(failures.map((f) => ` - ${f}`).join("\n"));
