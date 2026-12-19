@@ -94,11 +94,11 @@ export default function CodingPage() {
         </section>
       ))}
 
-      <section aria-label="ลองเล่นเกม" className="rounded-3xl bg-white p-5 text-center shadow-md">
-        <h2 className="text-xl font-bold">🎮 ลองเล่นเกมหุ่นยนต์หาดาว</h2>
-        <p className="mt-1 text-gray-700">เกมประกอบคอร์ส A1 เด็ก ๆ ลองเล่นที่บ้านได้เลย</p>
+      <section id="games" aria-label="เกมฟรี" className="scroll-mt-4 rounded-3xl bg-white p-5 text-center shadow-md">
+        <h2 className="text-xl font-bold">🎮 เกมฟรี เล่นได้เลย</h2>
+        <p className="mt-1 text-gray-700">ไม่ต้องล็อกอิน เล่นบนมือถือ แท็บเล็ต หรือคอมก็ได้</p>
         <a href="/coding/a1/index.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
-          เล่นเกมเลย →
+          🤖 เกมหุ่นยนต์หาดาว →
         </a>
         <a href="/coding/a1/quiz.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
           🧠 เกมฝึกคิดลูกศร 13 แบบ →

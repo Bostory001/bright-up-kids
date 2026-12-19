@@ -172,12 +172,15 @@ export default function Home() {
               สถาบันเรียนพิเศษ {GRADE_SPAN} ที่บางพลี เรียนกับครูตัวจริงที่สาขา แล้วฝึกต่อที่บ้านด้วยแบบฝึกหัดออนไลน์ที่รู้ว่าน้องอยู่ตรงไหน
               พาไปต่อทีละก้าว โดยมีครูและผู้ปกครองอยู่ข้าง ๆ
             </p>
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
               <Link href="/trial" className="buk-cta flex min-h-16 items-center justify-center gap-3 rounded-[20px] bg-gradient-to-b from-[#ffd84d] to-[#e7b90c] px-9 py-5 text-xl font-bold ring-2 ring-[#202522] transition active:scale-95 sm:text-2xl">
                 <span aria-hidden>🎁</span> ทดลองเรียนฟรี <span className="buk-cta-arrow" aria-hidden>→</span>
               </Link>
               <Link href="/pretest" className="flex min-h-16 items-center justify-center rounded-[20px] bg-white px-7 py-5 text-center text-lg font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 active:scale-95">
                 วัดระดับฟรี
+              </Link>
+              <Link href="/coding#games" className="flex min-h-16 items-center justify-center rounded-[20px] bg-white px-7 py-5 text-center text-lg font-semibold ring-1 ring-black/10 transition hover:-translate-y-0.5 active:scale-95">
+                🎮 เกมฟรี
               </Link>
             </div>
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
