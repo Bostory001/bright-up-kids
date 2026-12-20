@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>พอร์ตของกัปตันปลาหมึก (ตัวอย่าง ป.3)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#0b2b45;--paper:#fffaf0;--sun:#ffc93c;--coral:#ff7a59;--deep:#06304f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:Mali,"Leelawadee UI",Tahoma,sans-serif;font-size:19px;line-height:1.6;color:#fff;overflow-x:hidden;
+  background:linear-gradient(#d9f4fb 0,#8fdcee 520px,#0f7ba3 900px,#0a5580 45%,#063459 70%,#031a33)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.1rem,8vw,3.6rem);line-height:1.2}
+h2{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.3}
+h3{font-size:1.4rem}
+button{font:inherit;font-weight:700;min-height:64px;border:0;border-radius:18px;cursor:pointer;color:var(--ink);background:var(--sun);padding:8px 18px}
+button:active{transform:scale(.96)}
+:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+main{max-width:980px;margin:auto;padding:0 20px}
+section{padding:28px 0}
+
+/* แถบความลึก */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:6px 16px;background:var(--deep)}
+.track{position:relative;flex:1;height:8px;border-radius:9px;background:#2b6a8f;margin-right:36px}
+.track svg{position:absolute;top:-20px;left:var(--p,0%);width:52px;height:44px;margin-left:-8px}
+.bar output{font-weight:700;min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums}
+.bar button{min-height:64px;background:#fff;font-size:1rem;white-space:nowrap}
+.note{background:var(--sun);color:var(--ink);text-align:center;font-weight:600;font-size:1rem;padding:6px 16px}
+
+/* เปิดหน้า */
+.hero{display:grid;gap:10px;align-items:center;color:var(--ink);min-height:560px;padding-top:36px}
+.hero p{font-size:1.2rem;max-width:30em;margin-top:10px}
+.sub,.chest svg{overflow:visible}
+.sub{width:min(100%,430px);justify-self:center;animation:bob 4s ease-in-out infinite alternate}
+.prop{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
+.eyes{animation:look 5s ease-in-out infinite}
+.hand{transform-box:fill-box;transform-origin:50% 100%;animation:wave 1s ease-in-out infinite alternate}
+@media(min-width:760px){.hero{grid-template-columns:1.1fr 1fr}}
+
+/* ปลาว่ายผ่าน */
+.lane{position:relative;height:120px;overflow:hidden}
+.lane button{position:absolute;top:14px;left:0;min-width:96px;height:88px;padding:0;background:none;animation:swim var(--t,16s) linear infinite}
+.lane button.back{animation-name:swimback}
+.lane svg{display:block;height:74px;margin:auto;animation:bob 1.6s ease-in-out infinite alternate}
+.lane .flip svg{animation:roll .7s ease-out}
+.tail{transform-box:fill-box;transform-origin:100% 50%;animation:tail .45s ease-in-out infinite alternate}
+.say{position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:12px;padding:0 10px;font-size:1rem;white-space:nowrap}
+
+/* ของที่ชอบ */
+.likes{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+.likes li{flex:1 1 190px;background:var(--paper);color:var(--ink);border-radius:50px;padding:14px 22px;display:flex;align-items:center;gap:14px;font-weight:600;animation:bob 3s ease-in-out infinite alternate}
+.likes li:nth-child(2){animation-delay:-1s}.likes li:nth-child(3){animation-delay:-2s}
+.likes span{font-size:2.3rem;line-height:1}
+
+/* ผลงาน */
+.work{background:var(--paper);color:var(--ink);border-radius:26px;padding:22px;margin-top:22px;display:grid;gap:18px}
+@media(min-width:760px){.work{grid-template-columns:1fr 1.15fr;padding:30px;gap:30px}.work:nth-of-type(even) .play{order:-1}}
+.work dl{margin:12px 0 0}.work dt{font-weight:700;color:#b23a1b;margin-top:8px}.work dd{margin:0}
+.play{background:#cdeff8;border-radius:20px;padding:16px;text-align:center;min-height:330px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;overflow:hidden}
+.msg{min-height:1.7em;font-weight:700}
+.q{font-size:2.3rem;font-weight:700;line-height:1.2}
+.pops{display:grid;grid-template-columns:repeat(2,96px);gap:12px;justify-content:center;justify-items:center}
+.pops button{width:84px;height:84px;border-radius:50%;padding:0;font-size:1.6rem;border:3px solid #0f7ba3;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#e9fbff 14%,#9fe0f2);animation:bob 1.8s ease-in-out infinite alternate}
+.pops button:nth-child(even){animation-delay:-.9s}
+.pops button.pop{animation:pop .4s ease-out forwards}
+.pops button.no{opacity:.35}
+#flower{width:min(100%,230px);margin:auto;display:block}
+#flower path{animation:bloom .5s ease-out backwards}
+.turn{transform-origin:0 0;animation:spin 24s linear infinite}
+.step{display:flex;justify-content:center;align-items:center;gap:14px}.step button{width:72px;font-size:1.7rem}
+.tank{position:relative;height:170px;border:4px solid #0f7ba3;border-top:0;border-radius:0 0 18px 18px;overflow:hidden}
+.water{position:absolute;inset:50px -40px 0;background:#4db8d8;animation:slosh 2.4s ease-in-out infinite alternate}
+#thing{position:absolute;left:50%;top:0;font-size:44px;line-height:1;margin-left:-27px;z-index:1}
+#thing.float{animation:floaty 1.8s ease-in-out forwards}
+#thing.sink{animation:sink 1.6s ease-in forwards}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ก้นทะเล */
+.end{text-align:center;padding-bottom:0}
+.next{list-style:none;padding:0;margin:16px auto;max-width:560px;text-align:left}
+.next li{padding:10px 0;border-bottom:2px dashed #3d7ba0;font-size:1.15rem}
+.chest{background:none;width:240px;height:190px;padding:0;margin-top:40px}
+.lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
+.open .lid{transform:rotate(-32deg)}
+.gem{opacity:0;transition:.5s;transform:translateY(30px)}.open .gem{opacity:1;transform:none}
+.floor{display:block;width:100%;height:150px;margin-top:-10px}
+.weed{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
+.weed:nth-of-type(even){animation-delay:-1.5s}
+footer{background:#e2bd75;color:#3a2506;text-align:center;padding:14px 20px 26px;font-weight:600}
+footer a{color:inherit;display:inline-block;padding:14px}
+
+/* ฟองอากาศ */
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.bubbles i{position:absolute;bottom:-40px;border-radius:50%;border:2px solid #ffffffb0;background:#ffffff26;animation:rise linear infinite}
+
+@keyframes bob{from{translate:0 -7px}to{translate:0 8px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes look{0%,40%{transform:none}50%,70%{transform:translateX(7px)}80%,100%{transform:none}}
+@keyframes wave{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
+@keyframes swim{from{transform:translateX(-180px)}to{transform:translateX(105vw)}}
+@keyframes swimback{from{transform:translateX(105vw)}to{transform:translateX(-180px)}}
+@keyframes tail{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes rise{to{transform:translate(30px,-115vh)}}
+@keyframes sway{from{transform:skewX(-7deg)}to{transform:skewX(8deg)}}
+@keyframes pop{40%{transform:scale(1.35)}to{transform:scale(1.8);opacity:0}}
+@keyframes bloom{from{opacity:0;scale:.2}}
+@keyframes slosh{from{transform:translateX(-14px) rotate(-1.2deg)}to{transform:translateX(14px) rotate(1.2deg)}}
+@keyframes floaty{35%{transform:translateY(80px)}60%{transform:translateY(14px)}80%{transform:translateY(34px)}to{transform:translateY(26px)}}
+@keyframes sink{to{transform:translateY(118px) rotate(25deg)}}
+.still *{animation-play-state:paused!important}
+.still #thing,.still .pop,.still #flower path{animation-play-state:running!important}
+</style>
+</head>
+<body>
+<p class="note">ตัวอย่าง: กัปตันปลาหมึกเป็นตัวละครสมมติ ไม่ใช่นักเรียนจริง</p>
+<div class="bar">
+  <div class="track" aria-hidden="true"><svg viewBox="0 0 60 50"><path d="M28 8h8v8h-8z" fill="#ff7a59"/><ellipse cx="29" cy="29" rx="26" ry="15" fill="#ffc93c"/><circle cx="38" cy="28" r="7" fill="#d9f4fb" stroke="#0b2b45" stroke-width="3"/><circle cx="20" cy="28" r="5" fill="#d9f4fb" stroke="#0b2b45" stroke-width="3"/></svg></div>
+  <output id="depth">ลึก 0 ม.</output>
+  <button id="still" aria-pressed="false">หยุดขยับ</button>
+</div>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1 id="name"></h1>
+      <p id="intro"></p>
+      <p><b>เลื่อนลงไปดำน้ำดูผลงานกัน</b></p>
+    </div>
+    <svg class="sub" viewBox="0 0 430 330" role="img" aria-label="เรือดำน้ำสีเหลืองมีกัปตันปลาหมึกโบกมืออยู่ในหน้าต่าง">
+      <path d="M214 78V28h44" fill="none" stroke="#0b2b45" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M160 74h110l14 46H146z" fill="#ff7a59"/>
+      <g class="prop"><ellipse cx="34" cy="164" rx="11" ry="27" fill="#0b2b45"/><ellipse cx="34" cy="222" rx="11" ry="27" fill="#0b2b45"/><circle cx="34" cy="193" r="9" fill="#ff7a59"/></g>
+      <path d="M48 193 100 150v86z" fill="#e0a500"/>
+      <rect x="78" y="106" width="330" height="178" rx="89" fill="#ffc93c"/>
+      <path d="M98 238a89 89 0 0 0 69 46h152a89 89 0 0 0 69-46z" fill="#e0a500"/>
+      <circle cx="304" cy="186" r="66" fill="#0b2b45"/><circle cx="304" cy="186" r="54" fill="#d9f4fb"/>
+      <clipPath id="w"><circle cx="304" cy="186" r="54"/></clipPath>
+      <g clip-path="url(#w)">
+        <path d="M262 250v-52a42 46 0 0 1 84 0v52z" fill="#b76be0"/>
+        <path d="M262 162q42-30 84 0l-6 10q-36-18-72 0z" fill="#fff"/><path d="M276 148q28-16 56 0v10q-28-12-56 0z" fill="#0b2b45"/>
+        <circle cx="289" cy="192" r="12" fill="#fff"/><circle cx="321" cy="192" r="12" fill="#fff"/>
+        <g class="eyes"><circle cx="287" cy="193" r="6" fill="#0b2b45"/><circle cx="319" cy="193" r="6" fill="#0b2b45"/></g>
+        <path d="M293 213q12 12 24 0" fill="none" stroke="#0b2b45" stroke-width="5" stroke-linecap="round"/>
+        <path class="hand" d="M322 246q26-12 16-44" fill="none" stroke="#8f3fc2" stroke-width="15" stroke-linecap="round"/>
+      </g>
+      <circle cx="184" cy="186" r="32" fill="#0b2b45"/><circle cx="184" cy="186" r="23" fill="#d9f4fb"/>
+      <path d="M170 180q8-12 20-12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+  </section>
+</main>
+
+<div class="lane"><button aria-label="ทักทายปลาส้ม"><svg viewBox="0 0 120 74"><path class="tail" d="M34 37 4 12v50z" fill="#e0552f"/><ellipse cx="70" cy="37" rx="44" ry="28" fill="#ff7a59"/><path d="M62 10q14 27 0 54h12q14-27 0-54z" fill="#fff"/><circle cx="95" cy="30" r="7" fill="#fff"/><circle cx="97" cy="30" r="4" fill="#0b2b45"/></svg></button></div>
+
+<main>
+  <section><h2>เรื่องของฉัน</h2><ul class="likes" id="likes"></ul></section>
+</main>
+
+<div class="lane"><button class="back" style="--t:24s" aria-label="ทักทายเต่า"><svg viewBox="0 0 150 80"><path class="tail" d="M64 58q-6 22-26 20l8-26z" fill="#5f9e3f"/><path d="M112 56q8 18 26 16l-10-24z" fill="#5f9e3f"/><circle cx="24" cy="40" r="18" fill="#7fc257"/><circle cx="18" cy="35" r="4" fill="#0b2b45"/><path d="M36 56a48 44 0 0 1 96 0z" fill="#2f7d5b"/><path d="M62 54l10-26h22l10 26z" fill="#57a97f"/></svg></button></div>
+
+<main>
+  <section>
+    <h2>ผลงานของฉัน ลองเล่นได้ทุกชิ้น</h2>
+
+    <article class="work">
+      <div>
+        <h3>เกมฟองสูตรคูณ</h3>
+        <dl><dt>ฉันทำอะไร</dt><dd>เกมแตะฟองที่มีคำตอบถูก ไว้ซ้อมแม่ 2 ถึงแม่ 5</dd>
+        <dt>ติดตรงไหน</dt><dd>บางทีมีฟองเลขซ้ำกัน 2 ฟอง</dd>
+        <dt>แก้ยังไง</dt><dd>ให้โค้ดเช็กก่อนว่าเลขนี้มีแล้วหรือยัง ถ้ามีแล้วให้สุ่มใหม่</dd></dl>
+      </div>
+      <div class="play"><p>แตะถูกแล้ว <b id="score">0</b> ฟอง</p><p class="q" id="q"></p><div class="pops" id="pops"></div><p class="msg" id="gmsg" role="status"></p></div>
+    </article>
+
+    <article class="work">
+      <div>
+        <h3>ดอกไม้จากการทำซ้ำ</h3>
+        <dl><dt>ฉันทำอะไร</dt><dd>สั่งให้คอมวาดกลีบเดียว แล้วหมุน แล้ววาดซ้ำจนครบรอบ</dd>
+        <dt>ติดตรงไหน</dt><dd>ตอนแรกกลีบไม่ครบวง มีช่องโหว่</dd>
+        <dt>แก้ยังไง</dt><dd>หนึ่งรอบมี 360 องศา เลยเอา 360 หารด้วยจำนวนกลีบ</dd></dl>
+      </div>
+      <div class="play"><svg id="flower" viewBox="-110 -110 220 220" role="img" aria-label="ดอกไม้ที่วาดด้วยโค้ด"></svg>
+        <div class="step"><button id="less" aria-label="ลดกลีบ">−</button><b id="petals" aria-live="polite"></b><button id="more" aria-label="เพิ่มกลีบ">+</button></div><p id="turn"></p></div>
+    </article>
+
+    <article class="work">
+      <div>
+        <h3>ลอยหรือจม</h3>
+        <dl><dt>ฉันทำอะไร</dt><dd>ทายก่อนว่าของจะลอยหรือจม แล้วหย่อนลงน้ำดู</dd>
+        <dt>ติดตรงไหน</dt><dd>คิดว่าของเล็กต้องลอย แต่กุญแจเล็กนิดเดียวกลับจม</dd>
+        <dt>ได้รู้อะไร</dt><dd>ขนาดอย่างเดียวบอกไม่ได้ ต้องดูว่าหนักแค่ไหนเมื่อเทียบกับขนาดด้วย</dd></dl>
+      </div>
+      <div class="play"><p class="msg" id="smsg" role="status"></p><div class="tank"><span id="thing"></span><div class="water"></div></div>
+        <div class="two" id="guess"><button data-g="float">ลอย</button><button data-g="sink">จม</button></div><button id="again" hidden>ลองชิ้นต่อไป</button></div>
+    </article>
+  </section>
+</main>
+
+<div class="lane"><button style="--t:28s" aria-label="ทักทายวาฬ"><svg viewBox="0 0 190 90"><path class="tail" d="M42 46Q14 44 4 16q22-2 30 12Q36 8 54 6q4 24-12 40z" fill="#7fb4dd"/><path d="M34 46q30-34 88-34 62 0 64 40-10 34-74 34Q56 86 34 46z" fill="#7fb4dd"/><path d="M92 85q60 4 92-26-30 10-74 6z" fill="#e7f3fb"/><circle cx="152" cy="44" r="5" fill="#0b2b45"/></svg></button></div>
+
+<main>
+  <section class="end">
+    <h2>ถึงก้นทะเลแล้ว! เรื่องที่อยากทำต่อ</h2>
+    <ul class="next" id="next"></ul>
+    <p id="cmsg" role="status">มีหีบสมบัติซ่อนอยู่ แตะดูสิ</p>
+    <button class="chest" id="chest" aria-label="เปิดหีบสมบัติ"><svg viewBox="0 0 240 190" width="240" height="190">
+      <g class="gem"><circle cx="92" cy="72" r="18" fill="#ffc93c"/><path d="m122 34 20 22-20 28-20-28z" fill="#6fe0ee"/><circle cx="152" cy="74" r="18" fill="#ffc93c"/><path d="m174 46 14 16-14 20-14-20z" fill="#ff7a59"/></g>
+      <path class="lid" d="M40 100V78q0-34 36-34h88q36 0 36 34v22z" fill="#a65b2a"/>
+      <path d="M40 96h160v78q0 8-8 8H48q-8 0-8-8z" fill="#8a4720"/><path d="M62 96h14v86H62zM164 96h14v86h-14z" fill="#ffc93c"/><rect x="104" y="88" width="32" height="36" rx="6" fill="#ffc93c"/><circle cx="120" cy="104" r="6" fill="#3a2506"/></svg></button>
+  </section>
+</main>
+<svg class="floor" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="none" stroke-linecap="round" stroke-width="16"><path class="weed" d="M470 150q-30-40 0-70t0-60" stroke="#3fa67a"/><path class="weed" d="M505 150q26-30 0-56t6-44" stroke="#57c492"/><path class="weed" d="M700 150q-26-36 0-64t-4-56" stroke="#57c492"/><path class="weed" d="M738 150q28-26 2-50t4-36" stroke="#3fa67a"/><path class="weed" d="M120 150q-30-40 0-70t0-60" stroke="#57c492"/><path class="weed" d="M1060 150q-30-40 0-70t0-60" stroke="#3fa67a"/></g>
+  <path d="M0 122q150-34 300-10t300 0 300 0 300 4v34H0z" fill="#e2bd75"/></svg>
+<footer>ขอบคุณที่มาดำน้ำด้วยกัน<span id="back"></span></footer>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<script>
+// ===== แก้ตรงนี้ได้เลย (ใช้นามแฝง ห้ามใส่ชื่อจริง/โรงเรียน/รูปหน้า) =====
+const ME = {
+  name: "กัปตันปลาหมึก",
+  intro: "สวัสดี! ฉันอยู่ ป.3 ชอบทะเล ชอบเลข และชอบสั่งให้คอมทำตามที่คิด",
+  likes: [["🐙", "ปลาหมึก เพราะมีหัวใจ 3 ดวง"], ["🎨", "วาดรูปสัตว์ทะเล"], ["🧩", "ต่อจิ๊กซอว์กับน้อง"]],
+  tables: [2, 3, 4, 5],
+  next: ["ทำเกมหารเลขให้เพื่อนเล่น", "วาดปลาด้วยโค้ดให้ครบ 10 แบบ", "ทดลองว่าไข่ลอยในน้ำเกลือได้ไหม"],
+  secret: "สมบัติของฉันคือ ลองผิดกี่ครั้งก็ได้ แล้วค่อยแก้!",
+};
+// ====================================================================
+const $ = (id) => document.getElementById(id);
+const rand = (n) => Math.floor(Math.random() * n);
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+
+$("name").textContent = ME.name;
+$("intro").textContent = ME.intro;
+$("likes").append(...ME.likes.map(([e, t]) => { const li = make("li", ""); li.append(make("span", e), t); return li; }));
+$("next").append(...ME.next.map((t) => make("li", t)));
+if (location.protocol.startsWith("http")) { const a = make("a", "ดูวิชาโค้ดดิ้งและเกมฟรี"); a.href = "/coding"; $("back").append(document.createElement("br"), a); }
+
+// ขยับ/หยุด
+const still = (on) => { document.body.classList.toggle("still", on); $("still").setAttribute("aria-pressed", on); $("still").textContent = on ? "ขยับต่อ" : "หยุดขยับ"; };
+$("still").onclick = () => still(!document.body.classList.contains("still"));
+still(matchMedia("(prefers-reduced-motion: reduce)").matches);
+for (let i = 0; i < 14; i++) {
+  const b = document.createElement("i"), s = 8 + rand(22);
+  b.style.cssText = `left:${rand(100)}%;width:${s}px;height:${s}px;animation-duration:${9 + rand(10)}s;animation-delay:-${rand(18)}s`;
+  $("bubbles").append(b);
+}
+
+// ความลึก
+const dive = () => {
+  const p = Math.min(1, Math.max(0, scrollY / (document.documentElement.scrollHeight - innerHeight || 1)));
+  document.querySelector(".track").style.setProperty("--p", p * 100 + "%");
+  $("depth").textContent = `ลึก ${Math.round(p * 100)} ม.`;
+};
+addEventListener("scroll", dive, { passive: true }); addEventListener("resize", dive); dive();
+
+// แตะปลา
+document.querySelectorAll(".lane button").forEach((b) => b.onclick = () => {
+  if (b.classList.contains("flip")) return;
+  const s = make("span", "บุ๋ง!"); s.className = "say"; b.append(s); b.classList.add("flip");
+  setTimeout(() => { s.remove(); b.classList.remove("flip"); }, 900);
+});
+
+// เกมฟองสูตรคูณ
+let score = 0;
+function ask() {
+  const a = ME.tables[rand(ME.tables.length)], b = 1 + rand(12), ans = a * b, nums = new Set([ans]);
+  while (nums.size < 4) nums.add(Math.max(1, ans + rand(13) - 6));
+  $("q").textContent = `${a} × ${b} = ?`;
+  let done = false;
+  $("pops").replaceChildren(...[...nums].sort((x, y) => x - y).map((n) => {
+    const btn = make("button", n);
+    btn.onclick = () => {
+      if (done) return;
+      if (n !== ans) { btn.classList.add("no"); btn.disabled = true; $("gmsg").textContent = `ยังไม่ใช่ ${n} ลองฟองอื่นดู`; return; }
+      done = true; btn.classList.add("pop"); $("score").textContent = ++score; $("gmsg").textContent = `ป๊อป! ${a} × ${b} = ${ans}`;
+      setTimeout(ask, 900);
+    };
+    return btn;
+  }));
+}
+ask();
+
+// ดอกไม้
+const PETALS = [3, 4, 5, 6, 8, 9, 10, 12]; let pi = 3;
+function flower() {
+  const n = PETALS[pi], deg = 360 / n, colors = ["#ff7a59", "#ffc93c", "#b76be0"];
+  let s = '<g class="turn">';
+  for (let i = 0; i < n; i++) s += `<g transform="rotate(${i * deg})"><path d="M0 0C-34-40-26-98 0-100 26-98 34-40 0 0z" fill="${colors[i % 3]}" fill-opacity=".85" stroke="#0b2b45" stroke-width="2" style="animation-delay:${i * 60}ms"/></g>`;
+  $("flower").innerHTML = s + '<circle r="17" fill="#0b2b45"/></g>';
+  $("petals").textContent = `${n} กลีบ`; $("turn").textContent = `360 ÷ ${n} = หมุนทีละ ${deg} องศา`;
+  $("less").disabled = pi === 0; $("more").disabled = pi === PETALS.length - 1;
+}
+$("less").onclick = () => { if (pi) pi--; flower(); };
+$("more").onclick = () => { if (pi < PETALS.length - 1) pi++; flower(); };
+flower();
+
+// ลอยหรือจม
+const THINGS = [["🔑", "กุญแจ", "sink"], ["🍎", "แอปเปิล", "float"], ["🥄", "ช้อนโลหะ", "sink"], ["🍋", "เลมอน", "float"]]; let ti = 0;
+function load() {
+  $("thing").className = ""; $("thing").textContent = THINGS[ti][0];
+  $("smsg").textContent = `${THINGS[ti][1]}จะลอยหรือจม?`; $("guess").hidden = false; $("guess").style.display = ""; $("again").hidden = true;
+}
+document.querySelectorAll("#guess button").forEach((b) => b.onclick = () => {
+  const [, name, real] = THINGS[ti]; $("thing").className = real;
+  $("smsg").textContent = `${b.dataset.g === real ? "ทายถูก!" : "ผิดคาด!"} ${name}${real === "float" ? "ลอย" : "จม"}`;
+  $("guess").style.display = "none"; $("again").hidden = false;
+});
+$("again").onclick = () => { ti = (ti + 1) % THINGS.length; load(); };
+load();
+
+$("chest").onclick = () => { const on = $("chest").classList.toggle("open"); $("cmsg").textContent = on ? ME.secret : "มีหีบสมบัติซ่อนอยู่ แตะดูสิ"; };
+</script>
+</body>
+</html>

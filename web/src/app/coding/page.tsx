@@ -108,6 +108,14 @@ export default function CodingPage() {
         </a>
       </section>
 
+      <section aria-label="ตัวอย่างพอร์ต" className="rounded-3xl bg-white p-5 text-center shadow-md">
+        <h2 className="text-xl font-bold">🎨 พอร์ตของเด็กหน้าตาเป็นแบบไหน</h2>
+        <p className="mt-1 text-gray-700">ตัวอย่างจากตัวละครสมมติ ป.3 มีผลงานให้ลองเล่น 3 ชิ้น</p>
+        <a href="/coding/portfolio/index.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
+          🐙 ดูพอร์ตตัวอย่าง ป.3 →
+        </a>
+      </section>
+
       <div className="rounded-3xl bg-amber-50 p-5 text-center">
         <p className="font-bold">สนใจ? ตอนนี้รับลงชื่อสนใจไว้ก่อน</p>
         <p className="mt-1 text-sm text-gray-700">ราคาและวันเปิดคอร์สจะแจ้งอีกครั้ง</p>
