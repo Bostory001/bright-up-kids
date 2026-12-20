@@ -33,13 +33,14 @@ export const MAX_HTML_BYTES = 700_000;
 
 // เว็บที่ AI ชอบเรียก CSS/JS สำเร็จรูป · นอกนั้นห้ามต่อเน็ตทั้งหมด (connect-src/form-action = none) โค้ดจึงส่งสิ่งที่คนพิมพ์ออกไปไหนไม่ได้
 const CDN = "https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com";
-const CSP = [
+// works = ไฟล์ผลงานใหญ่ (วิดีโอ/รูป) ที่วางไว้ใน public/works ของเว็บเราเอง
+const csp = (works: string) => [
   "default-src 'none'",
   `script-src 'unsafe-inline' 'unsafe-eval' ${CDN}`,
   `style-src 'unsafe-inline' ${CDN} https://fonts.googleapis.com`,
   `font-src data: https://fonts.gstatic.com ${CDN}`,
-  "img-src data: blob:",
-  "media-src data: blob:",
+  `img-src data: blob: ${works}`,
+  `media-src data: blob: ${works}`,
   "form-action 'none'",
   "base-uri 'none'",
 ].join("; ");
@@ -49,5 +50,5 @@ const SHIM = `<script>["localStorage","sessionStorage"].forEach(function(k){var 
 
 /** ใส่กติกาความปลอดภัยไว้หน้าโค้ดของเด็ก — ต้องแสดงใน iframe sandbox (components/HtmlFrame.tsx) เท่านั้น */
 export function sandboxedHtml(html: string): string {
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${CSP}">${SHIM}${html}`;
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${csp(`${window.location.origin}/works/`)}">${SHIM}${html}`;
 }

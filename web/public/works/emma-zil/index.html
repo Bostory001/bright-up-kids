@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Emma Zil EP.1 Chicken Rice Chaos!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Mali,"Leelawadee UI",Tahoma,sans-serif;font-size:19px;line-height:1.6;color:#14213d;background:#8ccbf7}
+main{max-width:1080px;margin:auto;padding:28px 20px 48px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.2}
+h1 span{background:linear-gradient(transparent 45%,#ffe55c 45% 92%,transparent 92%)}
+h2{font-size:1.7rem;margin:40px 0 12px}
+.top{display:grid;gap:26px;align-items:center}
+@media(min-width:800px){.top{grid-template-columns:1fr 380px}}
+video{display:block;width:100%;max-width:380px;aspect-ratio:9/16;margin:auto;border-radius:24px;background:#14213d}
+.top p{margin-top:14px;max-width:32em}
+.hair{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.hair li{background:#fff;border-radius:99px;padding:8px 18px 8px 10px;font-weight:600;display:flex;align-items:center;gap:10px}
+.hair i{width:30px;height:30px;border-radius:50%}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.board img,.sheet{display:block;width:100%;height:auto;border-radius:16px;background:#fff}
+.board a:focus-visible{outline:4px solid #14213d;outline-offset:3px;border-radius:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Emma Zil EP.1<br><span>Chicken Rice Chaos!</span></h1>
+      <p>การ์ตูนสั้น 78 วินาที เรื่องของเอ็มม่าที่แวะกินข้าวมันไก่ แล้วโดน<span style="white-space:nowrap">ลุงแซ่บ</span>แกล้งจนจานลอย</p>
+      <p>สีผมของเอ็มม่าเปลี่ยนตามอารมณ์</p>
+      <ul class="hair"><li><i style="background:#5b9be0"></i>ปกติ</li><li><i style="background:#f9cf2f"></i>มีความสุข</li><li><i style="background:#d62828"></i>โกรธ</li></ul>
+    </div>
+    <video controls playsinline preload="metadata" poster="poster.jpg" src="final-v2.mp4" aria-label="วิดีโอ Emma Zil EP.1"></video>
+  </div>
+  <h2>สตอรี่บอร์ด 8 ฉาก</h2>
+  <div class="board" id="board"></div>
+  <h2>ออกแบบตัวละคร</h2>
+  <img class="sheet" src="character.webp" alt="ภาพออกแบบตัวละครเอ็มม่า มุมหน้า ข้าง หลัง และสีหน้าต่าง ๆ" loading="lazy">
+</main>
+<script>
+const SCENES = ["Lunch time!", "Extra chicken, please!", "Chicken rice shower!", "Seeing red!", "How did that fit?", "Confetti chaos!", "Just a little shrug!", "One more plate?"];
+document.getElementById("board").innerHTML = SCENES.map((t, i) => `<a href="storyboard-${i + 1}.webp"><img src="storyboard-${i + 1}.webp" alt="สตอรี่บอร์ดฉาก ${i + 1}: ${t}" loading="lazy"></a>`).join("");
+</script>
+</body>
+</html>

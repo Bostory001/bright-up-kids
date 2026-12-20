@@ -763,6 +763,9 @@ check("PIN ใหม่ใช้ได้ PIN เก่าใช้ไม่ไ�
 const camera = async (path) => (await fetch(BASE + path)).headers.get("permissions-policy")?.match(/camera=\([^)]*\)/)?.[0];
 check("กล้องเปิดได้เฉพาะหน้าเกม AR", (await camera("/coding/units/index.html")) === "camera=(self)" && (await camera("/coding/a1/index.html")) === "camera=()" && (await camera("/play/projects")) === "camera=()");
 
+r = await fetch(BASE + "/works/emma-zil/final-v2.mp4", { headers: { Range: "bytes=0-1" } });
+check("วิดีโอผลงานขอทีละช่วงได้ (iPad ต้องใช้)", r.status === 206 && r.headers.get("content-type") === "video/mp4");
+
 console.log(`\n${passed} ผ่าน, ${failures.length} ไม่ผ่าน`);
 if (failures.length) {
   console.log(failures.map((f) => ` - ${f}`).join("\n"));
