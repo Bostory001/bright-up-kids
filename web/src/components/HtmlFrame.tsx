@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useLoad } from "@/lib/client/api";
 import { sandboxedHtml } from "@/lib/portfolio";
 
@@ -17,14 +17,33 @@ export function LoadedHtml({ path, title, className }: { path: string; title: st
   return <HtmlFrame html={data.html} title={title} className={className} />;
 }
 
+/** พรีวิวสดย่อส่วน ดูอย่างเดียว กดข้างในไม่ได้ (ไม่ให้ allow-modals: alert จะเด้งทั้งที่คนดูยังไม่ได้กดอะไร) */
+export function HtmlPreview({ path }: { path: string }) {
+  const { data } = useLoad<{ html: string }>(path);
+  if (!data) return null;
+  return (
+    <iframe
+      aria-hidden="true"
+      tabIndex={-1}
+      inert
+      srcDoc={sandboxedHtml(data.html)}
+      sandbox="allow-scripts"
+      referrerPolicy="no-referrer"
+      className="pointer-events-none absolute left-0 top-0 h-[133.34%] w-[133.34%] origin-top-left scale-75 border-0 bg-white"
+    />
+  );
+}
+
+const PLAY = "min-h-16 rounded-2xl bg-amber-500 px-4 text-lg font-bold text-gray-950";
+
 /** ปุ่มเปิดเต็มจอ — โหลดและรันโค้ดเมื่อกดเท่านั้น */
-export function PlayHtmlButton({ path, title }: { path: string; title: string }) {
+export function PlayHtmlButton({ path, title, className = PLAY, children = "▶ ลองเล่น" }: { path: string; title: string; className?: string; children?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => { setOpen(true); dialog.current?.showModal(); }} className="min-h-16 rounded-2xl bg-amber-500 px-4 text-lg font-bold text-gray-950">
-        ▶ ลองเล่น
+      <button type="button" onClick={() => { setOpen(true); dialog.current?.showModal(); }} className={className}>
+        {children}
       </button>
       <dialog ref={dialog} onClose={() => setOpen(false)} aria-label={title} className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0">
         {open && (
