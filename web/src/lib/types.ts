@@ -24,7 +24,7 @@ export type ExpenseCategory =
   | "teaching"     // อุปกรณ์การสอน ปากกาไวท์บอร์ด
   | "repair"       // ซ่อมแซมเล็กน้อย หลอดไฟ ถ่าน
   | "other";       // อื่น ๆ
-export type AvatarSlot = "background" | "outfit" | "hat" | "pet";
+export type AvatarSlot = "background" | "outfit" | "hair" | "face" | "hat" | "back" | "hand" | "pet";
 
 /**
  * ผู้ใช้ระบบ (เจ้าของ ครู ผู้ปกครอง) — นักเรียนไม่อยู่ที่นี่ ใช้รหัสนักเรียน + PIN

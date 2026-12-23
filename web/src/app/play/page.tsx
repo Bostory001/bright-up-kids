@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { groupUnits, thaiDate, unitEmoji, visibleExercises, type ExerciseCard, type ExerciseFilter } from "@/lib/play-view";
 import { AvatarSvg } from "@/components/AvatarSvg";
+import { Wardrobe } from "@/components/Wardrobe";
 import { LessonsView } from "@/components/LessonsView";
 import { api, go, useLoad } from "@/lib/client/api";
 import { Diagram } from "@/components/Diagrams";
@@ -974,7 +975,7 @@ export default function PlayPage() {
                   ))}
                 </div>
                 <section className={card + " flex items-center gap-4"}>
-                  <AvatarSvg equipped={h.profile.equipped} size={96} />
+                  <button onClick={() => setMeTab("wardrobe")} aria-label="ไปแต่งตัว" className="shrink-0 active:scale-95"><AvatarSvg equipped={h.profile.equipped} size={128} alive /></button>
                   <div className="flex-1">
                     <b className="text-lg">Lv.{h.level.level} {h.level.title}</b>
                     <div role="progressbar" aria-label="พลังเลเวล" aria-valuemin={0} aria-valuemax={h.level.needed} aria-valuenow={h.level.current} className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"><div className="h-full bg-amber-400" style={{ width: `${h.level.percent}%` }} /></div>
@@ -1027,19 +1028,12 @@ export default function PlayPage() {
           )}
 
           {meTab === "wardrobe" && (
-            <section className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-              {h.items.map((item) => {
-                const on = h.profile.equipped[item.slot] === item.id;
-                const how = item.unlock.level ? `Lv.${item.unlock.level}` : h.achievements.find((a) => a.id === item.unlock.achievementId)?.name;
-                return (
-                  <button key={item.id} disabled={!item.owned || busy} onClick={() => equip(item.slot, on ? null : item.id)} aria-pressed={on} className={`min-h-16 rounded-2xl p-3 text-center shadow-sm ${on ? "bg-amber-200" : "bg-white"} ${item.owned ? "active:scale-95" : "opacity-50"}`}>
-                    <div className="text-4xl">{item.owned ? item.emoji : "🔒"}</div>
-                    <div className="text-sm font-medium">{item.name}</div>
-                    {!item.owned && how && <div className="text-xs text-gray-500">ปลดล็อก: {how}</div>}
-                  </button>
-                );
-              })}
-            </section>
+            <Wardrobe
+              equipped={h.profile.equipped}
+              busy={busy}
+              onEquip={equip}
+              items={h.items.map((item) => ({ ...item, how: item.unlock.level ? `เลเวล ${item.unlock.level}` : h.achievements.find((a) => a.id === item.unlock.achievementId)?.description }))}
+            />
           )}
 
           {meTab === "shop" && (

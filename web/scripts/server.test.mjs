@@ -596,3 +596,13 @@ test("ชีทสังคม ม.1: ข้อสอบจริงทุกข
   for (const [paper, [a, b]] of Object.entries(papers)) assert.deepEqual(Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((n) => !seen[paper].has(n)), [], `${paper} ยังไม่มีในชีท`);
   assert.ok(names.has("สังคหวัตถุ 4 (ผูกใจคน)"));
 });
+
+const { AVATAR_ITEMS, ownsItem } = await import("../src/lib/gamification.ts");
+test("avatar items: unique ids, every item is drawn, free items need no unlock", async () => {
+  const art = await (await import("node:fs/promises")).readFile(new URL("../src/components/AvatarSvg.tsx", import.meta.url), "utf8");
+  assert.equal(new Set(AVATAR_ITEMS.map((i) => i.id)).size, AVATAR_ITEMS.length);
+  for (const i of AVATAR_ITEMS) assert.ok(art.includes(`  ${i.id}: `), `${i.id}: ยังไม่ได้วาด`);
+  const fresh = { ownedItemIds: [] };
+  assert.equal(ownsItem(fresh, AVATAR_ITEMS.find((i) => i.id === "hair_pony")), true);
+  assert.equal(ownsItem(fresh, AVATAR_ITEMS.find((i) => i.id === "back_wings")), false);
+});

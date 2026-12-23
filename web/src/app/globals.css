@@ -160,3 +160,12 @@ body {
   .m1-fall { animation-duration: 0.01s; }
   .m1-mv { transition: none; }
 }
+
+/* ตัวละครบล็อก: หายใจ + กะพริบตา เฉพาะรูปใหญ่ (AvatarSvg alive) */
+@keyframes buk-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.buk-avatar .buk-avatar-body, .buk-avatar .buk-blink { transform-box: fill-box; }
+.buk-avatar .buk-avatar-body { transform-origin: 50% 100%; animation: buk-breathe 3.4s ease-in-out infinite; }
+.buk-avatar .buk-blink { transform-origin: 50% 50%; animation: buk-blink 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .buk-avatar .buk-avatar-body, .buk-avatar .buk-blink { animation: none; }
+}

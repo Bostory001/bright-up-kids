@@ -8,6 +8,7 @@ import {
   isDailyLimitReached,
   levelProgress,
   newProfile,
+  ownsItem,
   powerTitle,
 } from "../../gamification";
 import type { Assignment, Attempt, AvatarSlot, Enrollment, Exercise, Grade, LessonImage, PlayerProfile, Question, Redemption, TeachCard, Reward, Student, Visual } from "../../types";
@@ -20,7 +21,7 @@ import { bkkDate, HttpError, newId, nowIso, num, oneOf, optStr, str } from "../u
 
 const STUDENT = ["student"] as const;
 // รายชื่อวิชาอยู่ที่ lib/grade.ts ที่เดียว (SUBJECT_KEYS)
-const SLOTS: AvatarSlot[] = ["background", "outfit", "hat", "pet"];
+const SLOTS: AvatarSlot[] = ["background", "outfit", "hair", "face", "hat", "back", "hand", "pet"];
 // Pre-test (ชุดที่หัวข้อ = "Pre-test"): เด็กไม่เห็นเฉลย/คะแนน ไม่ได้ XP — ผลเก็บไว้ให้ครูดูที่ /admin/pretests
 const isPretest = (e: Pick<Exercise, "topic">) => e.topic === "Pre-test";
 const MAX_RUN_SECONDS = 30 * 60; // กันเปิดทิ้งไว้แล้วเวลาวิ่งจนชนลิมิต
@@ -329,7 +330,7 @@ route("GET", "play/home", STUDENT, async (ctx) => {
       };
     }),
     achievements: ACHIEVEMENTS.map((a) => ({ ...omit(a, ["check"]), done: profile.achievementIds.includes(a.id) })),
-    items: AVATAR_ITEMS.map((i) => ({ ...i, owned: profile.ownedItemIds.includes(i.id) })),
+    items: AVATAR_ITEMS.map((i) => ({ ...i, owned: ownsItem(profile, i) })),
   };
 });
 
@@ -497,7 +498,7 @@ route("POST", "play/equip", STUDENT, async (ctx) => {
       return p;
     }
     const item = AVATAR_ITEMS.find((i) => i.id === itemId && i.slot === slot);
-    if (!item || !p.ownedItemIds.includes(item.id)) return null;
+    if (!item || !ownsItem(p, item)) return null;
     p.equipped[slot] = item.id;
     return p;
   });
