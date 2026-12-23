@@ -12,7 +12,7 @@ const CAP = [
   ["c-ask", 0, 2.65, "การบ้านข้อนี้…", "ถามใครดี?", "dark"],
   ["c-help", 3.6, 5.9, "ไม่ต้องกลัว", "เดี๋ยวพาคิดเอง!", "dark"],
   ["c-tag", 9.0, 11.95, "เรียนสนุกในวันนี้", "เก่งกว่าตัวเองเมื่อวาน", "low"],
-  ["c-subj", 12.3, 19.8, "ป.1 – ม.3", "ครบ 6 วิชา", ""],
+  ["c-subj", 12.3, 19.8, "ป.1 – ม.3", "ครบ 5 วิชา", ""],
   ["c-class", 20.05, 22.75, "เรียนกับครูที่สาขา", "แล้วฝึกต่อที่บ้าน", ""],
   ["c-step", 22.8, 25.1, "ไม่เข้าใจตรงไหน", "มีสอนทีละขั้น", ""],
   ["c-fast", 25.15, 27.5, "ทำแบบฝึกหัด", "ตอบปุ๊บ รู้เฉลยปั๊บ", ""],
@@ -22,7 +22,7 @@ const CAP = [
   ["c-shop", 39.6, 42.8, "แวะมาเจอกันนะ", "ซอยวัดหลวงพ่อโต บางพลี", "long"],
 ];
 const S = (f, at, v, dur) => ({ f, at, v, dur });
-const SFX = [S("riser-cut", 2.95, 0.3), S("whoosh-short", 3.4, 0.5), S("pop", 2.55, 0.5), S("pop", 4.05, 0.6), S("impact-bass-1", 5.98, 0.7, 2), S("whoosh-cinematic", 6.1, 0.45, 2.4), ...[7.75, 8.35, 8.75].map((t) => S("pop", t, 0.55)), S("sparkle", 9.0, 0.45), ...[0, 1, 2, 3, 4, 5].map((i) => S(i % 2 ? "ping" : "pop", 12.2 + i + (i ? 0 : 0.1), i % 2 ? 0.25 : 0.6)), S("sparkle", 18.95, 0.45), S("whoosh", 20.05, 0.45), S("whoosh-short", 22.6, 0.35), S("chime", 25.2, 0.5), S("whoosh-short", 27.35, 0.35), S("sparkle", 27.9, 0.5), S("whoosh", 30.05, 0.45), S("whoosh", 34.05, 0.45), S("whoosh-cinematic", 37.6, 0.5, 2.2), S("pop", 40.5, 0.6), S("sparkle", 40.55, 0.35), S("chime", 43.75, 0.5), S("pop", 45.7, 0.6), S("ping", 46.4, 0.3)];
+const SFX = [S("riser-cut", 2.95, 0.3), S("whoosh-short", 3.4, 0.5), S("pop", 2.55, 0.5), S("pop", 4.05, 0.6), S("impact-bass-1", 5.98, 0.7, 2), S("whoosh-cinematic", 6.1, 0.45, 2.4), ...[7.75, 8.35, 8.75].map((t) => S("pop", t, 0.55)), S("sparkle", 9.0, 0.45), ...[0, 1, 2, 3, 4].map((i) => S(i % 2 ? "ping" : "pop", 12.2 + i * 1.2 + (i ? 0 : 0.1), i % 2 ? 0.25 : 0.6)), S("sparkle", 18.95, 0.45), S("whoosh", 20.05, 0.45), S("whoosh-short", 22.6, 0.35), S("chime", 25.2, 0.5), S("whoosh-short", 27.35, 0.35), S("sparkle", 27.9, 0.5), S("whoosh", 30.05, 0.45), S("whoosh", 34.05, 0.45), S("whoosh-cinematic", 37.6, 0.5, 2.2), S("pop", 40.5, 0.6), S("sparkle", 40.55, 0.35), S("chime", 43.75, 0.5), S("pop", 45.7, 0.6), S("ping", 46.4, 0.3)];
 const LEN = { "riser-cut": 3.05, "whoosh-short": 0.57, pop: 0.7, "impact-bass-1": 2.1, "whoosh-cinematic": 5.5, sparkle: 1.8, ping: 1.3, chime: 2.5, whoosh: 0.57 };
 const music = ["assets/bgm.wav"].find((f) => existsSync(path.join(root, f)));
 const html = `<!doctype html>

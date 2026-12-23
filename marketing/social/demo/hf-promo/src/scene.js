@@ -62,7 +62,7 @@ async function build() {
   const tunnel = []; for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; tunnel.push([s * (2.6 + rnd(i) * 4.5), (rnd(i + 5) - 0.5) * 13, 19.5 + i * 1.1, 1.1 + rnd(i + 8) * 1.3]); }
   world("title", word("Bright", 3.3, 1.46, 7.5), word("Up", 1.5, 1.46, 8.1), word("Kids", -0.3, 1.46, 8.5), clouds([[-1.6, -2.6, 0, 1.2], [1.4, -2.8, 0.4, 1.3], [0, -3, 1.2, 1.2], ...farClouds], "#fff4ea", 4), clouds(tunnel, "#fff1e4", 9));
 
-  // ---------- 6 เกาะวิชา ----------
+  // ---------- 5 เกาะวิชา ----------
   const label = (s, side) => { const g = text3D(s, { h: 0.62, color: side, side: "#fffdf3", depth: 0.2, layers: 12 }); g.position.set(0, -1.12, 1.36); return g; };
   const block = (ch, col, p, r = 0) => { const t = canvas(256, 256, (c) => { c.fillStyle = "#fffaf0"; c.fillRect(0, 0, 256, 256); c.fillStyle = col; c.font = "700 190px Mitr"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(ch, 128, 138); }); const g = group(mesh(box(0.72, 0.72, 0.72, 0.1), col)); const f = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); f.position.z = 0.365; g.add(f); g.position.set(...p); g.rotation.y = r; return g; };
   const glass = new THREE.MeshPhysicalMaterial({ color: "#dff6ff", roughness: 0.05, transparent: true, opacity: 0.35, clearcoat: 1 });
@@ -72,11 +72,10 @@ async function build() {
     () => { const pts = [[0.02, 0], [0.62, 0], [0.7, 0.1], [0.26, 0.86], [0.22, 1.35], [0.3, 1.42]].map(([x, y]) => new THREE.Vector2(x, y)); const liq = [[0.02, 0.05], [0.6, 0.05], [0.62, 0.12], [0.36, 0.6], [0.0, 0.6]].map(([x, y]) => new THREE.Vector2(x, y)); const g = group(mesh(new THREE.LatheGeometry(pts, 40), glass), mesh(new THREE.LatheGeometry(liq, 40), clay("#35e07f", { emissive: "#12c45c", emissiveIntensity: 0.7 }))); g.bubbles = Array.from({ length: 7 }, (_, i) => mesh(new THREE.SphereGeometry(0.06 + rnd(i) * 0.09, 20, 14), clay("#7dffb0", { emissive: "#2fe57f", emissiveIntensity: 0.8 }))); add(g, ...g.bubbles); g.children[0].castShadow = false; return g; },
     () => { const pg = (s) => mesh(box(0.98, 0.09, 1.3, 0.04), "#fffaf0", [s * 0.5, 0.36, 0], [0.55, 0, s * 0.16]); const k = text3D("ก", { h: 1.0, color: "#e0358a", side: "#fffdf3", depth: 0.24 }); k.position.set(0, 1.25, 0); const g = group(mesh(box(2.15, 0.09, 1.45, 0.04), "#ff7ab8", [0, 0.27, -0.04], [0.55, 0, 0]), pg(-1), pg(1), k); g.k = k; return g; },
     () => { const l = group(mesh(new THREE.SphereGeometry(0.62, 40, 28), clay("#e8202f", { emissive: "#ff3b1f", emissiveIntensity: 0.55 }), [0, 0, 0], [0, 0, 0], [1.12, 0.9, 1]), ...[0.54, -0.54].map((y) => mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 32), "#ffc83d", [0, y, 0])), mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5), "#ffc83d", [0, -0.82, 0])); const z = text3D("中", { h: 0.5, color: "#fff3c4", side: "#b45309", depth: 0.08, layers: 6, font: "900 240px 'Microsoft YaHei','Noto Sans SC',sans-serif" }); z.position.set(0, 0, 0.6); l.add(z); l.position.y = 1.2; const g = group(l, mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1), "#8a4b20", [-0.95, 1.05, -0.1]), mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1), "#8a4b20", [-0.45, 2.05, -0.1], [0, 0, 1.57])); g.l = l; return g; },
-    () => { const eye = new THREE.MeshBasicMaterial({ color: new THREE.Color("#5ff4ff").multiplyScalar(1.5) }); const h = group(mesh(box(1.15, 0.85, 0.8, 0.22), "#eef4ff"), mesh(box(0.92, 0.56, 0.1, 0.16), "#172554", [0, 0, 0.38]), mesh(new THREE.SphereGeometry(0.1, 20, 14), eye, [-0.22, 0.02, 0.43], [0, 0, 0], [1, 1.3, 0.4]), mesh(new THREE.SphereGeometry(0.1, 20, 14), eye, [0.22, 0.02, 0.43], [0, 0, 0], [1, 1.3, 0.4]), mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3), "#94a3b8", [0, 0.55, 0]), mesh(new THREE.SphereGeometry(0.1, 20, 14), clay("#ff5a5f", { emissive: "#ff2020", emissiveIntensity: 0.8 }), [0, 0.74, 0])); h.position.y = 1.12; const a = [-1, 1].map((s) => { const m = group(mesh(new THREE.CapsuleGeometry(0.1, 0.32, 6, 14), "#a56bff", [0, -0.2, 0])); m.position.set(s * 0.56, 0.58, 0); m.rotation.z = s * 0.5; return m; }); const g = group(h, mesh(box(0.82, 0.62, 0.6, 0.18), "#c7b2ff", [0, 0.36, 0]), ...a); g.h = h; g.a = a; return g; },
   ].map((f) => f());
-  const NAMES = [["คณิต", "#1f7fe0"], ["อังกฤษ", "#e2434a"], ["วิทย์", "#16935a"], ["ไทย", "#d92f86"], ["จีน", "#c81e1e"], ["โค้ดดิ้ง", "#7c4dff"]];
-  const POS = [[-1.75, 4.1], [1.75, 3.1], [-1.75, 0.6], [1.75, -0.4], [-1.75, -2.9], [1.75, -3.9]];
-  const GRASS = ["#8ddcff", "#ffd36b", "#9be86f", "#ffb3d4", "#ffcf7a", "#c9b6ff"];
+  const NAMES = [["คณิต", "#1f7fe0"], ["อังกฤษ", "#e2434a"], ["วิทย์", "#16935a"], ["ไทย", "#d92f86"], ["จีน", "#c81e1e"]];
+  const POS = [[-1.75, 4.1], [1.75, 3.1], [-1.75, 0.6], [1.75, -0.4], [0, -3.4]];
+  const GRASS = ["#8ddcff", "#ffd36b", "#9be86f", "#ffb3d4", "#ffcf7a"];
   const isles = props.map((p, i) => { p.scale.setScalar(0.82); p.position.set(0, 0.02, -0.1); const g = group(mesh(new THREE.CylinderGeometry(1.42, 1.5, 0.34, 56), GRASS[i], [0, -0.17, 0]), mesh(new THREE.SphereGeometry(1.42, 48, 24, 0, 6.2832, Math.PI / 2, Math.PI / 2), "#b9763f", [0, -0.32, 0], [0, 0, 0], [1, 0.62, 1]), p, label(...NAMES[i])); g.position.set(...POS[i], 0); return g; });
   const ic = []; for (let i = 0; i < 26; i++) ic.push([(rnd(i + 200) - 0.5) * 26, -11 + rnd(i + 210) * 20, -9 - rnd(i + 220) * 6, 1.1 + rnd(i + 230) * 1.4]);
   world("isles", ...isles, clouds(ic, "#ffffff", 21));
@@ -153,16 +152,16 @@ async function build() {
       confetti(t, 8.95, [0, 1, 1.5]);
     },
     isles(t) {
-      mood("day", "day", 0, [1.3, 2.4, 0.6]); const i = clamp(Math.floor(t - 12.1), 0, 5), f = (n) => 12.1 + n, wide = seg(t, 18.1, 19.1);
-      const cp = [POS[0][0], POS[0][1]]; for (let n = 1; n < 6; n++) { const k = seg(t, f(n) - 0.12, f(n) + 0.42); cp[0] = lerp(cp[0], POS[n][0], k); cp[1] = lerp(cp[1], POS[n][1], k); }
+      mood("day", "day", 0, [1.3, 2.4, 0.6]); const i = clamp(Math.floor((t - 12.1) / 1.2), 0, 4), f = (n) => 12.1 + n * 1.2, wide = seg(t, 18.1, 19.1);
+      const cp = [POS[0][0], POS[0][1]]; for (let n = 1; n < 5; n++) { const k = seg(t, f(n) - 0.12, f(n) + 0.42); cp[0] = lerp(cp[0], POS[n][0], k); cp[1] = lerp(cp[1], POS[n][1], k); }
       const c = [lerp(cp[0] * 0.62, 0, wide), lerp(cp[1] + 0.75, 0.9, wide)]; look([c[0] + 0.5 * Math.sin(t), c[1] + 0.9 * (1 - wide) + 0.3, lerp(12.6, 25, wide)], [c[0], c[1], 0]);
       keyL.position.set(-5, cp[1] + 9, 11); keyL.target.position.set(0, lerp(cp[1], 0, wide), 0);
       isles.forEach((g, n) => { const a = f(n), k = seg(t, a - 0.45, a + 0.25, E.back); g.scale.setScalar(Math.max(0.001, n ? k : 1)); g.position.y = POS[n][1] - land(t, a + 0.12) * 0.9 + Math.sin(t * 1.6 + n) * 0.05; g.rotation.y = Math.sin(t * 0.9 + n * 2) * 0.12; });
-      props[2].bubbles.forEach((b, n) => { const q = (t * 0.7 + n / 7) % 1; b.position.set(Math.sin(n * 2.4 + q * 5) * 0.16, 1.2 + q * 1.3, Math.cos(n * 3) * 0.12); b.scale.setScalar(Math.sin(q * 3.14)); }); props[3].k.position.y = 1.25 + Math.sin(t * 4) * 0.1; props[3].k.rotation.y = Math.sin(t * 2) * 0.4; props[4].l.rotation.z = Math.sin(t * 3) * 0.12; props[5].h.rotation.set(0, Math.sin(t * 3) * 0.35, Math.sin(t * 5) * 0.06); props[5].a[1].rotation.z = 2.4 + Math.sin(t * 9) * 0.35;
+      props[2].bubbles.forEach((b, n) => { const q = (t * 0.7 + n / 7) % 1; b.position.set(Math.sin(n * 2.4 + q * 5) * 0.16, 1.2 + q * 1.3, Math.cos(n * 3) * 0.12); b.scale.setScalar(Math.sin(q * 3.14)); }); props[3].k.position.y = 1.25 + Math.sin(t * 4) * 0.1; props[3].k.rotation.y = Math.sin(t * 2) * 0.4; props[4].l.rotation.z = Math.sin(t * 3) * 0.12;
       const spot = (n) => [POS[n][0] + (n % 2 ? -1.0 : 1.0), POS[n][1] + 0.58, 0.85];
-      let p = i === 0 && t < 12.6 ? hop(t, 11.8, 12.35, [-3.6, 7, 3], spot(0), 0.6) : spot(i), sq = land(t, i ? f(i) + 0.12 : 12.35); if (i < 5 && t > f(i + 1) - 0.4) p = hop(t, f(i + 1) - 0.4, f(i + 1) + 0.12, spot(i), spot(i + 1), 1.5); else if (i > 0 && t < f(i) + 0.12) p = hop(t, f(i) - 0.4, f(i) + 0.12, spot(i - 1), spot(i), 1.5);
-      const air = i < 5 && t > f(i + 1) - 0.4 || (i > 0 && t < f(i) + 0.12);
-      if (t > 18.3) p = hop(t, 18.3, 18.95, spot(5), [0, 1.3, 2.4], 1.8);
+      let p = i === 0 && t < 12.6 ? hop(t, 11.8, 12.35, [-3.6, 7, 3], spot(0), 0.6) : spot(i), sq = land(t, i ? f(i) + 0.12 : 12.35); if (i < 4 && t > f(i + 1) - 0.4) p = hop(t, f(i + 1) - 0.4, f(i + 1) + 0.12, spot(i), spot(i + 1), 1.5); else if (i > 0 && t < f(i) + 0.12) p = hop(t, f(i) - 0.4, f(i) + 0.12, spot(i - 1), spot(i), 1.5);
+      const air = i < 4 && t > f(i + 1) - 0.4 || (i > 0 && t < f(i) + 0.12);
+      if (t > 18.3) p = hop(t, 18.3, 18.95, spot(4), [0, 1.3, 2.4], 1.8);
       sun.pose(t, { p, s: lerp(0.5, 0.78, seg(t, 18.3, 18.95)), sq: t > 18.3 ? land(t, 18.95) : sq, open: 0.8, arms: air || t > 18.3 ? [0, 0] : [0.5, 0.35], happy: t > 18.9 && t < 19.8 ? 1 : 0, look: [i % 2 ? 0.6 : -0.6, 0.2], light: 2, r: [0, 0, air ? 0.2 * (i % 2 ? 1 : -1) : 0] });
       confetti(t, 18.95, [0, 1, 2], 1.1);
     },
