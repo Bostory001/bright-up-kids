@@ -3,9 +3,10 @@
 // ข้อมูลมาจากเซิร์ฟเวอร์ที่ผ่านการกรองแล้ว (lib/server/routes/play.ts cleanParams) แต่ที่นี่ยังอ่านแบบป้องกันค่าผิดรูปเสมอ
 
 import { Apparatus, Objects } from "./Apparatus";
+import { GradeArt } from "./GradeArt";
 import { AddSub, ArrayDots, Blocks, CmpBars, Column, Divide, EmojiSeq, FracBar, GroupBars, LineChart, Pie, Money, Parallel, PBox, PGrid, Rays, Ruler, Shape, Tri } from "./MathDiagrams";
 
-export const DIAGRAM_KINDS = ["compass", "skydome", "timezone", "earth", "solar", "stars", "angle", "clock", "numline", "bars", "states", "tree", "table", "apparatus", "objects", "blocks", "fracbar", "array", "pgrid", "money", "ruler", "shape", "addsub", "column", "divide", "cmpbars", "eseq", "linechart", "pie", "groupbars", "pbox", "parallel", "rays", "tri"] as const;
+export const DIAGRAM_KINDS = ["art", "compass", "skydome", "timezone", "earth", "solar", "stars", "angle", "clock", "numline", "bars", "states", "tree", "table", "apparatus", "objects", "blocks", "fracbar", "array", "pgrid", "money", "ruler", "shape", "addsub", "column", "divide", "cmpbars", "eseq", "linechart", "pie", "groupbars", "pbox", "parallel", "rays", "tri"] as const;
 export type DiagramKind = (typeof DIAGRAM_KINDS)[number];
 type P = Record<string, unknown>;
 
@@ -506,6 +507,7 @@ function DataTable({ p }: { p: P }) {
 
 export function Diagram({ kind, params }: { kind: string; params: Record<string, unknown> }) {
   switch (kind as DiagramKind) {
+    case "art": return <GradeArt id={s(params, "id")} />;
     case "compass": return <Compass p={params} />;
     case "skydome": return <SkyDome p={params} />;
     case "timezone": return <TimeZones p={params} />;

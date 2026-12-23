@@ -1,8 +1,10 @@
 import "server-only";
 import type { Subject, Visual } from "../types";
 import { ENGLISH } from "./english";
+import { ENGLISH_MORE } from "./english-more";
 import { MATH } from "./math";
 import { SCIENCE } from "./science";
+import { SCIENCE_MORE } from "./science-more";
 import { SOCIAL } from "./social";
 import { THAI } from "./thai";
 
@@ -38,9 +40,9 @@ function parse(text: string): GradeUnit[] {
 
 export const GRADE_UNITS: Partial<Record<Subject, GradeUnit[]>> = {
   math: parse(MATH),
-  science: parse(SCIENCE),
+  science: parse(SCIENCE + SCIENCE_MORE),
   thai: parse(THAI),
-  english: parse(ENGLISH),
+  english: parse(ENGLISH + ENGLISH_MORE),
   social: parse(SOCIAL),
 };
 

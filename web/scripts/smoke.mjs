@@ -545,7 +545,7 @@ for (const e of pct) await owner.call(`admin/exercises/${e.id}`, {}, "DELETE");
 check("ครูนำเข้าชุดเริ่มต้นไม่ได้ → 403", (await teacher.call("admin/exercises/seed", {})).status === 403);
 r = await owner.call("admin/exercises/seed", {});
 // ตัวเลขนี้ต้องแก้ตามจำนวนชุดใน seed-exercises.ts ทุกครั้งที่เติมคลัง (ดู npm run audit:exercises)
-check("นำเข้าชุดโจทย์เริ่มต้น 190 ชุด", r.data.added === 190, String(r.data.added));
+check("นำเข้าชุดโจทย์เริ่มต้น 235 ชุด", r.data.added === 235, String(r.data.added));
 check("นำเข้าซ้ำ → 0 ชุด", (await owner.call("admin/exercises/seed", {})).data.added === 0);
 const all = (await owner.call("admin/exercises")).data.exercises;
 const seeded = all.filter((e) => !["บวกเลข", "ของ ป.5", "ยังร่าง"].includes(e.title));
