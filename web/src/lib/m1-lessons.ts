@@ -1,10 +1,11 @@
-import type { M1TopicKey } from "./m1";
+import type { M1Subject, M1TopicKey } from "./m1";
 import { type Ask, type Drill, DRILLS } from "./m1-drill";
+import { MORE } from "./m1-lessons-more";
 
 // บทตะลุยโจทย์ + เนื้อหา · ดูแค่ "ออกเรื่องอะไร" จากบทติวทั่วไป แล้วแต่งโจทย์ใหม่เองทั้งหมด (ห้ามคัดลอกโจทย์ต้นทาง)
 /** ข้อสั้น: ภาพเปิดทีละใบ ใบสุดท้ายคือคำตอบ */
-export interface Quick extends Ask { id: string; color: string; pic: [emoji: string, label: string][]; why: string }
-export interface Lesson { id: string; subject: "math" | "social"; emoji: string; title: string; facts: string[]; drills: Drill[]; quick: Quick[] }
+export interface Quick extends Ask { id: string; color: string; pic: [emoji: string, label: string][]; why: string; topic?: M1TopicKey }
+export interface Lesson { id: string; subject: M1Subject; emoji: string; title: string; facts: string[]; drills: Drill[]; quick: Quick[] }
 export type Item = Drill | Quick;
 export const itemsOf = (l: Lesson): Item[] => [...l.drills, ...l.quick];
 
@@ -20,16 +21,16 @@ const ITEM_TOPIC: Partial<Record<M1TopicKey, string>> = {
   "soc-econ": "geog-q18",
 };
 const topicByItem = new Map((Object.entries(ITEM_TOPIC) as [M1TopicKey, string][]).flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k] as const)));
-export const drillTopic = (l: Lesson, itemId: string): M1TopicKey => topicByItem.get(itemId) ?? LESSON_TOPIC[l.id];
+export const drillTopic = (l: Lesson, itemId: string): M1TopicKey => l.quick.find((q) => q.id === itemId)?.topic ?? topicByItem.get(itemId) ?? LESSON_TOPIC[l.id] ?? MORE.find((m) => m.id === l.id)!.topic;
 
 const COLORS = ["#ffe9a8", "#ffd9d0", "#d6efca", "#d3eafa"];
 /** บรรทัดละข้อ: โจทย์ | ตอบถูก | ลวง | ลวง | ลวง | อีโมจิ ป้าย; อีโมจิ ป้าย; … | เหตุผล · ตำแหน่งข้อถูกหมุนให้เอง */
 const quick = (id: string, rows: string): Quick[] => rows.trim().split("\n").map((row, i) => {
-  const [q, right, a, b, c, pic, why] = row.split("|").map((x) => x.trim());
+  const [q, right, a, b, c, pic, why, topic] = row.split("|").map((x) => x.trim());
   const answer = (i * 3 + (i >> 2) + id.length) % 4;
   const choices = [a, b, c];
   choices.splice(answer, 0, right);
-  return { id: `${id}-q${i + 1}`, color: COLORS[i % 4], q, choices, answer, why, pic: pic.split(";").map((p) => { const [, e, label] = p.trim().match(/^(\S+) (.+)$/)!; return [e, label]; }) };
+  return { id: `${id}-q${i + 1}`, color: COLORS[i % 4], q, choices, answer, why, topic: topic as M1TopicKey | undefined, pic: pic.split(";").map((p) => { const [, e, label] = p.trim().match(/^(\S+) (.+)$/)!; return [e, label]; }) };
 });
 const d = (id: string, title: string, color: number, q: string, choices: string[], answer: number, steps: string[], why: string, trick: string, twin: Ask): Drill => ({ id, title, color: COLORS[color], q, choices, answer, steps, why, trick, twin });
 const t = (q: string, choices: string[], answer: number): Ask => ({ q, choices, answer });
@@ -315,4 +316,5 @@ export const LESSONS: Lesson[] = [
 เขื่อนในภาคตะวันตกผลิตไฟฟ้าจากพลังงานใด | พลังน้ำ | พลังลม | ถ่านหิน | แสงอาทิตย์ | 🏞️ น้ำอยู่ที่สูง; 🌀 หมุนกังหัน; 💡 ไฟฟ้าพลังน้ำ | เช่น เขื่อนศรีนครินทร์ กาญจนบุรี
 คนจำนวนมากย้ายไปอยู่ระยองและชลบุรี เพราะเหตุใดเป็นหลัก | มีงานในนิคมอุตสาหกรรม | อากาศหนาวที่สุด | ไม่มีรถยนต์ | เป็นราชธานีเก่า | 🏭 นิคมอุตสาหกรรม; 👷 มีงานทำ; 🏙️ คนย้ายเข้ามา | แหล่งงานดึงดูดให้คนย้ายถิ่น`),
   },
+  ...MORE.map(({ id, subject, emoji, title, facts, rows }) => ({ id, subject, emoji, title, facts, drills: [], quick: quick(id, rows) })),
 ];

@@ -109,7 +109,7 @@ export default function M1Page() {
                 <Ring value={right} total={total}><span className="block text-3xl font-bold text-sky-900">{total ? `${Math.round((right / total) * 100)}%` : "–"}</span><span className="text-sm text-gray-600">ตอบถูก</span></Ring>
                 <p className="text-center font-bold">{M1_SUBJECT_TH[subject]}<span className="block text-sm font-normal text-gray-600">ทำแล้ว {all.filter((e) => e.last).length}/{all.length} ชุด{!!home.data?.drilled[subject] && <> · ตะลุยโจทย์ {home.data.drilled[subject]} ข้อ</>}</span></p>
                 <Link href="/play/m1/sheet" className={BIG + " flex w-full items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป</Link>
-                {(subject === "social" || subject === "math") && <Link href="/play/m1/drill" className={BIG + " flex w-full items-center justify-center bg-rose-200 text-gray-950"}>🎬 ตะลุยโจทย์</Link>}
+                <Link href="/play/m1/drill" className={BIG + " flex w-full items-center justify-center bg-rose-200 text-gray-950"}>🎬 ตะลุยโจทย์</Link>
               </section>
               <section className={CARD}>
                 <h2 className="text-xl font-bold">📊 {stats.some((s) => s.level === "weak") ? "จุดที่ควรทบทวน" : "หัวข้อที่ออกสอบ"}</h2>

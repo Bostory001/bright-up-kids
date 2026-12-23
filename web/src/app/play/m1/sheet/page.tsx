@@ -8,8 +8,8 @@ import { NoteFacts, PENS } from "@/components/NoteFacts";
 import { ErrorText } from "@/components/ui";
 import { M1Scene } from "@/components/M1Scenes";
 import { useLoad } from "@/lib/client/api";
-import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
-import { SOCIAL_FACTS } from "@/lib/m1-facts-social";
+import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1Subject, type M1TopicKey, topicsOf } from "@/lib/m1";
+import { M1_FACTS } from "@/lib/m1-facts";
 import { LESSONS } from "@/lib/m1-lessons";
 
 const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
@@ -35,12 +35,14 @@ function Point({ text }: { text: string }) {
 }
 
 /** เรื่องที่ข้อสอบจริงถาม พร้อมชื่อข้อสอบและเลขข้อให้เปิดเทียบได้ */
-function FactBank() {
+function FactBank({ subject }: { subject: M1Subject }) {
+  const { facts, papers } = M1_FACTS[subject];
+  const ranges = Object.values(papers);
   return (
-    <section id="social-facts" className="scroll-mt-4">
+    <section id={`${subject}-facts`} className="scroll-mt-4">
       <h3 className="mb-1 text-center text-2xl font-bold"><span className="m1-pen">🔎 เรื่องที่ข้อสอบจริงถาม</span></h3>
-      <p className="mb-4 text-center text-sm">อ่านจากข้อสอบสังคม 7 ชุด 192 ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบใน 7 ชุดนี้</p>
-      {SOCIAL_FACTS.map(([emoji, title, rows], i) => (
+      <p className="mb-4 text-center text-sm">อ่านจากข้อสอบ{M1_SUBJECT_TH[subject]} {ranges.length} ชุด {ranges.reduce((n, [from, to]) => n + to - from + 1, 0)} ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบในชุดเหล่านี้</p>
+      {facts.map(([emoji, title, rows], i) => (
         <NoteFacts key={title} index={i} emoji={emoji} title={title} rows={rows.trim().split("\n").map((row) => {
           const [icon, name, text, from] = row.split("|").map((x) => x.trim());
           return { icon, name, text, from: from ?? "" };
@@ -93,7 +95,7 @@ export default function M1SheetPage() {
               );
             })}
           </div>
-          {s === "social" && <FactBank />}
+          <FactBank subject={s} />
           {/* เนื้อหาบทตะลุยโจทย์: ใช้ภาพจังหวะสุดท้ายที่เปิดครบแล้ว */}
           {LESSONS.filter((l) => l.subject === s).map((l, i) => {
             const [pen, box] = PENS[(i + 1) % PENS.length];

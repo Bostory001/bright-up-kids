@@ -578,11 +578,18 @@ test("M1 grading: answers are normalised and one question never decides a level"
   assert.equal(stats[0].topic, "math-pattern");
 });
 
+const { M1_FACTS } = await import("../src/lib/m1-facts.ts");
 const { LESSONS, drillTopic, itemsOf } = await import("../src/lib/m1-lessons.ts");
 test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตัวเลือก ตัวเลือกไม่ซ้ำ และมี 4 จังหวะตรงกับภาพ", () => {
   const all = LESSONS.flatMap(itemsOf);
   assert.equal(new Set(all.map((d) => d.id)).size, all.length);
-  for (const l of LESSONS) assert.equal(itemsOf(l).length, l.subject === "math" ? 10 : 25, l.id);
+  for (const l of LESSONS) {
+    const n = itemsOf(l).length;
+    if (l.subject === "math" || l.subject === "science") assert.equal(n, 10, l.id);
+    else if (l.subject === "social") assert.equal(n, 25, l.id);
+    else assert.ok(n >= 14, l.id);
+  }
+  for (const s of Object.keys(M1_FACTS)) assert.ok(LESSONS.filter((l) => l.subject === s).length >= 4, s);
   const ids = new Set(all.map((d) => d.id));
   for (const id of ["word-bar", "mix-sale", "truths", "asean-river", "geog-q18"]) assert.ok(ids.has(id), id);
   for (const l of LESSONS) for (const d of itemsOf(l)) assert.equal(M1_TOPICS[drillTopic(l, d.id)]?.subject, l.subject, d.id);
@@ -597,12 +604,10 @@ test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตั
   }
 });
 
-const { SOCIAL_FACTS } = await import("../src/lib/m1-facts-social.ts");
-test("ชีทสังคม ม.1: ข้อสอบจริงทุกข้อที่อ่านแล้วต้องมีเรื่องในชีท และที่มาต้องอ้างข้อที่มีจริง", () => {
-  const papers = { "สตรีวิทยา60": [61, 90], "สวนกุหลาบ61": [91, 120], "บดินทรเดชา69": [26, 50], "สตรีวิทยา70": [51, 80], "สวนกุหลาบ70": [78, 109], "สามเสน64": [71, 95], "สามเสน70": [71, 95] };
+for (const [subject, { facts, papers }] of Object.entries(M1_FACTS)) test(`ชีท ม.1 ${subject}: ข้อสอบจริงทุกข้อที่อ่านแล้วต้องมีเรื่องในชีท และที่มาต้องอ้างข้อที่มีจริง`, () => {
   const seen = Object.fromEntries(Object.keys(papers).map((k) => [k, new Set()]));
   const names = new Set();
-  for (const row of SOCIAL_FACTS.flatMap(([, , rows]) => rows.trim().split("\n"))) {
+  for (const row of facts.flatMap(([, , rows]) => rows.trim().split("\n"))) {
     const [icon, name, text, from, extra] = row.split("|").map((x) => x.trim());
     assert.ok(icon && name && text && from !== undefined && extra === undefined, row);
     assert.ok(!names.has(name), name);
@@ -616,8 +621,9 @@ test("ชีทสังคม ม.1: ข้อสอบจริงทุกข
       }
     }
   }
-  for (const [paper, [a, b]] of Object.entries(papers)) assert.deepEqual(Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((n) => !seen[paper].has(n)), [], `${paper} ยังไม่มีในชีท`);
-  assert.ok(names.has("สังคหวัตถุ 4 (ผูกใจคน)"));
+  const missing = Object.entries(papers).flatMap(([paper, [a, b]]) => Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((n) => !seen[paper].has(n)).map((n) => `${paper} ข้อ${n}`));
+  assert.deepEqual(missing, [], "ยังไม่มีในชีท");
+  if (subject === "social") assert.ok(names.has("สังคหวัตถุ 4 (ผูกใจคน)"));
 });
 
 const { AVATAR_ITEMS, ownsItem } = await import("../src/lib/gamification.ts");

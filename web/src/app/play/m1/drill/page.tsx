@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { BIG } from "@/components/M1Kit";
 import { M1Scene } from "@/components/M1Scenes";
 import { api, useLoad } from "@/lib/client/api";
-import { M1_EMOJI, M1_SUBJECT_TH } from "@/lib/m1";
+import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS } from "@/lib/m1";
 import { type Item, itemsOf, type Lesson, LESSONS } from "@/lib/m1-lessons";
 
 const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
@@ -43,7 +43,7 @@ export default function M1DrillPage() {
         </header>
         {saved.error && <p role="status" className="rounded-2xl bg-amber-100 p-4"><b>ตอนนี้ลองทำได้ แต่ไม่เก็บผล</b> ถ้าอยากให้ขึ้นวิเคราะห์ เข้าด้วย<a href="/play/login" className="font-bold underline">รหัสนักเรียน</a>ก่อน</p>}
         {saveError && <p role="alert" className="rounded-2xl bg-red-100 p-4"><b>ข้อล่าสุดยังไม่ได้บันทึก</b> {saveError} กลับมาตอบข้อนี้อีกครั้งนะ</p>}
-        {!lesson && (["social", "math"] as const).map((s) => (
+        {!lesson && M1_SUBJECTS.map((s) => (
           <section key={s} className="grid gap-3">
             <h2 className="text-xl font-bold">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
