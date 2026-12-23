@@ -752,6 +752,23 @@ check("HTML: อนุมัติแล้วขึ้นเป็นหน้�
 check("เด็กลบผลงาน HTML → หายจากหน้าแชร์", (await artist.call("play/projects/" + webId, {}, "DELETE")).status === 200 && (await anon.call("portfolio/" + share2)).data.homeProjectId === null);
 check("เด็กลบผลงานตัวเองได้", (await artist.call("play/projects/" + workId, {}, "DELETE")).status === 200 && (await artist.call("play/projects")).data.projects.length === 0);
 
+// ---------- สอบเข้า ม.1 ----------
+const mock = "play/m1/mock-math-1";
+check("ม.1: ชุดจำลองปิดไว้จนครูเปิด", (await kid.call(mock)).status === 403 && (await kid.call("play/m1")).data.exams.every((e) => e.type === "onet"));
+check("ม.1: เด็กเปิดชุดเองหรือดูเฉลยครูไม่ได้ → 403", (await kid.call("admin/m1/mock-math-1", { published: true })).status === 403 && (await kid.call("admin/m1/mock-math-1")).status === 403);
+await teacher.call("admin/m1/mock-math-1", { published: true });
+r = await kid.call(mock);
+check("ม.1: ก่อนส่งไม่มีเฉลยหลุดไปหาเด็ก", r.status === 200 && r.data.items.length === 17 && !/"(answer|explain|topic)"/.test(JSON.stringify(r.data)));
+check("ม.1: จำนวนคำตอบไม่ครบ/ว่างหมด → 400", (await kid.call(mock, { answers: ["1"] })).status === 400 && (await kid.call(mock, { answers: Array(17).fill("") })).status === 400);
+const m1Key = (await teacher.call("admin/m1/mock-math-1")).data.items.map((q) => q.answer);
+r = await kid.call(mock, { answers: m1Key.map((a, i) => (i < 2 ? "4" : a)) });
+check("ม.1: ตรวจคะแนนและจับจุดอ่อนได้", r.data.correct === 15 && r.data.stats.find((s) => s.topic === "math-number").correct === 1, JSON.stringify(r.data.stats));
+await kid.call(mock, { answers: m1Key });
+check("ม.1: ภาพรวมใช้รอบล่าสุดของชุดเดิม", (await kid.call("play/m1")).data.overall.math.every((s) => s.correct === s.total));
+r = await teacher.call("admin/m1");
+check("ม.1: ครูเห็นผลทุกรอบ", r.data.rows.length === 1 && r.data.rows[0].results.length === 2 && r.data.rows[0].results[1].wrong.length === 2);
+check("ม.1: ชีทเปิดได้ทั้งเด็กและครู ไม่ login ไม่ได้", (await kid.call("m1/seen")).status === 200 && (await teacher.call("m1/seen")).status === 200 && (await anon.call("m1/seen")).status === 401);
+
 // ---------- รีเซ็ต / ปิดบัญชี ----------
 const teacherId = (await owner.call("admin/users")).data.users.find((u) => u.username === "kru-a").id;
 await owner.call(`admin/users/${teacherId}/reset`, {});

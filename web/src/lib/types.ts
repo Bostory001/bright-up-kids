@@ -796,3 +796,30 @@ export interface ProjectHtml {
   id: string;
   html: string;
 }
+
+/**
+ * ผลสอบเข้า ม.1 ของนักเรียน 1 รอบ (ข้อสอบจำลองหรือกระดาษคำตอบ O-NET) — คะแนนคิดฝั่ง server ไม่ให้ XP/เหรียญ
+ * @collection m1_results
+ */
+export interface M1Result {
+  id: string;
+  studentId: string;
+  /** รหัสชุดใน lib/server/m1-exams.ts */
+  examId: string;
+  /** คำตอบรายข้อ (null = ไม่ได้ตอบ) */
+  answers: (string | null)[];
+  correct: number;
+  total: number;
+  finishedAt: string;
+}
+
+/**
+ * สถานะเปิด/ปิดชุดสอบเข้า ม.1 (id = รหัสชุด) — ไม่มีเอกสาร = ใช้ค่าเริ่มต้น (ข้อสอบจำลองปิดไว้จนครูตรวจ)
+ * @collection m1_exam_settings
+ */
+export interface M1ExamSetting {
+  id: string;
+  published: boolean;
+  updatedBy: string;
+  updatedAt: string;
+}

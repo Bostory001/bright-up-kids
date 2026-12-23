@@ -891,6 +891,7 @@ export default function PlayPage() {
             <Link href="/play/flashcards" className={pill(false) + " leading-[2.6rem]"}>🀄 Flashcard จีน</Link>
             <Link href="/play/vocab" className={pill(false) + " leading-[2.6rem]"}>📖 คลังศัพท์จีน</Link>
             <Link href="/play/songs" className={pill(false) + " leading-[2.6rem]"}>🎵 เพลงจีน</Link>
+            {h.student.grade >= 4 && <Link href="/play/m1" className={pill(false) + " leading-[2.6rem]"}>🎯 สอบเข้า ม.1</Link>}
           </div>
           {practiceTab === "clips" ? (
             <LessonsView onPractice={(topic) => { setSubject("all"); setFilter("all"); setSearch(topic); setPracticeTab("sets"); }} />

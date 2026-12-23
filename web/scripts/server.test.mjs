@@ -510,3 +510,35 @@ test("Portfolio: รับเฉพาะลิงก์เว็บผลงา
   assert.equal(hasRealName("สมชาย สายโค้ด", "ด.ช.สมชาย ใจดี"), true);
   assert.equal(hasRealName("นักสร้างจรวด", "ด.ช.สมชาย ใจดี"), false);
 });
+
+// ---------- สอบเข้า ม.1 ----------
+const { M1_EXAMS, cleanAnswer } = await import("../src/lib/server/m1-exams.ts");
+const { analyzeM1, M1_TOPICS } = await import("../src/lib/m1.ts");
+test("M1 exams: every item is answerable and tagged with a topic of its subject", () => {
+  assert.equal(new Set(M1_EXAMS.map((e) => e.id)).size, M1_EXAMS.length);
+  for (const e of M1_EXAMS) {
+    e.items.forEach((q, i) => {
+      const at = `${e.id} ข้อ ${i + 1}`;
+      assert.equal(M1_TOPICS[q.topic]?.subject, e.subject, `${at}: หัวข้อผิดวิชา`);
+      assert.equal(cleanAnswer(q.kind, q.answer), q.answer, `${at}: เฉลยผิดรูปแบบ`);
+      if (e.type === "onet") return assert.equal(q.prompt, undefined, `${at}: ห้ามเก็บเนื้อโจทย์ O-NET`);
+      assert.ok(q.prompt && q.explain, `${at}: ขาดโจทย์หรือคำอธิบาย`);
+      if (q.kind === "choice") assert.equal(new Set(q.choices).size, 4, `${at}: ตัวเลือกซ้ำ`);
+      if (q.kind === "yn3") assert.equal(q.statements.length, 3, at);
+    });
+    if (e.type !== "mock") continue;
+    const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
+    for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
+  }
+});
+test("M1 grading: answers are normalised and one question never decides a level", () => {
+  assert.equal(cleanAnswer("number", " 1,050 "), "1050");
+  assert.equal(cleanAnswer("number", "90.0"), "90");
+  assert.equal(cleanAnswer("number", "1.2.3"), null);
+  assert.equal(cleanAnswer("choice", "5"), null);
+  assert.equal(cleanAnswer("yn3", "Y-N"), "Y-N");
+  const m = (topic, ...oks) => oks.map((correct) => ({ topic, correct }));
+  const stats = analyzeM1([...m("math-ratio", true, true), ...m("math-data", false, true, false), ...m("math-pattern", false), ...m("math-number", true, false)]);
+  assert.deepEqual(Object.fromEntries(stats.map((s) => [s.topic, s.level])), { "math-ratio": "strong", "math-data": "weak", "math-pattern": "few", "math-number": "ok" });
+  assert.equal(stats[0].topic, "math-pattern");
+});
