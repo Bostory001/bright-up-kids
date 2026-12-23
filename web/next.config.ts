@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       { source: "/coding/units/index.html", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }] },
       // กันโค้ดใน iframe ผลงานเด็ก (HtmlFrame) พาไปเว็บอื่น · เว้นหน้า LINE ที่ใช้ LIFF SDK
       { source: "/((?!parent/line).*)", headers: [{ key: "Content-Security-Policy", value: "frame-src 'none'" }] },
+      // หน้าสอบเข้า ม.1 ฝังข้อสอบจาก Google Drive ได้หน้าเดียว · CSP ติดมากับหน้าแรกที่โหลด ลิงก์เข้า-ออกหน้านี้จึงต้องเป็น <a> ไม่ใช่ <Link>
+      { source: "/play/m1", headers: [{ key: "Content-Security-Policy", value: "frame-src https://drive.google.com" }] },
       // service worker ต้องไม่ถูก cache ไม่งั้นอัปเดตแอปแล้วเครื่องลูกค้าไม่ได้ของใหม่
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

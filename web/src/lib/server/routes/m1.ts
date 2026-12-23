@@ -1,7 +1,7 @@
 import "server-only";
 import { analyzeM1, M1_SUBJECTS, type M1Subject, type M1TopicKey } from "../../m1";
 import type { M1ExamSetting, M1Result, Student } from "../../types";
-import { cleanAnswer, M1_EXAMS, type M1Exam } from "../m1-exams";
+import { cleanAnswer, M1_EXAMS, M1_PAGES, type M1Exam } from "../m1-exams";
 import { route, STAFF, staffUser, studentOf } from "../router";
 import type { Store } from "../store";
 import { HttpError, newId, nowIso, rateLimit } from "../util";
@@ -23,7 +23,7 @@ async function openIds(store: Store): Promise<Set<string>> {
   return new Set(M1_EXAMS.filter((e) => settings.get(e.id) ?? openByDefault(e)).map((e) => e.id));
 }
 
-const meta = (e: M1Exam) => ({ id: e.id, subject: e.subject, type: e.type, title: e.title, note: e.note ?? null, pdf: e.pdf ?? null, count: e.items.length });
+const meta = (e: M1Exam) => ({ id: e.id, subject: e.subject, type: e.type, title: e.title, note: e.note ?? null, pdf: e.pdf ?? null, pages: M1_PAGES[e.id] ?? null, count: e.items.length });
 
 /** รายข้อพร้อมเฉลย — ส่งให้เด็กได้เฉพาะหลังส่งคำตอบแล้ว */
 const review = (e: M1Exam, answers: (string | null)[]) =>

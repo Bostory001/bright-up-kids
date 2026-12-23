@@ -510,6 +510,18 @@ const DRAFTS: M1Exam[] = [
     V 3 ขยายกริยา ต้องเป็น secretly collect`),
 ];
 
+/** หน้าแรก-หน้าสุดท้ายของวิชานั้นในไฟล์รวมหลายวิชา ให้เด็กเปิดมาเจอวิชาเลย และไม่เลื่อนไปเจอหน้าเฉลยท้ายไฟล์ */
+export const M1_PAGES: Record<string, [number, number]> = {
+  "satri60-math": [2, 9], "satri60-thai": [10, 18], "satri60-science": [26, 36], "satri60-english": [37, 42],
+  "suan61-math": [1, 10], "suan61-thai": [11, 15], "suan61-english": [27, 30],
+  "samsen64-math": [1, 4], "samsen64-science": [4, 8], "samsen64-thai": [9, 12], "samsen64-english": [15, 21],
+  "bodin69-math": [10, 17], "bodin69-english": [25, 30],
+  "satri70-math": [3, 9], "satri70-english": [37, 43],
+  "suan69gate-math": [2, 9], "suan69gate-english": [33, 36],
+  "suan70-math": [2, 7], "suan70-english": [32, 36],
+  "samsen70-math": [1, 7], "samsen70-english": [21, 26],
+};
+
 export const M1_EXAMS: M1Exam[] = [
   { id: "mock-math-1", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 1", items: MATH },
   { id: "mock-science-1", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 1", items: SCIENCE },

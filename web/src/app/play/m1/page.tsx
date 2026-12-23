@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type M1ReviewItem, ReviewList, StatBars } from "@/components/M1";
+import { canEmbed, M1Pdf } from "@/components/M1Pdf";
 import { ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, type M1Stat, type M1Subject } from "@/lib/m1";
@@ -15,6 +16,7 @@ interface Exam {
   title: string;
   note: string | null;
   pdf: string | null;
+  pages: [number, number] | null;
   count: number;
   last?: { correct: number; total: number; finishedAt: string } | null;
 }
@@ -39,6 +41,7 @@ export default function M1Page() {
   const [subject, setSubject] = useState<M1Subject>("math");
   const [paper, setPaper] = useState<Paper | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [reading, setReading] = useState<(typeof M1_LINKS)[number] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -57,6 +60,7 @@ export default function M1Page() {
   function back() {
     setPaper(null);
     setOutcome(null);
+    setReading(null);
     home.reload();
     window.scrollTo(0, 0);
   }
@@ -64,15 +68,26 @@ export default function M1Page() {
   const exams = home.data?.exams.filter((e) => e.subject === subject) ?? [];
   const links = M1_LINKS.filter((l) => l.subjects.includes(subject));
   const stats = home.data?.overall[subject] ?? [];
+  const weak = stats.filter((s) => s.level === "weak").length;
+  const wide = Boolean(reading || (paper?.exam.pdf && !outcome && canEmbed(paper.exam.pdf)));
   return (
-    <main className="mx-auto grid w-full max-w-3xl content-start gap-4 bg-amber-50/60 p-4 pb-24">
+    <main className={"mx-auto grid w-full content-start gap-4 bg-amber-50/60 p-4 pb-24 " + (wide ? "max-w-7xl" : "max-w-3xl")}>
       <header className="flex items-center gap-3">
-        {paper ? <button onClick={back} className={BIG + " bg-white"}>← กลับ</button> : <Link href="/play" className={BIG + " flex items-center bg-white"}>← กลับ</Link>}
-        <h1 className="text-2xl font-bold">🎯 {paper ? paper.exam.title : "เตรียมสอบเข้า ม.1"}</h1>
+        {/* ใช้ <a> เพราะต้องโหลดหน้าใหม่ให้ได้ CSP ของหน้านั้น (next.config.ts) */}
+        {paper || reading ? <button onClick={back} className={BIG + " shrink-0 bg-white"}>← กลับ</button> : <a href="/play" className={BIG + " flex shrink-0 items-center bg-white"}>← กลับ</a>}
+        <h1 className="text-2xl font-bold">🎯 {paper?.exam.title ?? reading?.title ?? "เตรียมสอบเข้า ม.1"}</h1>
       </header>
       <ErrorText>{home.error || error}</ErrorText>
 
-      {!paper && (
+      {reading && (
+        <>
+          <p>ระบบยังตรวจคะแนนชุดนี้ให้ไม่ได้ ทำลงกระดาษแล้วให้ครูช่วยตรวจ{reading.key && <b className="text-red-800"> · ในไฟล์มีเฉลยหรือรอยคำตอบ อย่าเพิ่งเลื่อนไปดูนะ</b>}</p>
+          <div className="h-[80dvh]"><M1Pdf url={reading.url} /></div>
+          <FullScreen url={reading.url} />
+        </>
+      )}
+
+      {!paper && !reading && (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="เลือกวิชา">
             {M1_SUBJECTS.map((s) => (
@@ -80,23 +95,30 @@ export default function M1Page() {
             ))}
           </div>
           <Link href="/play/m1/sheet" className={BIG + " flex items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป อ่านก่อนสอบ</Link>
+          {stats.length ? (
+            <details key={subject} className={CARD}>
+              <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📊 {weak ? `ควรทบทวน ${weak} หัวข้อ` : "จุดแข็ง-จุดที่ควรทบทวน"} ({M1_SUBJECT_TH[subject]})</summary>
+              <StatBars stats={stats} sheet />
+              <p className="mt-3 text-sm text-gray-600">รวมผลรอบล่าสุดของทุกชุดที่ทำ ยิ่งทำหลายชุดยิ่งแม่น</p>
+            </details>
+          ) : home.data && <p className={CARD}>📊 ทำข้อสอบวิชานี้สัก 1 ชุด แล้วตรงนี้จะบอกว่าควรทบทวนเรื่องไหน</p>}
           <section className="grid gap-3" aria-label="ชุดข้อสอบ">
             {home.data && !exams.length && <p className={CARD}>ครูกำลังเตรียมข้อสอบวิชานี้ให้</p>}
             {exams.map((e) => (
               <button key={e.id} disabled={busy} onClick={() => open(e.id)} className={CARD + " min-h-24 text-left active:scale-[.98] disabled:opacity-50"}>
                 <span className="block text-lg font-bold">{e.type === "mock" ? "✏️" : "📄"} {e.title}</span>
-                <span className="block text-sm text-gray-600">{e.count} ข้อ · {e.type === "mock" ? "ทำบนจอได้เลย มีเฉลยละเอียด" : "ข้อสอบจริง เปิด PDF แล้วกรอกคำตอบที่นี่"}</span>
+                <span className="block text-sm text-gray-600">{e.count} ข้อ · {e.type === "mock" ? "ทำบนจอได้เลย มีเฉลยละเอียด" : "ข้อสอบจริง ดูโจทย์กับตอบได้ในหน้าเดียว"}</span>
                 <span className="mt-1 block text-sm font-bold text-sky-800">{e.last ? `ครั้งล่าสุด ${e.last.correct}/${e.last.total}` : "✨ ยังไม่เคยทำ"}</span>
               </button>
             ))}
           </section>
           <details className={CARD}>
             <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📚 คลังข้อสอบ PDF เพิ่มเติม ({links.length})</summary>
-            <p className="text-gray-700">ไฟล์จากเว็บอื่น เปิดอ่านหรือพิมพ์ไปทำ ระบบยังตรวจคะแนนให้ไม่ได้ ให้ครูช่วยตรวจ</p>
+            <p className="text-gray-700">ไฟล์จากเว็บอื่น ระบบยังตรวจคะแนนให้ไม่ได้ ให้ครูช่วยตรวจ</p>
             <ul className="mt-3 grid gap-2">
               {links.map((l) => (
                 <li key={l.url}>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex min-h-16 flex-col justify-center rounded-2xl bg-sky-50 px-4 py-2 text-sky-900 focus-visible:outline-4 focus-visible:outline-sky-600">
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" onClick={(ev) => { if (canEmbed(l.url)) { ev.preventDefault(); setReading(l); window.scrollTo(0, 0); } }} className="flex min-h-16 flex-col justify-center rounded-2xl bg-sky-50 px-4 py-2 text-sky-900 focus-visible:outline-4 focus-visible:outline-sky-600">
                     <b>📄 {l.title}</b>
                     <span className="text-sm">{l.key ? "มีเฉลยหรือรอยคำตอบในไฟล์" : "ไม่มีเฉลย"}</span>
                   </a>
@@ -104,13 +126,6 @@ export default function M1Page() {
               ))}
             </ul>
           </details>
-          {!!stats.length && (
-            <section className={CARD}>
-              <h2 className="mb-3 text-xl font-bold">📊 จุดแข็ง-จุดที่ควรทบทวน ({M1_SUBJECT_TH[subject]})</h2>
-              <StatBars stats={stats} sheet />
-              <p className="mt-3 text-sm text-gray-600">รวมผลรอบล่าสุดของทุกชุดที่ทำ ยิ่งทำหลายชุดยิ่งแม่น</p>
-            </section>
-          )}
         </>
       )}
 
@@ -134,6 +149,10 @@ export default function M1Page() {
       )}
     </main>
   );
+}
+
+function FullScreen({ url }: { url: string }) {
+  return <a href={url} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดเต็มจอ (แท็บใหม่)</a>;
 }
 
 function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }) {
@@ -172,14 +191,19 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
     }
   }
 
+  const pdf = paper.exam.pdf;
+  const embed = Boolean(pdf && canEmbed(pdf));
   const option = (on: boolean) => "min-h-16 rounded-2xl border-2 px-4 py-2 text-left text-lg active:scale-[.98] focus-visible:outline-4 focus-visible:outline-sky-600 " + (on ? "border-sky-700 bg-sky-100 font-bold text-sky-950" : "border-gray-200 bg-white");
   return (
-    <>
-      {paper.exam.pdf && (
+    <div className={embed ? "grid items-start gap-4 lg:grid-cols-[3fr_2fr]" : "grid gap-4"}>
+      {/* จอกว้าง = โจทย์ซ้าย คำตอบขวา · จอตั้ง = โจทย์ค้างอยู่ครึ่งบน เลื่อนตอบด้านล่าง */}
+      {pdf && embed && <div className="sticky top-0 z-10 h-[52dvh] min-w-0 bg-amber-50 py-2 lg:h-dvh"><M1Pdf url={pdf} pages={paper.exam.pages} /></div>}
+      {/* pr = เว้นที่ให้ปุ่มขยายตัวอักษรที่ลอยอยู่ขอบขวา */}
+      <div className={"grid min-w-0 gap-4 " + (embed ? "lg:pr-16" : "")}>
+      {pdf && (
         <section className={CARD}>
-          <a href={paper.exam.pdf} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดข้อสอบ PDF</a>
-          <p className="mt-3">ทำในกระดาษหรือเปิดดูในอีกหน้าต่าง แล้วกรอกคำตอบด้านล่าง</p>
-          <p className="mt-1 font-bold text-red-800">บางไฟล์มีเฉลยอยู่ใน PDF อย่าเพิ่งเลื่อนไปดูนะ</p>
+          <FullScreen url={pdf} />
+          {!paper.exam.pages && <p className="mt-2 font-bold text-red-800">บางไฟล์มีเฉลยอยู่ใน PDF อย่าเพิ่งเลื่อนไปดูนะ</p>}
           {paper.exam.note && <p className="mt-1 text-sm text-gray-600">{paper.exam.note}</p>}
         </section>
       )}
@@ -218,6 +242,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
       <ErrorText>{error}</ErrorText>
       {asking && <p role="alert" className="rounded-2xl bg-amber-100 p-4 text-lg font-bold">ยังเหลืออีก {left} ข้อที่ยังไม่ได้ตอบ กดอีกครั้งถ้าจะส่งเลย</p>}
       <button disabled={busy} onClick={submit} className={BIG + " bg-green-700 text-white"}>{asking ? "ส่งเลย" : "ส่งคำตอบ"} ({paper.items.length - left}/{paper.items.length})</button>
-    </>
+      </div>
+    </div>
   );
 }

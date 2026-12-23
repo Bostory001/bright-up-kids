@@ -512,7 +512,7 @@ test("Portfolio: รับเฉพาะลิงก์เว็บผลงา
 });
 
 // ---------- สอบเข้า ม.1 ----------
-const { M1_EXAMS, cleanAnswer } = await import("../src/lib/server/m1-exams.ts");
+const { M1_EXAMS, M1_PAGES, cleanAnswer } = await import("../src/lib/server/m1-exams.ts");
 const { analyzeM1, M1_TOPICS } = await import("../src/lib/m1.ts");
 const { M1_LINKS } = await import("../src/lib/m1-links.ts");
 test("M1 exams: every item is answerable and tagged with a topic of its subject", () => {
@@ -533,6 +533,9 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
     const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
   }
+});
+test("M1 pages: ranges belong to a real PDF exam", () => {
+  for (const [id, [from, to]] of Object.entries(M1_PAGES)) assert.ok(M1_EXAMS.find((e) => e.id === id)?.pdf && from >= 1 && from <= to, id);
 });
 test("M1 links: https only, no duplicates, never a separate answer file", () => {
   assert.equal(new Set(M1_LINKS.map((l) => l.url)).size, M1_LINKS.length);
