@@ -2,18 +2,18 @@ import type { ReactNode } from "react";
 import type { M1TopicKey } from "@/lib/m1";
 
 // ภาพวาดลายเส้นประกอบชีทสรุป ม.1 · วาดเองทั้งหมด (viewBox กว้าง 420)
-const INK = "#6b4a35";
+export const INK = "#6b4a35";
 type XY = { x: number; y: number };
-const T = ({ x, y, children, s = 15, c = INK, a = "middle" }: XY & { children: ReactNode; s?: number; c?: string; a?: "start" | "middle" | "end" }) => <text x={x} y={y} fontSize={s} fontWeight="700" fill={c} textAnchor={a}>{children}</text>;
-const P = ({ d, f = "none", c = INK, w = 2.5 }: { d: string; f?: string; c?: string; w?: number }) => <path d={d} fill={f} stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
-const C = ({ x, y, r, f = "none", w = 2.5 }: XY & { r: number; f?: string; w?: number }) => <circle cx={x} cy={y} r={r} fill={f} stroke={INK} strokeWidth={w} />;
-const E = ({ x, y, rx, ry, f = "none", w = 2.5 }: XY & { rx: number; ry: number; f?: string; w?: number }) => <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={f} stroke={INK} strokeWidth={w} />;
-const A = ({ d, c = "#e8743b", w = 3.5 }: { d: string; c?: string; w?: number }) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" markerEnd="url(#m1-doodle-arrow)" />;
-const At = ({ x, y, k = 1, children }: XY & { k?: number; children: ReactNode }) => <g transform={`translate(${x} ${y}) scale(${k})`}>{children}</g>;
+export const T = ({ x, y, children, s = 15, c = INK, a = "middle" }: XY & { children: ReactNode; s?: number; c?: string; a?: "start" | "middle" | "end" }) => <text x={x} y={y} fontSize={s} fontWeight="700" fill={c} textAnchor={a}>{children}</text>;
+export const P = ({ d, f = "none", c = INK, w = 2.5 }: { d: string; f?: string; c?: string; w?: number }) => <path d={d} fill={f} stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
+export const C = ({ x, y, r, f = "none", w = 2.5 }: XY & { r: number; f?: string; w?: number }) => <circle cx={x} cy={y} r={r} fill={f} stroke={INK} strokeWidth={w} />;
+export const E = ({ x, y, rx, ry, f = "none", w = 2.5 }: XY & { rx: number; ry: number; f?: string; w?: number }) => <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={f} stroke={INK} strokeWidth={w} />;
+export const A = ({ d, c = "#e8743b", w = 3.5 }: { d: string; c?: string; w?: number }) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" markerEnd="url(#m1-doodle-arrow)" />;
+export const At = ({ x, y, k = 1, children }: XY & { k?: number; children: ReactNode }) => <g transform={`translate(${x} ${y}) scale(${k})`}>{children}</g>;
 /** ป้ายไฮไลต์ */
-const Hi = ({ x, y, w, c = "#fff08a", children }: XY & { w: number; c?: string; children: ReactNode }) => <><rect x={x - w / 2} y={y - 15} width={w} height="21" rx="9" fill={c} /><T x={x} y={y}>{children}</T></>;
+export const Hi = ({ x, y, w, c = "#fff08a", children }: XY & { w: number; c?: string; children: ReactNode }) => <><rect x={x - w / 2} y={y - 15} width={w} height="21" rx="9" fill={c} /><T x={x} y={y}>{children}</T></>;
 /** กล่องมีข้อความตรงกลาง */
-const Bx = ({ x, y, w, h, f, s = 15, children }: XY & { w: number; h: number; f: string; s?: number; children: ReactNode }) => <><rect x={x} y={y} width={w} height={h} rx="10" fill={f} stroke={INK} strokeWidth="2.5" /><T x={x + w / 2} y={y + h / 2 + s * 0.36} s={s}>{children}</T></>;
+export const Bx = ({ x, y, w, h, f, s = 15, children }: XY & { w: number; h: number; f: string; s?: number; children: ReactNode }) => <><rect x={x} y={y} width={w} height={h} rx="10" fill={f} stroke={INK} strokeWidth="2.5" /><T x={x + w / 2} y={y + h / 2 + s * 0.36} s={s}>{children}</T></>;
 const dots = (list: [number, number][], r: number, f: string) => list.map(([x, y]) => <C key={`${x}-${y}`} x={x} y={y} r={r} f={f} w={1.5} />);
 
 const Fish = () => <><P d="M12 0L31 -13V13Z" f="#ffb98a" /><P d="M-28 0Q-6 -22 17 0Q-6 22 -28 0Z" f="#ffcfa8" /><C x={-15} y={-3} r={2} f={INK} /><P d="M-4 -8Q2 0 -4 8" w={2} /></>;
@@ -23,11 +23,23 @@ const Bird = () => <><P d="M-4 18V27M6 18V27" /><P d="M17 -5L31 1L17 7Z" f="#ffb
 const Cat = () => <><P d="M-20 -8L-19 -27L-7 -18H7L19 -27L20 -8Q22 19 0 19Q-22 19 -20 -8Z" f="#ffe0b8" /><C x={-8} y={-3} r={2.5} f={INK} /><C x={8} y={-3} r={2.5} f={INK} /><P d="M-5 6Q-2 10 0 5Q2 10 5 6M-14 4H-27M14 4H27" w={2} /></>;
 const Hopper = () => <><P d="M2 3L13 -16L25 17M-10 8L-14 18" /><P d="M-30 -3Q-22 -14 -8 -7L27 3Q6 16 -14 11Q-28 9 -30 -3Z" f="#cfe88f" /><C x={-21} y={-3} r={2.5} f={INK} /><P d="M-25 -9L-34 -20M-22 -10L-24 -23" w={2} /></>;
 const Rice = () => <><P d="M-4 26Q-4 0 8 -22M-4 20Q-18 8 -21 -8M-4 20Q12 12 20 2" c="#6fae58" />{([[8, -23], [14, -15], [1, -13], [10, -6], [-3, -3]] as const).map(([x, y]) => <E key={x} x={x} y={y} rx={4} ry={6} f="#ffe27a" w={1.5} />)}</>;
-const Sun = ({ r = 18 }: { r?: number }) => <>{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path key={a} d={`M${r + 5} 0H${r + 12}`} transform={`rotate(${a})`} stroke="#f2a33a" strokeWidth="3" strokeLinecap="round" />)}<C x={0} y={0} r={r} f="#ffe27a" /><C x={-r / 3} y={-2} r={1.5} f={INK} /><C x={r / 3} y={-2} r={1.5} f={INK} /><P d={`M${-r / 3} 5Q0 10 ${r / 3} 5`} w={2} /></>;
+export const Sun = ({ r = 18 }: { r?: number }) => <>{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path key={a} d={`M${r + 5} 0H${r + 12}`} transform={`rotate(${a})`} stroke="#f2a33a" strokeWidth="3" strokeLinecap="round" />)}<C x={0} y={0} r={r} f="#ffe27a" /><C x={-r / 3} y={-2} r={1.5} f={INK} /><C x={r / 3} y={-2} r={1.5} f={INK} /><P d={`M${-r / 3} 5Q0 10 ${r / 3} 5`} w={2} /></>;
 const wave = (x: number, y: number, amp: number, len: number) => "M" + Array.from({ length: 81 }, (_, i) => `${(x + i * 2).toFixed(1)} ${(y - amp * Math.sin((i * 2 * Math.PI * 2) / len)).toFixed(1)}`).join("L");
 const Bulb = ({ x, y, on, cut }: XY & { on?: boolean; cut?: boolean }) => <At x={x} y={y}>{on && <P d="M0 -21V-28M-17 -14L-23 -19M17 -14L23 -19" c="#f2a33a" w={3} />}<C x={0} y={0} r={16} f={on ? "#ffe27a" : "#e7e2dc"} />{cut ? <P d="M-9 -9L9 9M9 -9L-9 9" c="#e2574c" w={4} /> : <P d="M-6 6Q-7 -6 0 1Q7 -6 6 6" w={2} />}</At>;
 const Battery = ({ x, y }: XY) => <At x={x} y={y}><rect x="-22" y="-10" width="44" height="20" rx="5" fill="#ffcfa8" stroke={INK} strokeWidth="2.5" /><T x={-11} y={5} s={14}>−</T><T x={11} y={5} s={14}>+</T></At>;
 const Moon = ({ x, lit }: { x: number; lit: "none" | "right" | "full" | "left" }) => <g><circle cx={x} cy="66" r="25" fill={lit === "full" ? "#fff3b0" : "#5d6791"} stroke="#fff" strokeWidth="2" />{(lit === "right" || lit === "left") && <path d={`M${x} 41a25 25 0 0 ${lit === "right" ? 1 : 0} 0 50Z`} fill="#fff3b0" />}</g>;
+
+/** พระสงฆ์นั่ง (มองจากด้านหน้า) */
+const Monk = ({ x, y, k = 1 }: XY & { k?: number }) => <At x={x} y={y} k={k}><P d="M-13 16Q-15 0 0 0Q15 0 13 16Z" f="#f59b3a" w={2} /><P d="M-6 1Q2 8 11 9" c="#c96a1c" w={2} /><C x={0} y={-6} r={7} f="#ffe0c2" w={2} /></At>;
+const Glow = ({ x, y, r }: XY & { r: number }) => <><circle cx={x} cy={y} r={r} fill="#fff3b0" opacity=".55" /><circle cx={x} cy={y} r={r * 0.6} fill="#fff8d6" /></>;
+const Leafy = ({ x, y, k = 1, f = "#8fd17f", flower = false }: XY & { k?: number; f?: string; flower?: boolean }) => <At x={x} y={y} k={k}><P d="M0 0V-26" c="#9a6a42" w={6} /><P d="M-22 -24Q-28 -46 -8 -50Q0 -62 10 -50Q28 -46 22 -24Q0 -16 -22 -24Z" f={f} w={2} />{flower && dots([[-11, -34], [2, -44], [11, -31], [-1, -29]], 2.6, "#fff")}</At>;
+const Dharma = ({ x, y, r }: XY & { r: number }) => <At x={x} y={y}><C x={0} y={0} r={r} f="#ffe27a" w={3} />{[0, 45, 90, 135].map((a) => <path key={a} d={`M${-r} 0H${r}`} transform={`rotate(${a})`} stroke={INK} strokeWidth="2" />)}<C x={0} y={0} r={r / 4} f="#fff" w={2} /></At>;
+/** ภาพเหตุการณ์วันสำคัญ กรอบ 170×84 · ใช้แสงและสัญลักษณ์แทนองค์พระพุทธเจ้า */
+export const HOLY = {
+  magha: <><rect width="170" height="84" rx="12" fill="#3b4778" /><circle cx="85" cy="19" r="13" fill="#fff3b0" /><P d="M12 84V20M20 84V30M150 84V30M158 84V20" c="#6fae58" w={4} /><P d="M0 84V66Q85 46 170 66V84Z" f="#7fb069" w={0} /><Glow x={85} y={46} r={15} />{[34, 51, 68, 102, 119, 136].map((x) => <Monk key={x} x={x} y={52} k={0.62} />)}{[25, 45, 65, 85, 105, 125, 145].map((x) => <Monk key={x} x={x} y={67} k={0.8} />)}<rect width="170" height="84" rx="12" fill="none" stroke={INK} strokeWidth="2.5" /></>,
+  visakha: <><rect width="170" height="84" rx="12" fill="#fff6dc" /><rect x="57" width="56" height="84" fill="#e6f5da" /><path d="M113 0H158Q170 0 170 12V72Q170 84 158 84H113Z" fill="#e3e6fb" /><Glow x={28} y={36} r={20} /><At x={28} y={46}><P d="M0 8Q-22 8 -23 -8Q-11 -7 0 8Q11 -7 23 -8Q22 8 0 8Z" f="#ffb3cf" w={2} /><P d="M0 8Q-13 -6 0 -20Q13 -6 0 8Z" f="#ffd3e2" w={2} /></At><Leafy x={85} y={65} k={0.95} /><Glow x={85} y={58} r={10} /><Leafy x={128} y={62} k={0.5} f="#a9cf9a" flower /><Leafy x={155} y={62} k={0.5} f="#a9cf9a" flower /><P d="M126 60H157V66H126Z" f="#ffe27a" w={2} /><T x={28} y={78} s={11}>ประสูติ</T><T x={85} y={78} s={11}>ตรัสรู้</T><T x={141} y={80} s={11}>ปรินิพพาน</T><rect width="170" height="84" rx="12" fill="none" stroke={INK} strokeWidth="2.5" /></>,
+  asanha: <><rect width="170" height="84" rx="12" fill="#d6ebfb" /><P d="M0 84V60Q85 44 170 60V84Z" f="#b9e3a4" w={0} /><Leafy x={26} y={60} k={0.8} /><Glow x={85} y={26} r={25} /><Dharma x={85} y={27} r={17} />{[45, 65, 85, 105, 125].map((x) => <Monk key={x} x={x} y={64} k={0.85} />)}<At x={147} y={58}><P d="M-10 0H8L11 -11M-8 0V14M6 0V14" c="#b5793c" w={5} /><P d="M8 -20L5 -28M14 -20L18 -28" c="#8a5a2b" w={2} /><E x={12} y={-15} rx={7} ry={5} f="#d9a066" w={2} /></At><rect width="170" height="84" rx="12" fill="none" stroke={INK} strokeWidth="2.5" /></>,
+};
 
 const ART: Partial<Record<M1TopicKey, [height: number, alt: string, art: ReactNode]>> = {
   "sci-life": [280, "สัตว์มีกระดูกสันหลัง 5 กลุ่ม ได้แก่ ปลา สะเทินน้ำสะเทินบก เลื้อยคลาน นก และเลี้ยงลูกด้วยน้ำนม และโซ่อาหาร ข้าว ตั๊กแตน กบ งู", <>
@@ -49,6 +61,23 @@ const ART: Partial<Record<M1TopicKey, [height: number, alt: string, art: ReactNo
     <P d="M246 276V194H308V280" w={13} /><P d="M246 276V194H308V280" c="#f7c6a0" w={8} /><P d="M260 210H294Q302 218 292 224H264Q256 232 264 238H292Q300 246 292 252H264Q256 260 266 266H278" w={9} /><P d="M260 210H294Q302 218 292 224H264Q256 232 264 238H292Q300 246 292 252H264Q256 260 266 266H278" c="#ffd9e2" w={5} />
     <P d="M286 75H326M283 110H326M304 154H326M298 230H326M312 276H326M246 152L228 128" c="#e8743b" w={2} />
     <T x={330} y={72} a="start">ปาก</T><T x={330} y={88} s={12} a="start" c="#c2563a">ย่อยแป้ง</T><T x={330} y={115} s={14} a="start">หลอดอาหาร</T><T x={330} y={152} a="start">กระเพาะ</T><T x={330} y={168} s={12} a="start" c="#c2563a">ย่อยโปรตีน</T><T x={330} y={226} a="start">ลำไส้เล็ก</T><T x={330} y={242} s={12} a="start" c="#c2563a">ดูดซึมอาหาร</T><T x={330} y={276} a="start">ลำไส้ใหญ่</T><T x={330} y={292} s={12} a="start" c="#c2563a">ดูดน้ำกลับ</T><T x={222} y={122}>ตับ</T>
+  </>],
+  "sci-state": [350, "ของแข็ง ของเหลว แก๊ส และการเปลี่ยนสถานะเมื่อรับหรือคายความร้อน กับสมบัติความแข็ง ความเหนียว ความยืดหยุ่น และความหนาแน่น", <>
+    <A d="M66 52Q210 -14 348 50" c="#e2574c" /><Hi x={210} y={24} w={64} c="#ffd9c7">ระเหิด</Hi>
+    {[24, 168, 312].map((x) => <P key={x} d={`M${x} 64V140Q${x} 146 ${x + 6} 146H${x + 78}Q${x + 84} 146 ${x + 84} 140V64`} f="#fff" />)}
+    {dots([0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c): [number, number] => [43 + c * 15, 137 - r * 15])), 7, "#8fc7ee")}
+    <P d="M170 102Q190 96 210 102T250 102V140Q250 144 246 144H174Q170 144 170 140Z" f="#d6ebfb" c="#8fb9d6" w={1.5} />{dots([[178, 134], [195, 130], [212, 135], [230, 131], [242, 135], [184, 115], [203, 113], [222, 116], [241, 114]], 7, "#8fc7ee")}
+    {dots([[324, 80], [352, 70], [384, 84], [332, 108], [368, 112], [324, 134], [352, 132], [386, 134]], 7, "#8fc7ee")}
+    <A d="M114 86H160" c="#e2574c" /><A d="M162 126H116" c="#3b9bd6" /><A d="M258 86H304" c="#e2574c" /><A d="M306 126H260" c="#3b9bd6" />
+    <T x={138} y={76} s={11} c="#c2352b">หลอมเหลว</T><T x={138} y={144} s={11} c="#2f7fb5">แข็งตัว</T><T x={282} y={76} s={11} c="#c2352b">เป็นไอ</T><T x={282} y={144} s={11} c="#2f7fb5">ควบแน่น</T>
+    <T x={66} y={168}>ของแข็ง</T><T x={210} y={168}>ของเหลว</T><T x={354} y={168}>แก๊ส</T><T x={66} y={185} s={12}>เรียงชิดกัน</T><T x={210} y={185} s={12}>เลื่อนไหลได้</T><T x={354} y={185} s={12}>ฟุ้งเต็มที่</T>
+    <T x={120} y={208} s={13} c="#c2352b">แดง = รับความร้อน</T><T x={300} y={208} s={13} c="#2f7fb5">ฟ้า = คายความร้อน</T><P d="M20 220H400" c="#d8c9bb" w={2} />
+    <P d="M57 240L77 255L57 286L37 255Z" f="#bfe0f7" /><P d="M37 255H77M50 255L57 286L64 255L57 240Z" w={1.5} />
+    <P d="M124 262Q134 252 144 262T164 262T184 262" w={9} /><P d="M124 262Q134 252 144 262T164 262T184 262" c="#ffe2a8" w={5} /><A d="M122 282H108" /><A d="M186 282H200" />
+    <P d="M238 284V276L276 270L238 264L276 258L238 252L276 246V240" c="#e8743b" w={3.5} />
+    <P d="M322 252V288H398V252" f="#fff" /><P d="M324 264H396V286H324Z" f="#bfe0f7" w={1.5} /><rect x="332" y="253" width="26" height="18" rx="3" fill="#ffcf8a" stroke={INK} strokeWidth="2" /><C x={378} y={278} r={7} f="#a9adb5" w={2} />
+    <Hi x={57} y={312} w={62}>แข็ง</Hi><Hi x={155} y={312} w={72}>เหนียว</Hi><Hi x={257} y={312} w={76}>ยืดหยุ่น</Hi><Hi x={360} y={312} w={92}>หนาแน่น</Hi>
+    <T x={57} y={336} s={12}>ทนขีดข่วน</T><T x={155} y={336} s={12}>ดึงไม่ขาดง่าย</T><T x={257} y={336} s={12}>คืนรูปเดิม</T><T x={360} y={336} s={12}>น้อยกว่าน้ำ = ลอย</T>
   </>],
   "sci-matter": [340, "วิธีแยกสาร 4 แบบ กรอง ระเหยแห้ง ใช้แม่เหล็ก ร่อน และเปรียบเทียบการเปลี่ยนแปลงทางกายภาพกับทางเคมี", <>
     <P d="M34 92V140H98V92" f="#fff" /><P d="M36 118H96V139H36Z" f="#bfe0f7" w={1.5} /><P d="M30 32H102L72 70V98H60V70Z" f="#fff3c4" />{dots([[56, 44], [66, 40], [76, 45], [66, 52]], 4, "#c9a27c")}<P d="M66 102V110" c="#3b9bd6" w={4} /><Hi x={66} y={164} w={52}>กรอง</Hi>
@@ -178,9 +207,9 @@ const ART: Partial<Record<M1TopicKey, [height: number, alt: string, art: ReactNo
     <A d="M164 50Q220 14 274 50" /><A d="M378 72Q390 100 300 104H190Q170 106 166 124" c="#3b9bd6" /><A d="M170 126Q220 98 274 124" c="#4b9b5f" /><A d="M384 140Q408 172 380 200" c="#9a6fd0" /><T x={210} y={20} s={13} c="#c2563a">คำที่ 3 หรือ 5</T>
   </>],
   // ---------- สังคม ----------
-  "soc-religion": [240, "อริยสัจ 4 เทียบกับการรักษาโรค และวันสำคัญทางพุทธศาสนา 3 วัน", <>
+  "soc-religion": [412, "อริยสัจ 4 เทียบกับการรักษาโรค และภาพเหตุการณ์วันมาฆบูชา วิสาขบูชา อาสาฬหบูชา", <>
     {([["ทุกข์", "ป่วย", "#ffc2b8"], ["สมุทัย", "หาสาเหตุ", "#ffe27a"], ["นิโรธ", "หายได้", "#b9e3a4"], ["มรรค", "วิธีรักษา", "#bfe0f7"]] as const).map(([a, b, f], i) => <g key={a}><Bx x={12 + i * 102} y={36} w={82} h={40} f={f} s={17}>{a}</Bx><T x={53 + i * 102} y={98} s={14} c="#c2563a">{b}</T>{i < 3 && <A d={`M${96 + i * 102} 56H${108 + i * 102}`} w={3} />}</g>)}<T x={210} y={22} s={14}>อริยสัจ 4 คิดเหมือนหมอรักษาคนไข้</T><P d="M20 114H400" c="#d8c9bb" w={2} />
-    {([["วิสาขบูชา", "ประสูติ ตรัสรู้ ปรินิพพาน"], ["มาฆบูชา", "โอวาทปาติโมกข์"], ["อาสาฬหบูชา", "เทศน์ครั้งแรก"]] as const).map(([a, b], i) => <g key={a}><g transform={`translate(34 ${150 + i * 36})`}><P d="M0 8Q-22 6 -18 -8Q-6 -6 0 8Q6 -6 18 -8Q22 6 0 8Z" f="#ffc2d4" /><P d="M0 8Q-10 -4 0 -16Q10 -4 0 8Z" f="#ffe0e9" /></g><Hi x={122} y={154 + i * 36} w={116}>{a}</Hi><T x={194} y={154 + i * 36} a="start">= {b}</T></g>)}
+    {([["magha", "มาฆบูชา", "ขึ้น 15 ค่ำ เดือน 3", "พระ 1,250 รูปมาประชุมกัน", "ฟังโอวาทปาติโมกข์"], ["visakha", "วิสาขบูชา", "ขึ้น 15 ค่ำ เดือน 6", "ประสูติ ตรัสรู้", "ปรินิพพาน"], ["asanha", "อาสาฬหบูชา", "ขึ้น 15 ค่ำ เดือน 8", "เทศน์ครั้งแรก", "แก่ปัญจวัคคีย์ 5 รูป"]] as const).map(([k, a, d, b, c], i) => <g key={k}><At x={14} y={124 + i * 96}>{HOLY[k]}</At><Hi x={296} y={142 + i * 96} w={124}>{a}</Hi><T x={296} y={163 + i * 96} s={13} c="#c2563a">{d}</T><T x={296} y={183 + i * 96} s={14}>{b}</T><T x={296} y={202 + i * 96} s={14}>{c}</T></g>)}
   </>],
   "soc-civics": [240, "อำนาจอธิปไตย 3 ฝ่าย รัฐสภาออกกฎหมาย คณะรัฐมนตรีบริหารประเทศ ศาลตัดสินคดี", <>
     <P d="M20 58L210 10L400 58Z" f="#ffe27a" /><T x={210} y={48} s={17}>อำนาจอธิปไตย</T><P d="M20 206H400V218H20Z" f="#e5d5c3" />
@@ -202,13 +231,14 @@ const ART: Partial<Record<M1TopicKey, [height: number, alt: string, art: ReactNo
 };
 
 export const hasDoodle = (topic: M1TopicKey) => Boolean(ART[topic]);
+export const ArrowDefs = () => <defs><marker id="m1-doodle-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></marker></defs>;
 export function M1Doodle({ topic }: { topic: M1TopicKey }) {
   const found = ART[topic];
   if (!found) return null;
   const [h, alt, art] = found;
   return (
     <svg viewBox={`0 0 420 ${h}`} role="img" aria-label={alt} className="block w-full" style={{ fontFamily: "inherit" }}>
-      <defs><marker id="m1-doodle-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></marker></defs>
+      <ArrowDefs />
       {art}
     </svg>
   );

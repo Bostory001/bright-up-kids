@@ -553,3 +553,15 @@ test("M1 grading: answers are normalised and one question never decides a level"
   assert.deepEqual(Object.fromEntries(stats.map((s) => [s.topic, s.level])), { "math-ratio": "strong", "math-data": "weak", "math-pattern": "few", "math-number": "ok" });
   assert.equal(stats[0].topic, "math-pattern");
 });
+
+const { DRILLS } = await import("../src/lib/m1-drill.ts");
+test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตัวเลือก ตัวเลือกไม่ซ้ำ และมี 4 จังหวะตรงกับภาพ", () => {
+  assert.equal(new Set(DRILLS.map((d) => d.id)).size, DRILLS.length);
+  for (const d of DRILLS) {
+    assert.equal(d.steps.length, 4, d.id);
+    for (const ask of [d, d.twin]) {
+      assert.ok(ask.choices[ask.answer], d.id);
+      assert.equal(new Set(ask.choices).size, ask.choices.length, d.id);
+    }
+  }
+});
