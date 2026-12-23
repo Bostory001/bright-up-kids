@@ -573,3 +573,26 @@ test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตั
     }
   }
 });
+
+const { SOCIAL_FACTS } = await import("../src/lib/m1-facts-social.ts");
+test("ชีทสังคม ม.1: ข้อสอบจริงทุกข้อที่อ่านแล้วต้องมีเรื่องในชีท และที่มาต้องอ้างข้อที่มีจริง", () => {
+  const papers = { "สตรีวิทยา60": [61, 90], "สวนกุหลาบ61": [91, 120], "บดินทรเดชา69": [26, 50], "สตรีวิทยา70": [51, 80], "สวนกุหลาบ70": [78, 109], "สามเสน64": [71, 95], "สามเสน70": [71, 95] };
+  const seen = Object.fromEntries(Object.keys(papers).map((k) => [k, new Set()]));
+  const names = new Set();
+  for (const row of SOCIAL_FACTS.flatMap(([, , rows]) => rows.trim().split("\n"))) {
+    const [icon, name, text, from, extra] = row.split("|").map((x) => x.trim());
+    assert.ok(icon && name && text && from !== undefined && extra === undefined, row);
+    assert.ok(!names.has(name), name);
+    names.add(name);
+    for (const source of from ? from.split(" · ") : []) {
+      const m = source.match(/^(\S+) ข้อ([\d, ]+)$/);
+      assert.ok(m && papers[m[1]], source);
+      for (const n of m[2].split(",").map(Number)) {
+        assert.ok(n >= papers[m[1]][0] && n <= papers[m[1]][1], source);
+        seen[m[1]].add(n);
+      }
+    }
+  }
+  for (const [paper, [a, b]] of Object.entries(papers)) assert.deepEqual(Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((n) => !seen[paper].has(n)), [], `${paper} ยังไม่มีในชีท`);
+  assert.ok(names.has("สังคหวัตถุ 4 (ผูกใจคน)"));
+});

@@ -8,6 +8,7 @@ import { ErrorText } from "@/components/ui";
 import { M1Scene } from "@/components/M1Scenes";
 import { useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
+import { SOCIAL_FACTS } from "@/lib/m1-facts-social";
 import { LESSONS } from "@/lib/m1-lessons";
 
 const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
@@ -31,6 +32,35 @@ function Point({ text }: { text: string }) {
         return <span key={line} className="block">{m ? <><b className="m1-pen">{m[1]}</b>{m[2] === " = " ? " = " : " "}{m[3]}</> : line}</span>;
       })}
     </li>
+  );
+}
+
+/** เรื่องที่ข้อสอบจริงถาม พร้อมชื่อข้อสอบและเลขข้อให้เปิดเทียบได้ */
+function FactBank() {
+  return (
+    <section id="social-facts" className="scroll-mt-4">
+      <h3 className="mb-1 text-center text-2xl font-bold"><span className="m1-pen">🔎 เรื่องที่ข้อสอบจริงถาม</span></h3>
+      <p className="mb-4 text-center text-sm">อ่านจากข้อสอบสังคม 7 ชุด 192 ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบใน 7 ชุดนี้</p>
+      {SOCIAL_FACTS.map(([emoji, title, rows], i) => {
+        const [pen, box] = PENS[i % PENS.length];
+        return (
+          <article key={title} className="m1-box mb-4 p-4" style={{ "--pen": pen, "--box": box } as CSSProperties}>
+            <h4 className="text-xl font-bold leading-relaxed"><span className="m1-pen">{emoji} {title}</span></h4>
+            <ul className="mt-3 grid gap-3 leading-relaxed sm:grid-cols-2 print:grid-cols-2">
+              {rows.trim().split("\n").map((row) => {
+                const [icon, name, text, from] = row.split("|").map((x) => x.trim());
+                return (
+                  <li key={name} className="flex break-inside-avoid items-start gap-3 rounded-2xl bg-white p-3">
+                    <span aria-hidden className="w-12 shrink-0 text-center text-4xl leading-tight">{icon}</span>
+                    <div className="min-w-0"><b className="m1-pen">{name}</b>{text.split(" · ").map((line) => <span key={line} className="block">{line}</span>)}<small className="block text-[#a3432a]">📌 {from || "เสริม"}</small></div>
+                  </li>
+                );
+              })}
+            </ul>
+          </article>
+        );
+      })}
+    </section>
   );
 }
 
@@ -77,6 +107,7 @@ export default function M1SheetPage() {
               );
             })}
           </div>
+          {s === "social" && <FactBank />}
           {/* เนื้อหาบทตะลุยโจทย์: ใช้ภาพจังหวะสุดท้ายที่เปิดครบแล้ว */}
           {LESSONS.filter((l) => l.subject === s).map((l, i) => {
             const [pen, box] = PENS[(i + 1) % PENS.length];
