@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Card, ErrorText, Field, Input, Select } from "@/components/ui";
 import { BRAND, BRANCH } from "@/lib/brand";
 import { api, useLoad } from "@/lib/client/api";
-import { GRADES, gradeLabel, SUBJECT_KEYS, SUBJECT_TH } from "@/lib/grade";
+import { GRADES, gradeLabel, PUBLIC_SUBJECT_KEYS, SUBJECT_TH } from "@/lib/grade";
 
 interface PublicCourse {
   id: string;
@@ -194,7 +194,7 @@ export default function EnrollPage() {
         <Card className="grid gap-3">
           <div className="font-bold">วิชาที่สนใจ</div>
           <div className="grid grid-cols-2 gap-2">
-            {SUBJECT_KEYS.map((key) => {
+            {PUBLIC_SUBJECT_KEYS.map((key) => {
               const on = subjects.includes(key);
               return (
                 <button

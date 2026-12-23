@@ -309,14 +309,16 @@ export function CmpBars({ p }: { p: P }) {
 // ---------- แบบรูป (อีโมจิ) ----------
 export function EmojiSeq({ p }: { p: P }) {
   const seq = arr(p, "seq").filter((x): x is string => typeof x === "string").slice(0, 10);
-  const w = Math.min(64, Math.floor(480 / Math.max(seq.length, 1)));
+  // ภาพประกอบโจทย์มี 1-4 รูป วาดใหญ่ · แบบรูปที่ยาวกว่านั้นใช้ช่องเล็ก
+  const w = Math.min(seq.length <= 4 ? 116 : 64, Math.floor(480 / Math.max(seq.length, 1)));
+  const h = Math.max(64, w - 6);
   const x0 = 260 - (seq.length * w) / 2;
   return (
-    <Frame vb="0 0 520 110" label={s(p, "caption", "แบบรูป")}>
+    <Frame vb={`0 0 520 ${h + 24}`} label={s(p, "caption", "แบบรูป")}>
       {seq.map((e, i) => (
         <g key={i}>
-          <rect x={x0 + i * w + 3} y="20" width={w - 6} height="64" rx="10" fill={e === "❓" ? "#fef3c7" : "#fff"} stroke={e === "❓" ? ORANGE : "#bae6fd"} strokeWidth="2.5" strokeDasharray={e === "❓" ? "6 4" : "0"} />
-          <text x={x0 + i * w + w / 2} y="64" fontSize={w * 0.5} textAnchor="middle">{e}</text>
+          <rect x={x0 + i * w + 3} y="12" width={w - 6} height={h} rx="10" fill={e === "❓" ? "#fef3c7" : "#fff"} stroke={e === "❓" ? ORANGE : "#bae6fd"} strokeWidth="2.5" strokeDasharray={e === "❓" ? "6 4" : "0"} />
+          <text x={x0 + i * w + w / 2} y={12 + h / 2 + w * 0.19} fontSize={w * 0.55} textAnchor="middle">{e}</text>
         </g>
       ))}
     </Frame>

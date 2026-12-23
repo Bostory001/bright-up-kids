@@ -178,6 +178,14 @@ route("POST", "admin/exercises/open-all", OWNER, async ({ store, body }) => {
   }
   return { changed, open };
 });
+// เผยแพร่ร่างทั้งชั้น-วิชาในครั้งเดียว (เจ้าของกดหลังครูตรวจ) · ids = ชุดที่เห็นบนจอตอนกด ชุดที่เพิ่งเพิ่มทีหลังจะไม่ติดไปด้วย
+route("POST", "admin/exercises/publish-many", OWNER, async ({ store, body }) => {
+  if (!Array.isArray(body.ids) || body.ids.length > 200) throw new HttpError(400, "เลือกได้ครั้งละไม่เกิน 200 ชุด");
+  const ids = new Set(body.ids.map(String));
+  const drafts = (await store.list<Exercise>("exercises")).filter((e) => ids.has(e.id) && !e.published);
+  for (const e of drafts) await store.set("exercises", { ...e, published: true });
+  return { published: drafts.length };
+});
 route("POST", "admin/exercises", STAFF, async ({ store, body }) => {
   const exercise = exerciseFrom(body, newId(), nowIso());
   await store.set("exercises", exercise);

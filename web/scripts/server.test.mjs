@@ -29,6 +29,8 @@ const { dateStr, num } = await import("../src/lib/server/util.ts");
 const { passwordInput, hashSecret, verifySecret } = await import("../src/lib/server/auth.ts");
 const { getStore } = await import("../src/lib/server/store.ts");
 const { starterExercises } = await import("../src/lib/server/seed-exercises.ts");
+const { GRADE_UNITS, emojiList } = await import("../src/lib/grades/index.ts");
+const DIAGRAM_KINDS_USED = new Set([...readFileSync(new URL("../src/components/Diagrams.tsx", import.meta.url), "utf8").matchAll(/case "(\w+)": return/g)].map((m) => m[1]));
 const { summarizeMonth, summarizeRange, EXPENSE_CATEGORIES, payrollForMonth, courseHours, budgetStatus } = await import("../src/lib/finance.ts");
 const { overlaps, findConflicts, weeklyGrid } = await import("../src/lib/timetable.ts");
 const { percent, progressOf, averageGain } = await import("../src/lib/assessment.ts");
@@ -65,6 +67,27 @@ test("every seeded exercise is answerable and unambiguous", () => {
       assert.ok(!prompts.has(q.prompt), `${at}: โจทย์ซ้ำกับข้ออื่นในชุดเดียวกัน`);
       prompts.add(q.prompt);
     });
+  }
+});
+
+// ชีท ป.1-6 กับโจทย์มาจากไฟล์เดียวกัน: ทุกข้อต้องมีภาพ คำอธิบาย และไม่ชนชื่อกับชุดอื่น (ชื่อซ้ำ = นำเข้าแล้วถูกข้าม)
+test("grade content covers every grade and subject with pictures", () => {
+  const sets = starterExercises();
+  assert.equal(new Set(sets.map((s) => `${s.grade}|${s.title}`)).size, sets.length, "ชื่อชุดซ้ำในชั้นเดียวกัน");
+  for (const [subject, units] of Object.entries(GRADE_UNITS)) {
+    for (const grade of [1, 2, 3, 4, 5, 6]) assert.ok(units.filter((u) => u.grade === grade).length >= 3, `${subject} ป.${grade}: หน่วยไม่ครบ`);
+    for (const u of units) {
+      const at = `${subject} ป.${u.grade} ${u.title}`;
+      assert.ok(u.facts.length >= 3 && new Set(u.facts.map((f) => f.name)).size === u.facts.length, `${at}: สรุปขาดหรือหัวข้อซ้ำ`);
+      for (const f of u.facts) assert.ok(emojiList(f.icon).length && f.name.length <= 60 && f.text && f.text.length <= 400, `${at}: ${f.name}`);
+      if (u.visual) assert.ok(DIAGRAM_KINDS_USED.has(u.visual.kind), `${at}: ภาพ ${u.visual.kind}`);
+      assert.ok(subject === "math" ? !u.quiz.length : u.quiz.length >= 8, `${at}: จำนวนโจทย์`);
+      for (const q of u.quiz) {
+        assert.ok(q.explain && !q.explain.includes("ผิด"), `${at}: คำอธิบาย ${q.prompt}`);
+        const seq = emojiList(q.icon);
+        assert.ok(seq.length >= 1 && seq.length <= 10 && !/[ก-๙a-z]/i.test(q.icon), `${at}: ภาพโจทย์ ${q.icon}`);
+      }
+    }
   }
 });
 
@@ -431,7 +454,7 @@ test("grade labels cover primary and lower secondary", () => {
   assert.equal(gradeRange([]), "-");
   assert.ok(SUBJECT_KEYS.includes("chinese"), "ต้องมีภาษาจีนในรายการวิชา");
   assert.ok(SUBJECT_KEYS.includes("coding"), "ต้องมีโค้ดดิ้งในรายการวิชา");
-  assert.equal(SUBJECT_KEYS.length, 6);
+  assert.equal(SUBJECT_KEYS.length, 7);
 
   // ฉบับภาษาอังกฤษสำหรับใบตารางสอนของครูต่างชาติ
   assert.equal(gradeLabelEn(3), "P.3");

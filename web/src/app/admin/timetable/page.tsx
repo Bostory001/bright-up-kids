@@ -23,6 +23,7 @@ const SUBJECT_COLOR: Record<Subject, string> = {
   science: "border-emerald-400 bg-emerald-50",
   chinese: "border-violet-400 bg-violet-50",
   coding: "border-teal-400 bg-teal-50",
+  social: "border-orange-400 bg-orange-50",
 };
 
 const HOUR_PX = 110; // ความกว้างต่อ 1 ชั่วโมงบนแกนเวลา

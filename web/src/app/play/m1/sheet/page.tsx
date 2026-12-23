@@ -4,6 +4,7 @@ import { Mali } from "next/font/google";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { hasDoodle, M1Doodle } from "@/components/M1Doodle";
+import { NoteFacts, PENS } from "@/components/NoteFacts";
 import { ErrorText } from "@/components/ui";
 import { M1Scene } from "@/components/M1Scenes";
 import { useLoad } from "@/lib/client/api";
@@ -12,8 +13,6 @@ import { SOCIAL_FACTS } from "@/lib/m1-facts-social";
 import { LESSONS } from "@/lib/m1-lessons";
 
 const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
-// สีปากกาไฮไลต์ + สีกล่อง วนไปตามหัวข้อ
-const PENS = [["#ffe66b", "#fffbe3"], ["#ffc9a6", "#fff3ea"], ["#b5e6bf", "#effaf1"], ["#b4dcf7", "#eef7fe"], ["#d9c5f5", "#f7f2fe"]];
 
 const TIPS = [
   "ดูทั้งฉบับก่อน 1 นาที ทำข้อที่ถนัดก่อน ข้อยากทำเครื่องหมายแล้วข้ามไป",
@@ -41,25 +40,12 @@ function FactBank() {
     <section id="social-facts" className="scroll-mt-4">
       <h3 className="mb-1 text-center text-2xl font-bold"><span className="m1-pen">🔎 เรื่องที่ข้อสอบจริงถาม</span></h3>
       <p className="mb-4 text-center text-sm">อ่านจากข้อสอบสังคม 7 ชุด 192 ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบใน 7 ชุดนี้</p>
-      {SOCIAL_FACTS.map(([emoji, title, rows], i) => {
-        const [pen, box] = PENS[i % PENS.length];
-        return (
-          <article key={title} className="m1-box mb-4 p-4" style={{ "--pen": pen, "--box": box } as CSSProperties}>
-            <h4 className="text-xl font-bold leading-relaxed"><span className="m1-pen">{emoji} {title}</span></h4>
-            <ul className="mt-3 grid gap-3 leading-relaxed sm:grid-cols-2 print:grid-cols-2">
-              {rows.trim().split("\n").map((row) => {
-                const [icon, name, text, from] = row.split("|").map((x) => x.trim());
-                return (
-                  <li key={name} className="flex break-inside-avoid items-start gap-3 rounded-2xl bg-white p-3">
-                    <span aria-hidden className="w-12 shrink-0 text-center text-4xl leading-tight">{icon}</span>
-                    <div className="min-w-0"><b className="m1-pen">{name}</b>{text.split(" · ").map((line) => <span key={line} className="block">{line}</span>)}<small className="block text-[#a3432a]">📌 {from || "เสริม"}</small></div>
-                  </li>
-                );
-              })}
-            </ul>
-          </article>
-        );
-      })}
+      {SOCIAL_FACTS.map(([emoji, title, rows], i) => (
+        <NoteFacts key={title} index={i} emoji={emoji} title={title} rows={rows.trim().split("\n").map((row) => {
+          const [icon, name, text, from] = row.split("|").map((x) => x.trim());
+          return { icon, name, text, from: from ?? "" };
+        })} />
+      ))}
     </section>
   );
 }

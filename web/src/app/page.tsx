@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DemoQuestion, LevelPicker, SetupBanner } from "@/components/home/HomeClient";
 import { BRAND, BRAND_FULL, BRANCH, TAGLINE } from "@/lib/brand";
 import { ACHIEVEMENTS, AVATAR_ITEMS } from "@/lib/gamification";
-import { GRADES, SUBJECT_TH, gradeLabel } from "@/lib/grade";
+import { GRADES, PUBLIC_SUBJECT_KEYS, SUBJECT_TH, gradeLabel } from "@/lib/grade";
 import { SITE_URL } from "@/lib/site";
 
 // หน้าแรก = หน้าขายของให้ผู้ปกครอง (server component → Google อ่านได้ทั้งหน้า)
@@ -15,7 +15,7 @@ export const metadata = { alternates: { canonical: "/" } };
 const display = Anuphan({ subsets: ["thai", "latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
 const SUBJECT_EMOJI: Record<string, string> = { math: "🔢", english: "🔤", science: "🔬", thai: "📖", chinese: "🀄", coding: "💻" };
-const SUBJECTS = Object.entries(SUBJECT_TH);
+const SUBJECTS = PUBLIC_SUBJECT_KEYS.map((k) => [k, SUBJECT_TH[k]] as const);
 const GRADE_SPAN = `${gradeLabel(GRADES[0])}-${gradeLabel(GRADES[GRADES.length - 1])}`;
 
 // ตัวเลขทุกตัวดึงจากข้อมูลจริงในโค้ด ห้ามแต่งเลขเอง

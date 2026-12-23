@@ -1,5 +1,6 @@
 import "server-only";
 import { GRADES, SUBJECT_KEYS } from "../../grade";
+import { GRADE_UNITS, type GradeSheetUnit } from "../../grades";
 import { sortLessons } from "../../lessons";
 import type { Grade, Lesson } from "../../types";
 import { type Ctx, OWNER, route, STAFF, studentOf } from "../router";
@@ -80,4 +81,14 @@ route("GET", "play/lessons", STUDENT, async (ctx) => {
       exerciseTopic: l.exerciseTopic ?? null,
     })),
   };
+});
+
+// ชีทสรุป ป.1-6 (เนื้อหาอยู่ในโค้ด lib/grades) · "me" = ชั้นของเด็กที่ล็อกอิน · ไม่ส่งโจทย์เพราะมีคำตอบติดไปด้วย
+route("GET", "sheets/:grade", [...STUDENT, ...STAFF], async ({ me, params }) => {
+  const own = me?.role === "student" ? Math.min(me.student.grade, 6) : 1;
+  const grade = params.grade === "me" ? own : oneOf(Number(params.grade), [1, 2, 3, 4, 5, 6] as const, "ชั้น");
+  const units = Object.fromEntries(
+    Object.entries(GRADE_UNITS).map(([subject, all]) => [subject, all.filter((u) => u.grade === grade).map(({ emoji, title, visual, facts }): GradeSheetUnit => ({ grade, emoji, title, visual, facts }))]),
+  );
+  return { grade, units };
 });

@@ -25,6 +25,7 @@ export const SUBJECT_TH: Record<Subject, string> = {
   thai: "ภาษาไทย",
   chinese: "ภาษาจีน",
   coding: "โค้ดดิ้ง",
+  social: "สังคมศึกษา",
 };
 
 /** ชื่อสั้นไว้ใช้ในตาราง/ป้าย */
@@ -35,9 +36,12 @@ export const SUBJECT_SHORT: Record<Subject, string> = {
   thai: "ไทย",
   chinese: "จีน",
   coding: "โค้ด",
+  social: "สังคม",
 };
 
 export const SUBJECT_KEYS = Object.keys(SUBJECT_TH) as Subject[];
+/** วิชาที่โฆษณา/ให้เลือกตอนสมัครบนหน้าสาธารณะ · สังคมมีแค่แบบฝึกหัด ยังไม่ได้เปิดสอนเป็นคอร์ส */
+export const PUBLIC_SUBJECT_KEYS = SUBJECT_KEYS.filter((k) => k !== "social");
 
 // ---------- ฉบับภาษาอังกฤษ (ใบตารางสอนของครูต่างชาติ) ----------
 
@@ -60,6 +64,7 @@ export const SUBJECT_EN: Record<Subject, string> = {
   thai: "Thai",
   chinese: "Chinese",
   coding: "Coding",
+  social: "Social Studies",
 };
 
 export const WEEKDAY_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

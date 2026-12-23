@@ -545,7 +545,7 @@ for (const e of pct) await owner.call(`admin/exercises/${e.id}`, {}, "DELETE");
 check("ครูนำเข้าชุดเริ่มต้นไม่ได้ → 403", (await teacher.call("admin/exercises/seed", {})).status === 403);
 r = await owner.call("admin/exercises/seed", {});
 // ตัวเลขนี้ต้องแก้ตามจำนวนชุดใน seed-exercises.ts ทุกครั้งที่เติมคลัง (ดู npm run audit:exercises)
-check("นำเข้าชุดโจทย์เริ่มต้น 94 ชุด", r.data.added === 94, String(r.data.added));
+check("นำเข้าชุดโจทย์เริ่มต้น 190 ชุด", r.data.added === 190, String(r.data.added));
 check("นำเข้าซ้ำ → 0 ชุด", (await owner.call("admin/exercises/seed", {})).data.added === 0);
 const all = (await owner.call("admin/exercises")).data.exercises;
 const seeded = all.filter((e) => !["บวกเลข", "ของ ป.5", "ยังร่าง"].includes(e.title));
@@ -566,6 +566,17 @@ for (const e of seeded.filter((x) => x.subject === "math")) {
   }
 }
 check(`เฉลยเลขคณิต ${arithmetic} ข้อ ตรงกับที่คำนวณเอง`, arithmetic > 150 && wrongMath.length === 0, wrongMath.slice(0, 3).join(" | "));
+
+// ---------- ชีทสรุป + โจทย์ ป.1-6 ----------
+const thai2 = seeded.filter((e) => e.grade === 2 && e.subject === "thai");
+check("ครูเผยแพร่ทีละหลายชุดไม่ได้ → 403", (await teacher.call("admin/exercises/publish-many", { ids: [] })).status === 403);
+check("เผยแพร่ร่างทั้งชั้น-วิชา และกดซ้ำได้ 0", (await owner.call("admin/exercises/publish-many", { ids: thai2.map((e) => e.id) })).data.published === thai2.length && (await owner.call("admin/exercises/publish-many", { ids: thai2.map((e) => e.id) })).data.published === 0);
+check("ชุดอื่นยังเป็นร่าง", (await owner.call("admin/exercises")).data.exercises.filter((e) => e.published && e.subject === "social").length === 0);
+for (const e of thai2) await owner.call(`admin/exercises/${e.id}`, { ...e, published: false }, "PATCH");
+r = await teacher.call("sheets/5");
+check("ชีท ป.5 ครบ 5 วิชา และไม่มีโจทย์/คำตอบหลุด", Object.values(r.data.units).length === 5 && Object.values(r.data.units).every((u) => u.length >= 3) && !JSON.stringify(r.data).includes("quiz") && !JSON.stringify(r.data).includes("answer"));
+check("คนนอกเปิดชีทไม่ได้ → 401", (await anon.call("sheets/5")).status === 401);
+check("ชั้นนอกช่วง → 400", (await teacher.call("sheets/7")).status === 400);
 
 // ---------- R16: ผู้สนใจ / ชดเชย / การบ้าน ----------
 check("ขอทดลองเรียนโดยไม่ยินยอม → 400", (await anon.call("public/trial", { parentName: "ก", phone: "0811111111", childNickname: "ข", grade: 3 })).status === 400);

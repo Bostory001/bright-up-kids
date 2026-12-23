@@ -1,5 +1,6 @@
 import "server-only";
 import type { Exercise, Grade, Question, Subject } from "../types";
+import { emojiVisual, GRADE_UNITS } from "../grades/index";
 import { hsk1Exercises } from "./seed-hsk1";
 
 // ชุดโจทย์เริ่มต้น — แต่งขึ้นเองทั้งหมด ไม่ได้คัดลอกจากหนังสือหรือเอกสารของ HQ
@@ -462,6 +463,28 @@ function writtenSets(): Draft[] {
   });
 }
 
+/** โจทย์ ป.1-6 จาก lib/grades: 1 หน่วย = 1 ชุด การ์ดสอนใช้เนื้อหาเดียวกับชีทสรุป */
+function gradeSets(): Draft[] {
+  return Object.entries(GRADE_UNITS).flatMap(([subject, units], s) =>
+    units.filter((u) => u.quiz.length).map((u, i): Draft => {
+      const r = rng(30000 + s * 1000 + i);
+      const slots = shuffle(r, u.quiz.map((_, k) => k % 4)); // คำตอบถูกกระจายทุกตำแหน่งเท่ากัน
+      return {
+        title: u.title,
+        subject: subject as Subject,
+        grade: u.grade as Grade,
+        topic: u.title,
+        teach: [
+          ...(u.visual ? [{ title: u.title, text: u.facts.map((f) => f.name).join(" · "), visual: u.visual }] : []),
+          ...u.facts.map((f) => ({ title: f.name, text: f.text, visual: emojiVisual(f.icon, f.name) })),
+        ],
+        questions: u.quiz.map((q, k) => ({ prompt: q.prompt, choices: shuffle(r, q.wrong).toSpliced(slots[k], 0, q.answer), answerIndex: slots[k], explain: q.explain, visual: emojiVisual(q.icon, "ภาพประกอบโจทย์") })),
+        published: false,
+      };
+    }),
+  );
+}
+
 export function starterExercises(): Draft[] {
-  return [...mathSets(), ...pairSets(), ...scienceSets(), ...writtenSets(), ...hsk1Exercises()];
+  return [...mathSets(), ...pairSets(), ...scienceSets(), ...writtenSets(), ...gradeSets(), ...hsk1Exercises()];
 }

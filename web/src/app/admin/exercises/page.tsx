@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useMe } from "@/components/me";
 import { Badge, Button, Card, ErrorText, Field, Input, Select, Table } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
 import { GRADES, SUBJECT_TH, gradeLabel } from "@/lib/grade";
-import type { Exercise, Question } from "@/lib/types";
+import type { Exercise, Question, Subject } from "@/lib/types";
 
 const SUBJECTS = SUBJECT_TH;
 type Editing = Omit<Exercise, "id" | "createdAt"> & { id?: string };
@@ -34,6 +35,8 @@ export default function ExercisesPage() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [fGrade, setFGrade] = useState("");
+  const [fSubject, setFSubject] = useState("");
 
   async function run(fn: () => Promise<void>) {
     setFormError("");
@@ -174,11 +177,15 @@ export default function ExercisesPage() {
     );
   }
 
+  const shown = (data?.exercises ?? []).filter((e) => (!fGrade || e.grade === Number(fGrade)) && (!fSubject || e.subject === fSubject));
+  const drafts = shown.filter((e) => !e.published);
+
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">แบบฝึกหัด</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/play/sheet" className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold">📒 ชีทสรุป ป.1-6</Link>
           {me.role === "owner" && (
             <Button
               variant="ghost"
@@ -186,7 +193,7 @@ export default function ExercisesPage() {
               onClick={() =>
                 run(async () => {
                   const res = await api("admin/exercises/seed", {});
-                  setNotice(`นำเข้า ${res.added} ชุด เป็นร่าง — ตรวจแล้วกดเผยแพร่ทีละชุด`);
+                  setNotice(`นำเข้า ${res.added} ชุด เป็นร่าง — เลือกชั้นกับวิชาด้านล่าง ตรวจ แล้วกดเผยแพร่`);
                   reload();
                 })
               }
@@ -210,8 +217,38 @@ export default function ExercisesPage() {
       <ErrorText>{error || formError}</ErrorText>
       {notice && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
       {me.role === "owner" && <ContentSync onDone={(msg) => { setNotice(msg); reload(); }} />}
+      <Card className="flex flex-wrap items-end gap-3">
+        <Field label="ชั้น">
+          <Select value={fGrade} onChange={(e) => setFGrade(e.target.value)}>
+            <option value="">ทุกชั้น</option>
+            {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}
+          </Select>
+        </Field>
+        <Field label="วิชา">
+          <Select value={fSubject} onChange={(e) => setFSubject(e.target.value)}>
+            <option value="">ทุกวิชา</option>
+            {Object.entries(SUBJECTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Select>
+        </Field>
+        <span className="pb-2 text-sm text-gray-600">{shown.length} ชุด · ร่าง {drafts.length} ชุด</span>
+        {me.role === "owner" && fGrade && fSubject && drafts.length > 0 && (
+          <Button
+            disabled={busy}
+            onClick={() =>
+              window.confirm(`เผยแพร่ ${SUBJECTS[fSubject as Subject]} ${gradeLabel(Number(fGrade))} ที่เป็นร่าง ${drafts.length} ชุด ให้นักเรียนเห็น? (ควรตรวจโจทย์และเฉลยแล้ว)`) &&
+              run(async () => {
+                const r = await api("admin/exercises/publish-many", { ids: drafts.map((e) => e.id) });
+                setNotice(`เผยแพร่แล้ว ${r.published} ชุด`);
+                reload();
+              })
+            }
+          >
+            เผยแพร่ร่าง {drafts.length} ชุดนี้
+          </Button>
+        )}
+      </Card>
       <Table head={["ชุด", "วิชา", "ชั้น", "หัวข้อ", "ข้อ", "สถานะ", ""]}>
-        {data?.exercises.map((e) => (
+        {shown.map((e) => (
           <tr key={e.id}>
             <td className="font-medium">{e.title}</td>
             <td>{SUBJECTS[e.subject]}</td>

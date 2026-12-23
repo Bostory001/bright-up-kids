@@ -170,11 +170,11 @@ function Sieve() {
       {[[220, 205], [240, 220], [262, 208], [284, 224], [304, 210], [250, 240], [274, 246]].map((c, i) => <circle key={i} cx={c[0]} cy={c[1]} r="3" fill="#fbbf24" />)}
       <path d="M 170 270 Q 260 340 350 270 Z" fill="#fff7ed" stroke="#d97706" strokeWidth="2.5" />
       <ellipse cx="260" cy="278" rx="62" ry="10" fill="#fcd34d" />
-      <Label x={392} y={118} t="ก้อนใหญ่ค้างบนตะแกรง" anchor="start" />
+      <Label x={392} y={118} t="ก้อนใหญ่ค้างอยู่" anchor="start" />
       <Pointer x1={330} y1={118} x2={386} y2={114} />
       <Label x={392} y={230} t="เม็ดเล็กร่วงผ่านรู" anchor="start" />
       <Pointer x1={312} y1={226} x2={386} y2={226} />
-      <Label x={372} y={296} t="ได้ของละเอียดในชาม" anchor="start" />
+      <Label x={372} y={296} t="ได้เม็ดละเอียด" anchor="start" />
     </>
   );
 }

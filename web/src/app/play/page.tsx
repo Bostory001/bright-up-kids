@@ -170,7 +170,7 @@ interface Shop {
   redemptions: Pick<Redemption, "id" | "rewardName" | "status" | "costCoins" | "requestedAt">[];
 }
 
-const SUBJECT_EMOJI: Record<string, string> = { math: "🔢", thai: "📖", english: "🔤", science: "🔬", chinese: "🀄", coding: "💻" };
+const SUBJECT_EMOJI: Record<string, string> = { math: "🔢", thai: "📖", english: "🔤", science: "🔬", chinese: "🀄", coding: "💻", social: "🌏" };
 const SUBJECT_NAMES: Record<string, string> = SUBJECT_SHORT;
 const RED = { requested: "รอรับที่สถาบัน", handed_over: "รับแล้ว", rejected: "ไม่อนุมัติ (คืนเหรียญแล้ว)" };
 /** ดาว 1-3 ต่อรอบ: ครบ = 3, ถูก ≥ 60% = 2, ที่เหลือ = 1 (ลองแล้วได้ดาวเสมอ ไม่กดดัน) */
@@ -844,7 +844,7 @@ export default function PlayPage() {
                 </div>
                 <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {branches.map((b) => {
-                    const pct = Math.round((b.units.reduce((s, u) => s + unitDone(u) / u.lessons.length, 0) / b.units.length) * 100);
+                    const pct = Math.round((b.units.reduce((s, u) => s + unitDone(u) / u.lessons.length, 0) / (b.units.length || 1)) * 100);
                     return (
                       <li key={b.id}>
                         <button onClick={() => setTab("learn")} className="flex w-full flex-col items-center rounded-2xl p-3 text-center" style={{ background: `${b.color}14` }}>
@@ -893,6 +893,7 @@ export default function PlayPage() {
             <Link href="/play/vocab" className={pill(false) + " leading-[2.6rem]"}>📖 คลังศัพท์จีน</Link>
             <Link href="/play/songs" className={pill(false) + " leading-[2.6rem]"}>🎵 เพลงจีน</Link>
             {/* ใช้ <a> เพราะต้องโหลดหน้าใหม่ให้ได้ CSP ของหน้านั้น (next.config.ts) */}
+            {h.student.grade <= 6 && <a href="/play/sheet" className={pill(false) + " leading-[2.6rem]"}>📒 ชีทสรุป</a>}
             {h.student.grade >= 4 && <a href="/play/m1" className={pill(false) + " leading-[2.6rem]"}>🎯 สอบเข้า ม.1</a>}
           </div>
           {practiceTab === "clips" ? (
