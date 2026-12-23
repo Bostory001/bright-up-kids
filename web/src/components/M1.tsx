@@ -6,6 +6,7 @@ import { M1_TOPICS, type M1Level, type M1Stat, type M1TopicKey } from "@/lib/m1"
 
 export interface M1ReviewItem {
   kind: "choice" | "number" | "yn3";
+  no?: number;
   topic: M1TopicKey;
   answer: string;
   picked: string | null;
@@ -58,7 +59,7 @@ export function ReviewList({ items, preview = false }: { items: M1ReviewItem[]; 
     <ol className="grid gap-3">
       {items.map((q, i) => (
         <li key={i} className={"rounded-2xl border-2 bg-white p-4 " + (preview ? "border-gray-200" : q.correct ? "border-green-300" : "border-red-300")}>
-          <p className="text-sm text-gray-600">{!preview && <b>{q.correct ? "✓ ถูก" : "✗ ผิด"} · </b>}ข้อ {i + 1} · {M1_TOPICS[q.topic].name}</p>
+          <p className="text-sm text-gray-600">{!preview && <b>{q.correct ? "✓ ถูก" : "✗ ผิด"} · </b>}ข้อ {q.no ?? i + 1} · {M1_TOPICS[q.topic].name}</p>
           {q.passage && <p className="mt-2 whitespace-pre-line rounded-xl bg-amber-50 p-3">{q.passage}</p>}
           {q.prompt && <p className="mt-2 whitespace-pre-line font-bold">{q.prompt}</p>}
           {preview && q.choices && <ol className="mt-2 list-decimal pl-6">{q.choices.map((c) => <li key={c}>{c}</li>)}</ol>}

@@ -514,6 +514,7 @@ test("Portfolio: รับเฉพาะลิงก์เว็บผลงา
 // ---------- สอบเข้า ม.1 ----------
 const { M1_EXAMS, cleanAnswer } = await import("../src/lib/server/m1-exams.ts");
 const { analyzeM1, M1_TOPICS } = await import("../src/lib/m1.ts");
+const { M1_LINKS } = await import("../src/lib/m1-links.ts");
 test("M1 exams: every item is answerable and tagged with a topic of its subject", () => {
   assert.equal(new Set(M1_EXAMS.map((e) => e.id)).size, M1_EXAMS.length);
   for (const e of M1_EXAMS) {
@@ -521,15 +522,21 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
       const at = `${e.id} ข้อ ${i + 1}`;
       assert.equal(M1_TOPICS[q.topic]?.subject, e.subject, `${at}: หัวข้อผิดวิชา`);
       assert.equal(cleanAnswer(q.kind, q.answer), q.answer, `${at}: เฉลยผิดรูปแบบ`);
-      if (e.type === "onet") return assert.equal(q.prompt, undefined, `${at}: ห้ามเก็บเนื้อโจทย์ O-NET`);
+      if (e.type !== "mock") return assert.ok(!q.prompt && !q.passage && !q.choices, `${at}: ห้ามเก็บเนื้อโจทย์ของผู้อื่น`);
       assert.ok(q.prompt && q.explain, `${at}: ขาดโจทย์หรือคำอธิบาย`);
       if (q.kind === "choice") assert.equal(new Set(q.choices).size, 4, `${at}: ตัวเลือกซ้ำ`);
       if (q.kind === "yn3") assert.equal(q.statements.length, 3, at);
     });
+    if (e.type === "school") assert.ok(e.items.every((q, i) => q.no && (!i || q.no > e.items[i - 1].no)), `${e.id}: เลขข้อไม่เรียง`);
     if (e.type !== "mock") continue;
     const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
   }
+});
+test("M1 links: https only, no duplicates, never a separate answer file", () => {
+  assert.equal(new Set(M1_LINKS.map((l) => l.url)).size, M1_LINKS.length);
+  const solutions = new Set(M1_EXAMS.map((e) => e.solution).filter(Boolean));
+  for (const l of M1_LINKS) assert.ok(l.url.startsWith("https://") && !solutions.has(l.url), l.title);
 });
 test("M1 grading: answers are normalised and one question never decides a level", () => {
   assert.equal(cleanAnswer("number", " 1,050 "), "1050");

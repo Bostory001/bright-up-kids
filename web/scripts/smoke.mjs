@@ -754,7 +754,7 @@ check("เด็กลบผลงานตัวเองได้", (await art
 
 // ---------- สอบเข้า ม.1 ----------
 const mock = "play/m1/mock-math-1";
-check("ม.1: ชุดจำลองปิดไว้จนครูเปิด", (await kid.call(mock)).status === 403 && (await kid.call("play/m1")).data.exams.every((e) => e.type === "onet"));
+check("ม.1: ชุดจำลองปิดไว้จนครูเปิด", (await kid.call(mock)).status === 403 && (await kid.call("play/m1")).data.exams.every((e) => e.type !== "mock"));
 check("ม.1: เด็กเปิดชุดเองหรือดูเฉลยครูไม่ได้ → 403", (await kid.call("admin/m1/mock-math-1", { published: true })).status === 403 && (await kid.call("admin/m1/mock-math-1")).status === 403);
 await teacher.call("admin/m1/mock-math-1", { published: true });
 r = await kid.call(mock);
@@ -767,6 +767,10 @@ await kid.call(mock, { answers: m1Key });
 check("ม.1: ภาพรวมใช้รอบล่าสุดของชุดเดิม", (await kid.call("play/m1")).data.overall.math.every((s) => s.correct === s.total));
 r = await teacher.call("admin/m1");
 check("ม.1: ครูเห็นผลทุกรอบ", r.data.rows.length === 1 && r.data.rows[0].results.length === 2 && r.data.rows[0].results[1].wrong.length === 2);
+r = await kid.call("play/m1/samsen64-thai");
+check("ม.1: ข้อสอบโรงเรียนใช้เลขข้อตาม PDF และไฟล์เฉลยไม่หลุดก่อนส่ง", r.data.items[0].no === 46 && r.data.items.length === 25 && !/"(answer|topic|solution)"/.test(JSON.stringify(r.data)));
+r = await kid.call("play/m1/samsen64-thai", { answers: Array(25).fill("1") });
+check("ม.1: ส่งแล้วได้คะแนนพร้อมไฟล์เฉลย", r.data.correct === 8 && r.data.solution?.startsWith("https://"), JSON.stringify(r.data.correct));
 check("ม.1: ชีทเปิดได้ทั้งเด็กและครู ไม่ login ไม่ได้", (await kid.call("m1/seen")).status === 200 && (await teacher.call("m1/seen")).status === 200 && (await anon.call("m1/seen")).status === 401);
 
 // ---------- รีเซ็ต / ปิดบัญชี ----------

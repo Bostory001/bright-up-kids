@@ -2,11 +2,13 @@ import "server-only";
 import type { M1Subject, M1TopicKey } from "../m1";
 
 // ข้อสอบเข้า ม.1 (เฉลยอยู่ฝั่ง server เท่านั้น)
-// mock = โจทย์แต่งเองทั้งหมด อิงแค่ "หัวข้อที่ออก" ของ O-NET ป.6 · onet = เก็บเฉพาะเลขเฉลย+หัวข้อ ไม่คัดลอกโจทย์ เด็กเปิด PDF ที่เว็บต้นทาง
+// mock = โจทย์แต่งเองทั้งหมด อิงแค่ "หัวข้อที่ออก" ของ O-NET ป.6 · onet/school = เก็บเฉพาะเลขเฉลย+หัวข้อ ไม่คัดลอกโจทย์ เด็กเปิด PDF ที่เว็บต้นทาง
 
 export type M1Kind = "choice" | "number" | "yn3";
 export interface M1Item {
   kind: M1Kind;
+  /** เลขข้อใน PDF (ไม่ใส่ = ลำดับในชุด) */
+  no?: number;
   topic: M1TopicKey;
   /** choice = เลขตัวเลือก 1-4 · number = จำนวน · yn3 = Y/N สามตัว เช่น "YNY" */
   answer: string;
@@ -19,10 +21,12 @@ export interface M1Item {
 export interface M1Exam {
   id: string;
   subject: M1Subject;
-  type: "mock" | "onet";
+  type: "mock" | "onet" | "school";
   title: string;
   note?: string;
   pdf?: string;
+  /** ไฟล์เฉลยแยก ส่งให้เด็กหลังส่งคำตอบแล้วเท่านั้น */
+  solution?: string;
   items: M1Item[];
 }
 
@@ -135,6 +139,65 @@ const THAI_TOPICS = run(["thai-word", 2], ["thai-fact", 2], ["thai-read", 2], ["
 const pdf = (id: string) => `https://www.findustutor.com/_files/ugd/0913da_${id}.pdf`;
 const THAI_NOTE = "ตรวจเฉพาะปรนัยข้อ 1–20 · ข้อ 21–22 (เรียงคำ/เขียน) ให้ครูตรวจ";
 
+// กระดาษคำตอบข้อสอบโรงเรียน: 1 ตัวอักษร = หัวข้อของ 1 ข้อ · "-" = ข้อที่เฉลยต้นทางกำกวม ไม่เอามาตรวจ
+const CODES: Record<M1Subject, Record<string, M1TopicKey>> = {
+  math: { n: "math-number", f: "math-fraction", r: "math-ratio", p: "math-pattern", m: "math-measure", g: "math-geometry", d: "math-data" },
+  science: { L: "sci-life", B: "sci-body", M: "sci-matter", F: "sci-force", E: "sci-energy", S: "sci-space", G: "sci-earth" },
+  english: { C: "eng-convo", V: "eng-grammar", N: "eng-sign", P: "eng-passage" },
+  thai: { W: "thai-word", F: "thai-fact", R: "thai-read", E: "thai-write", G: "thai-grammar", P: "thai-poem" },
+};
+/** from = เลขข้อแรกใน PDF */
+const school = (id: string, subject: M1Subject, title: string, pdf: string, topics: string, answers: string, from = 1, extra: Pick<M1Exam, "note" | "solution"> = {}): M1Exam => {
+  const codes = topics.replaceAll(" ", "");
+  const list = answers.split(" ");
+  if (list.length !== codes.length || list.some((a, i) => (a === "-") !== (codes[i] === "-"))) throw new Error(`M1: ${id} เฉลยไม่ตรงกับหัวข้อ`);
+  const items = list.flatMap((answer, i): M1Item[] => (answer === "-" ? [] : [{ kind: "choice", no: from + i, topic: CODES[subject][codes[i]], answer }]));
+  return { id, subject, type: "school", title, pdf, items, ...extra };
+};
+const drive = (id: string) => `https://drive.google.com/file/d/${id}/view`;
+const SATRI60 = pdf("f1dd7ba710454e9abc27c3f6518f2657");
+const SUAN61 = pdf("64c0fcbc34c1475d851ac62aecd4a914");
+const SAMSEN64 = pdf("066e099d847a46eba6f3e24da6730983");
+const SAMSEN64_KEY = { solution: pdf("fcace32d6a9a47878dc74d0b44688c78") };
+const WBB66 = "https://www.webythebrain.com/pdffile/tiw/TH-M1-TEST-Y-JAN66.pdf";
+const KOKHO = "ในข้อสอบใช้ ก ข ค ง ให้กด ก=1 ข=2 ค=3 ง=4";
+const THAI_KEY = { note: KOKHO, solution: drive("1XfVGIPgalR3Rqi3wlNsHQxgl6OuHpSfM") };
+
+const SCHOOL: M1Exam[] = [
+  school("satri60-math", "math", "สตรีวิทยา ปี 2560 คณิต", SATRI60, "ppnpnnnnnf frrgggggpg ggggmddddd", "2 1 2 4 2 4 1 1 3 1 1 4 3 1 4 3 3 1 3 1 3 2 4 4 2 3 2 3 2 4", 1, { note: "ทำข้อสอบชุดที่ 1 (ข้อ 1–30)" }),
+  school("suan61-math", "math", "สวนกุหลาบ ปี 2561 คณิต", SUAN61, "pngrgggggr fggmnrndrr pfngdddggg", "4 3 2 2 3 1 4 1 2 1 2 1 1 3 2 1 3 4 4 1 4 1 1 3 3 2 3 4 2 4"),
+  school("samsen64-math", "math", "สามเสน ปี 2564 คณิต", SAMSEN64, "nnfpgndpgr gmgrggdpgd", "1 3 4 2 1 4 3 4 3 1 4 1 1 3 2 2 3 2 4 2", 1, SAMSEN64_KEY),
+  school("bodin59-math", "math", "บดินทรเดชา ปี 2559 ห้องพิเศษ คณิต", drive("18hiLVTqZYUQoHXS3fSC1HBORlPTlKnQN"), "nnnnnggggg fffnngggpd", "4 2 2 1 1 3 2 4 1 4 3 2 2 4 4 1 2 3 2 2", 1, { note: "ทำเฉพาะคณิต ข้อ 1–20", solution: drive("1gfjtFUoCOSBNy2DrR-EW4ni7EhpKkHyg") }),
+
+  school("satri60-science", "science", "สตรีวิทยา ปี 2560 วิทย์", SATRI60, "MMMMMMBLLL LLBBGBGSFF F-EEEEEMMM", "3 4 2 4 1 4 1 3 1 2 4 2 3 1 1 4 4 4 3 4 2 - 4 1 2 2 2 1 4 3", 1, { note: "ทำข้อสอบชุดที่ 2 (อยู่กลางเล่ม เลขข้อเริ่ม 1 ใหม่)" }),
+  school("suan60-science", "science", "สวนกุหลาบ ปี 2560 วิทย์", drive("1nh7wSWr9rYM0i060KDajJKN3iCGZlIRE"), "LLLL-BLLMM MMMMMFFFFE EEGGGSMSES", "2 2 4 4 - 3 4 4 1 4 2 3 1 3 2 2 3 2 1 3 4 1 3 3 4 3 4 2 3 4", 61),
+  school("suan61-science", "science", "สวนกุหลาบ ปี 2561 วิทย์", drive("1psP_JULu4DYvyWseIZUMt7GErABm43h5"), "LLLLBBLLMM MMMMMFEEGE EEGGGGGSSS", "1 3 1 1 3 1 2 4 1 4 1 1 4 4 1 2 2 1 2 3 1 2 4 4 3 4 2 2 3 2", 61),
+  school("suan64-science", "science", "สวนกุหลาบ ปี 2564 วิทย์", drive("1gMze-ciRdIKxjHV4jIMk8KiPnmHvLm1J"), "LLLLLBBBLL MMMMSSSGSG GSFEGMGFEE", "3 2 1 2 2 1 3 2 1 1 4 1 2 4 1 3 4 1 4 4 3 1 3 2 3 4 3 4 3 4", 31),
+  school("rangsit61-science", "science", "สวนกุหลาบรังสิต ปี 2561 วิทย์", drive("1KEohfeavuSh1baE2dhNH_O_JuMpd4rKS"), "LBLBLLMLMM MFFMFFEGEG SGGMSSLSFG", "3 1 3 4 1 3 4 2 3 4 2 3 3 4 2 3 4 2 4 1 2 4 2 3 3 2 1 2 4 1"),
+  school("rangsit62-science", "science", "สวนกุหลาบรังสิต ปี 2562 วิทย์", drive("1f2qZE2Sor8BKzj7g6jf28lhm82Q2SdF3"), "LLLMMMMMMM FFEEGGGSSS LLLLLLBMMB BMMMMEEMFF FEFGGGGSGG", "4 1 2 4 1 4 2 3 1 4 4 3 4 2 2 3 1 3 1 2 4 2 3 2 4 1 2 1 2 4 1 4 4 2 4 4 1 4 1 3 1 3 4 4 3 2 2 2 2 4"),
+  school("rangsit63-science", "science", "สวนกุหลาบรังสิต ปี 2563 วิทย์", drive("19b1rlWs07_BaoFsixcADKPD3MqHHAPtn"), "LLBLLLMLLB LLMMMMMMMM MMMMMMFFFF FEMMFEFEEG GGSSSSGSFS", "3 4 3 3 1 2 4 3 4 3 2 4 2 4 1 2 4 3 2 2 2 4 1 1 4 1 4 3 3 1 3 4 1 2 3 1 3 2 1 3 1 3 2 2 3 4 4 4 3 1"),
+  school("samsen64-science", "science", "สามเสน ปี 2564 วิทย์", SAMSEN64, "LBLLBLLMMM MMMFFFEEFS SSSSS", "4 4 1 3 4 2 4 4 3 1 4 2 3 2 4 3 4 1 1 4 2 1 4 4 4", 21, SAMSEN64_KEY),
+  school("bodin63-science", "science", "บดินทรเดชา ปี 2563 วิทย์", drive("1r3wQYYri2p6ymUsBX14zfgciP-0aSYsn"), "LBLLLLLLBB MMMMMMFMMM FFEMEEEGGS", "1 3 3 1 4 1 3 4 1 3 3 4 1 4 3 4 1 2 3 3 1 4 3 2 3 4 1 2 2 1", 91),
+  school("suksanari63-science", "science", "ศึกษานารี ปี 2563 วิทย์", drive("11u2HzlIcO6Gc2cnzpZdmwc5KKLfkpyVv"), "LLBBLBLLLL MMMMMFEFFE FFEEESSSSG GGGGSMMMBL", "2 4 4 1 1 4 3 1 2 3 3 2 4 2 1 3 1 2 4 3 4 3 1 1 4 4 2 1 2 1 4 1 2 3 1 4 4 4 3 1"),
+  school("rittiya64-science", "science", "ฤทธิยะวรรณาลัย ปี 2564 วิทย์", drive("1fQfaS_DAmn3N7vArQWh-6y1lN3QH5mBn"), "LBLLLBMMMM EFFEEGMGSG", "2 1 2 2 4 3 2 1 4 1 1 3 3 4 4 1 2 3 3 4", 61, { note: `${KOKHO} · รอยวงในไฟล์เป็นของคนที่เคยทำ บางข้อผิด อย่าลอกนะ`, solution: drive("1B7Ke5fTfwqJM7YGuSfAtLhr4hsdqVAvH") }),
+  school("rittiya65-science", "science", "ฤทธิยะวรรณาลัย ปี 2565 วิทย์ EP (ภาษาอังกฤษ)", drive("14Ca3driKk9mz2bymcGxJdf1qlRyWA16s"), "LLLLLMMMMM MMMMM-LLLB BBB-MMEEF", "2 4 2 3 4 1 1 3 2 3 2 2 4 2 3 - 2 3 1 3 3 4 2 - 1 4 2 1 2", 31, { note: "ในข้อสอบใช้ a b c d ให้กด a=1 b=2 c=3 d=4" }),
+  school("phrasi60-science", "science", "สาธิตวัดพระศรีฯ ปี 2560 วิทย์", drive("1FyToWjT8NDIl72TGo-_go4FsW_gWgFs6"), "-LLLLLLLLL MMBMBBBF-E MMMMMMMMMM FEEEESEESS", "- 3 4 4 2 3 1 4 3 4 1 1 2 4 3 1 2 3 - 1 4 2 3 1 1 2 3 3 3 4 2 1 4 4 1 2 3 1 1 1"),
+  school("phrasi63-science", "science", "สาธิตวัดพระศรีฯ ปี 2563 วิทย์", drive("1QTUfER6T5z31JFm76zRwyiTiDStryv2V"), "FFGGGESSSG EFFEEEEEEM MMMMMMMEBL LLLLLLLLBB", "4 3 3 1 3 3 4 4 3 1 3 1 4 4 2 1 1 2 2 3 4 4 2 3 2 4 3 1 1 2 4 2 2 2 1 3 2 3 4 1", 41),
+  school("phrasi64-science", "science", "สาธิตวัดพระศรีฯ ปี 2564 วิทย์", drive("1k9n1I94jr2Gy2QmX7TRXlNV2Q_DRjr0L"), "LLLSGLBGBB EMMMMEMFEE", "3 4 2 3 1 4 4 2 2 2 3 2 4 4 4 4 2 2 4 1", 21),
+
+  school("satri60-english", "english", "สตรีวิทยา ปี 2560 อังกฤษ", SATRI60, "CC-CCCVVVV VVVVVVVVVV VVVVPNPPPP", "2 2 - 4 3 3 2 4 3 2 4 1 2 1 1 3 3 2 1 4 4 1 4 4 3 1 4 2 1 1", 31, { note: "ทำข้อสอบชุดที่ 2 (ต่อจากวิทย์ ข้อ 31–60)" }),
+  school("suan61-english", "english", "สวนกุหลาบ ปี 2561 อังกฤษ", SUAN61, "CCCCCVVVVV VVVVVPPPVV VVVVVVVVVV", "2 1 2 1 3 1 2 4 4 3 2 3 1 4 4 2 3 3 1 3 2 1 1 3 3 1 4 2 3 1", 121),
+  school("samsen64-english", "english", "สามเสน ปี 2564 อังกฤษ", SAMSEN64, "NNNPPPPPPC CCCVVVVCCV VVVVV", "3 1 3 4 2 2 2 4 4 1 2 1 2 2 1 1 4 3 3 2 1 2 1 3 2", 96, SAMSEN64_KEY),
+
+  school("satri60-thai", "thai", "สตรีวิทยา ปี 2560 ไทย", SATRI60, "RRFRRGGRRR REEE-GGGWG GWPPEPRPRE", "2 2 3 1 4 3 3 4 1 4 4 4 3 1 - 2 3 4 3 4 4 2 4 1 3 3 4 2 4 1", 31, { note: "ทำข้อสอบชุดที่ 1 (ต่อจากคณิต ข้อ 31–60)" }),
+  school("suan61-thai", "thai", "สวนกุหลาบ ปี 2561 ไทย", SUAN61, "EWGGGEGWGG PWEPRPRREP FPPRPWPPRR", "3 3 1 2 3 4 3 4 3 1 3 2 2 1 1 4 3 1 1 4 1 4 3 1 2 3 4 2 1 2", 31),
+  school("samsen64-thai", "thai", "สามเสน ปี 2564 ไทย", SAMSEN64, "GGGGWGGGGE WWWGEEEEPP RRRFF", "1 1 4 3 1 4 2 1 4 2 1 3 2 2 3 1 2 2 1 4 2 2 1 2 4", 46, SAMSEN64_KEY),
+  school("thai-practice-1", "thai", "แนวข้อสอบไทย ป.6 ชุด 1", drive("1UkFsmjZxjHH6NnF3RnjABrTg6k1frj9P"), "GGGGGGGGGG EEEEEEEEEG GGGEEEEGEE REEEGGWWWW WWEEPPPPEW", "4 1 2 3 1 2 3 2 1 2 4 3 4 4 1 2 4 3 1 4 2 3 1 2 2 2 1 1 4 4 3 4 4 2 1 3 2 1 3 3 4 1 2 2 1 4 3 1 1 3", 1, THAI_KEY),
+  school("thai-practice-2", "thai", "แนวข้อสอบไทย ป.6 ชุด 2", drive("1cmF9-dsKGwv5MS6zH79yEwGizbTs_eMa"), "PWRWPWPERR RPGPGGGGPP EEEWPPEGEE EEGEEEWWRR RRWRRRRGPP", "4 3 4 1 3 2 2 3 2 3 1 2 2 4 3 3 4 2 2 2 4 3 1 4 3 2 2 3 3 4 3 4 3 2 3 4 1 3 1 1 3 4 4 4 1 2 3 2 4 1", 1, THAI_KEY),
+  school("wbb66-thai-1", "thai", "เก็งข้อสอบไทยเข้า ม.1 ปี 2566 ชุด 1", WBB66, "GGGGGGWPPP", "4 2 3 3 1 4 3 3 2 4", 1, { note: "เลขข้อในไฟล์เป็นเลขไทย · เฉลยอยู่หน้าถัดจากข้อ 10" }),
+  school("wbb66-thai-2", "thai", "เก็งข้อสอบไทยเข้า ม.1 ปี 2566 ชุด 2", WBB66, "GPGGGWPPPP", "2 3 1 4 2 3 4 4 1 1", 1, { note: "ชุด 2 เริ่มหน้า 8 ของไฟล์ · เลขข้อเป็นเลขไทย" }),
+];
+
 export const M1_EXAMS: M1Exam[] = [
   { id: "mock-math-1", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 1", items: MATH },
   { id: "mock-science-1", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 1", items: SCIENCE },
@@ -160,6 +223,7 @@ export const M1_EXAMS: M1Exam[] = [
   },
   { id: "onet68-thai", subject: "thai", type: "onet", title: "O-NET ป.6 ปี 2568 ไทย", note: THAI_NOTE, pdf: pdf("37fc2dd0e66742c088aefb16bcda3322"), items: paper(THAI_TOPICS, "4 1 1 2 1 3 4 1 3 1 4 4 4 3 2 2 3 3 2 1") },
   { id: "onet67-thai", subject: "thai", type: "onet", title: "O-NET ป.6 ปี 2567 ไทย", note: THAI_NOTE, pdf: pdf("93cc653fed6541d1a3875937acaa9d53"), items: paper(THAI_TOPICS, "1 3 4 1 1 4 1 3 4 4 4 2 2 1 4 2 1 1 2 4") },
+  ...SCHOOL,
 ];
 
 /** แปลงคำตอบที่เด็กส่งมาให้เป็นรูปเดียวกับเฉลย · ว่าง/ผิดรูปแบบ = null */

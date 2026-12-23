@@ -10,7 +10,7 @@ import { M1_SUBJECTS, M1_TOPICS, type M1Stat, type M1Subject, type M1TopicKey } 
 import type { Grade } from "@/lib/types";
 
 interface Data {
-  exams: { id: string; subject: M1Subject; type: "mock" | "onet"; title: string; count: number; pdf: string | null; published: boolean }[];
+  exams: { id: string; subject: M1Subject; type: "mock" | "onet" | "school"; title: string; count: number; pdf: string | null; solution: string | null; published: boolean }[];
   rows: {
     id: string; code: string; nickname: string; grade: Grade; overall: Record<M1Subject, M1Stat[]>;
     results: { id: string; title: string; correct: number; total: number; finishedAt: string; wrong: { no: number; picked: string | null; answer: string; topic: M1TopicKey }[] }[];
@@ -47,7 +47,7 @@ export default function AdminM1Page() {
 
       <Card>
         <h2 className="text-lg font-bold">ชุดข้อสอบ</h2>
-        <p className="text-sm text-gray-600">ข้อสอบจำลองเป็นโจทย์แต่งใหม่ กรุณาตรวจก่อนเปิดให้เด็กทำ</p>
+        <p className="text-sm text-gray-600">ข้อสอบจำลองเป็นโจทย์แต่งใหม่ กรุณาตรวจก่อนเปิดให้เด็กทำ · ข้อสอบโรงเรียนใช้เฉลยจากไฟล์ต้นทาง ถ้าพบเฉลยผิดให้ปิดชุดนั้นไว้ก่อน</p>
         <ul className="mt-2 divide-y">
           {data?.exams.map((e) => (
             <li key={e.id} className="py-3">
@@ -55,6 +55,7 @@ export default function AdminM1Page() {
                 <b className="min-w-0 flex-1">{e.title} <span className="font-normal text-gray-500">({e.count} ข้อ)</span></b>
                 <Badge color={e.published ? "green" : "gray"}>{e.published ? "เปิดอยู่" : "ปิดอยู่"}</Badge>
                 {e.pdf && <a href={e.pdf} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">PDF</a>}
+                {e.solution && <a href={e.solution} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">ไฟล์เฉลย</a>}
                 <Button variant="ghost" disabled={busy} onClick={() => (preview?.id === e.id ? setPreview(null) : act(async () => setPreview({ id: e.id, items: (await api<{ items: M1ReviewItem[] }>(`admin/m1/${e.id}`)).items })))}>{preview?.id === e.id ? "ซ่อน" : e.type === "mock" ? "ดูข้อสอบและเฉลย" : "ดูเฉลย"}</Button>
                 <Button variant={e.published ? "ghost" : "primary"} disabled={busy} onClick={() => act(async () => { await api(`admin/m1/${e.id}`, { published: !e.published }); reload(); })}>{e.published ? "ปิด" : "เปิดให้เด็กทำ"}</Button>
               </div>

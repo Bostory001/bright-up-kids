@@ -7,11 +7,12 @@ import { ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
 import { SUBJECT_TH } from "@/lib/grade";
 import { M1_EMOJI, M1_SUBJECTS, type M1Stat, type M1Subject } from "@/lib/m1";
+import { M1_LINKS } from "@/lib/m1-links";
 
 interface Exam {
   id: string;
   subject: M1Subject;
-  type: "mock" | "onet";
+  type: "mock" | "onet" | "school";
   title: string;
   note: string | null;
   pdf: string | null;
@@ -21,13 +22,14 @@ interface Exam {
 interface Paper {
   me: string;
   exam: Exam;
-  items: { kind: "choice" | "number" | "yn3"; prompt?: string; passage?: string; choices?: string[]; statements?: string[] }[];
+  items: { kind: "choice" | "number" | "yn3"; no?: number; prompt?: string; passage?: string; choices?: string[]; statements?: string[] }[];
 }
 interface Outcome {
   correct: number;
   total: number;
   items: M1ReviewItem[];
   stats: M1Stat[];
+  solution: string | null;
 }
 
 const CARD = "rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5";
@@ -61,6 +63,7 @@ export default function M1Page() {
   }
 
   const exams = home.data?.exams.filter((e) => e.subject === subject) ?? [];
+  const links = M1_LINKS.filter((l) => l.subjects.includes(subject));
   const stats = home.data?.overall[subject] ?? [];
   return (
     <main className="mx-auto grid w-full max-w-3xl content-start gap-4 bg-amber-50/60 p-4 pb-24">
@@ -88,6 +91,20 @@ export default function M1Page() {
               </button>
             ))}
           </section>
+          <details className={CARD}>
+            <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📚 คลังข้อสอบ PDF เพิ่มเติม ({links.length})</summary>
+            <p className="text-gray-700">ไฟล์จากเว็บอื่น เปิดอ่านหรือพิมพ์ไปทำ ระบบยังตรวจคะแนนให้ไม่ได้ ให้ครูช่วยตรวจ</p>
+            <ul className="mt-3 grid gap-2">
+              {links.map((l) => (
+                <li key={l.url}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex min-h-16 flex-col justify-center rounded-2xl bg-sky-50 px-4 py-2 text-sky-900 focus-visible:outline-4 focus-visible:outline-sky-600">
+                    <b>📄 {l.title}</b>
+                    <span className="text-sm">{l.key ? "มีเฉลยหรือรอยคำตอบในไฟล์" : "ไม่มีเฉลย"}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
           {!!stats.length && (
             <section className={CARD}>
               <h2 className="mb-3 text-xl font-bold">📊 จุดแข็ง-จุดที่ควรทบทวน ({SUBJECT_TH[subject]})</h2>
@@ -111,6 +128,7 @@ export default function M1Page() {
             <StatBars stats={outcome.stats} sheet />
           </section>
           <h2 className="text-xl font-bold">เฉลยรายข้อ</h2>
+          {outcome.solution && <a href={outcome.solution} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดไฟล์เฉลย</a>}
           <ReviewList items={outcome.items} />
           <button onClick={back} className={BIG + " bg-amber-400 text-gray-950"}>เลือกชุดอื่น</button>
         </>
@@ -162,7 +180,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
         <section className={CARD}>
           <a href={paper.exam.pdf} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดข้อสอบ PDF</a>
           <p className="mt-3">ทำในกระดาษหรือเปิดดูในอีกหน้าต่าง แล้วกรอกคำตอบด้านล่าง</p>
-          <p className="mt-1 font-bold text-red-800">หน้าสุดท้ายของ PDF มีเฉลย อย่าเพิ่งเลื่อนไปดูนะ</p>
+          <p className="mt-1 font-bold text-red-800">บางไฟล์มีเฉลยอยู่ใน PDF อย่าเพิ่งเลื่อนไปดูนะ</p>
           {paper.exam.note && <p className="mt-1 text-sm text-gray-600">{paper.exam.note}</p>}
         </section>
       )}
@@ -170,7 +188,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
         {paper.items.map((q, i) => (
           <li key={i} className={CARD}>
             <fieldset>
-              <legend className="font-bold text-sky-900">ข้อ {i + 1}</legend>
+              <legend className="font-bold text-sky-900">ข้อ {q.no ?? i + 1}</legend>
               {q.passage && <p className="my-2 whitespace-pre-line rounded-2xl bg-amber-50 p-3 text-lg">{q.passage}</p>}
               {q.prompt && <p className="my-2 whitespace-pre-line text-xl font-bold">{q.prompt}</p>}
               {q.kind === "choice" && (
@@ -180,7 +198,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
                   ))}
                 </div>
               )}
-              {q.kind === "number" && <input aria-label={`คำตอบข้อ ${i + 1}`} inputMode="decimal" maxLength={12} value={answers[i]} onChange={(e) => set(i, e.target.value.replace(/[^\d.,]/g, ""))} placeholder="พิมพ์ตัวเลข" className="min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4 text-xl focus:border-sky-600 focus:outline-none" />}
+              {q.kind === "number" && <input aria-label={`คำตอบข้อ ${q.no ?? i + 1}`} inputMode="decimal" maxLength={12} value={answers[i]} onChange={(e) => set(i, e.target.value.replace(/[^\d.,]/g, ""))} placeholder="พิมพ์ตัวเลข" className="min-h-16 w-full rounded-2xl border-2 border-gray-200 bg-white px-4 text-xl focus:border-sky-600 focus:outline-none" />}
               {q.kind === "yn3" && [0, 1, 2].map((k) => {
                 const cur = (answers[i] || "---").split("");
                 return (

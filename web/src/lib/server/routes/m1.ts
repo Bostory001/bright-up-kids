@@ -17,7 +17,7 @@ const examOf = (id: string): M1Exam => {
 };
 
 // ข้อสอบจำลองเป็นโจทย์ใหม่ ต้องให้ครูตรวจก่อนจึงเปิด
-const openByDefault = (e: M1Exam) => e.type === "onet";
+const openByDefault = (e: M1Exam) => e.type !== "mock";
 async function openIds(store: Store): Promise<Set<string>> {
   const settings = new Map((await store.list<M1ExamSetting>("m1_exam_settings")).map((s) => [s.id, s.published]));
   return new Set(M1_EXAMS.filter((e) => settings.get(e.id) ?? openByDefault(e)).map((e) => e.id));
@@ -68,7 +68,7 @@ route("GET", "play/m1/:id", STUDENT, async (ctx) => {
   return {
     me: studentOf(ctx).id,
     exam: meta(exam),
-    items: exam.items.map((q) => ({ kind: q.kind, prompt: q.prompt, passage: q.passage, choices: q.choices, statements: q.statements })),
+    items: exam.items.map((q) => ({ kind: q.kind, no: q.no, prompt: q.prompt, passage: q.passage, choices: q.choices, statements: q.statements })),
   };
 });
 
@@ -84,7 +84,7 @@ route("POST", "play/m1/:id", STUDENT, async (ctx) => {
   const items = review(exam, answers);
   const result: M1Result = { id: newId(), studentId: student.id, examId: exam.id, answers, correct: items.filter((i) => i.correct).length, total: items.length, finishedAt: nowIso() };
   await ctx.store.set("m1_results", result);
-  return { correct: result.correct, total: result.total, items, stats: analyzeM1(items) };
+  return { correct: result.correct, total: result.total, items, stats: analyzeM1(items), solution: exam.solution ?? null };
 });
 
 // จำนวนข้อที่ออกจริงต่อหัวข้อ [ปี 67, ปี 68] ใช้ในชีทสรุป
@@ -100,14 +100,14 @@ route("GET", "admin/m1", STAFF, async ({ store }) => {
   const byStudent = new Map<string, M1Result[]>();
   for (const r of results) byStudent.set(r.studentId, [...(byStudent.get(r.studentId) ?? []), r]);
   return {
-    exams: M1_EXAMS.map((e) => ({ ...meta(e), published: open.has(e.id) })),
+    exams: M1_EXAMS.map((e) => ({ ...meta(e), solution: e.solution ?? null, published: open.has(e.id) })),
     rows: students.filter((s) => byStudent.has(s.id)).map((s) => {
       const mine = byStudent.get(s.id)!.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
       return {
         id: s.id, code: s.code, nickname: s.nickname, grade: s.grade, overall: overall(mine),
         results: mine.map((r) => ({
           id: r.id, title: M1_EXAMS.find((e) => e.id === r.examId)?.title ?? r.examId, correct: r.correct, total: r.total, finishedAt: r.finishedAt,
-          wrong: (M1_EXAMS.find((e) => e.id === r.examId)?.items ?? []).flatMap((q, i) => (r.answers[i] === q.answer ? [] : [{ no: i + 1, picked: r.answers[i], answer: q.answer, topic: q.topic }])),
+          wrong: (M1_EXAMS.find((e) => e.id === r.examId)?.items ?? []).flatMap((q, i) => (r.answers[i] === q.answer ? [] : [{ no: q.no ?? i + 1, picked: r.answers[i], answer: q.answer, topic: q.topic }])),
         })),
       };
     }).sort((a, b) => b.results[0].finishedAt.localeCompare(a.results[0].finishedAt)),
