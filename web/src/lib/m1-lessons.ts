@@ -1,3 +1,4 @@
+import type { M1TopicKey } from "./m1";
 import { type Ask, type Drill, DRILLS } from "./m1-drill";
 
 // บทตะลุยโจทย์ + เนื้อหา · ดูแค่ "ออกเรื่องอะไร" จากบทติวทั่วไป แล้วแต่งโจทย์ใหม่เองทั้งหมด (ห้ามคัดลอกโจทย์ต้นทาง)
@@ -6,6 +7,20 @@ export interface Quick extends Ask { id: string; color: string; pic: [emoji: str
 export interface Lesson { id: string; subject: "math" | "social"; emoji: string; title: string; facts: string[]; drills: Drill[]; quick: Quick[] }
 export type Item = Drill | Quick;
 export const itemsOf = (l: Lesson): Item[] => [...l.drills, ...l.quick];
+
+// หัวข้อวิเคราะห์ของแต่ละบท + ข้อที่ต่างจากหัวข้อหลักของบท
+const LESSON_TOPIC: Record<string, M1TopicKey> = { num: "math-number", shape: "math-geometry", word: "math-measure", mix: "math-number", civic: "soc-civics", hist: "soc-history", asean: "soc-history", faith: "soc-religion", econ: "soc-econ", geog: "soc-geo" };
+const ITEM_TOPIC: Partial<Record<M1TopicKey, string>> = {
+  "math-fraction": "word-bar word-q4 word-q6",
+  "math-geometry": "word-rock mix-dice mix-q1 mix-q5",
+  "math-ratio": "mix-sale",
+  "math-pattern": "mix-q2",
+  "soc-religion": "truths places moons faiths ovada rites civic-q1 civic-q2",
+  "soc-geo": "asean asean-river asean-q1 asean-q2 asean-q3 asean-q4 asean-q5 asean-q6 asean-q7 asean-q8 asean-q9",
+  "soc-econ": "geog-q18",
+};
+const topicByItem = new Map((Object.entries(ITEM_TOPIC) as [M1TopicKey, string][]).flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k] as const)));
+export const drillTopic = (l: Lesson, itemId: string): M1TopicKey => topicByItem.get(itemId) ?? LESSON_TOPIC[l.id];
 
 const COLORS = ["#ffe9a8", "#ffd9d0", "#d6efca", "#d3eafa"];
 /** บรรทัดละข้อ: โจทย์ | ตอบถูก | ลวง | ลวง | ลวง | อีโมจิ ป้าย; อีโมจิ ป้าย; … | เหตุผล · ตำแหน่งข้อถูกหมุนให้เอง */

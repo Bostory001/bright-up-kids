@@ -13,6 +13,7 @@ interface Data {
   exams: { id: string; subject: M1Subject; type: "mock" | "onet" | "school"; title: string; count: number; pdf: string | null; solution: string | null; draft: string | null; published: boolean }[];
   rows: {
     id: string; code: string; nickname: string; grade: Grade; overall: Record<M1Subject, M1Stat[]>;
+    drills: { id: string; title: string; correct: number; total: number; at: string; wrong: string[] }[];
     results: { id: string; title: string; correct: number; total: number; finishedAt: string; wrong: { no: number; picked: string | null; answer: string; topic: M1TopicKey }[] }[];
   }[];
 }
@@ -67,12 +68,12 @@ export default function AdminM1Page() {
       </Card>
 
       <h2 className="text-xl font-bold">ผลของนักเรียน</h2>
-      {data && !data.rows.length && <p className="text-gray-500">ยังไม่มีนักเรียนทำข้อสอบ</p>}
+      {data && !data.rows.length && <p className="text-gray-500">ยังไม่มีนักเรียนทำข้อสอบหรือตะลุยโจทย์</p>}
       {data?.rows.map((r) => (
         <Card key={r.id}>
           <details>
             <summary className="cursor-pointer">
-              <b>{r.nickname}</b> <span className="text-gray-500">{r.code} · {gradeLabel(r.grade)}</span> · ทำแล้ว {r.results.length} รอบ
+              <b>{r.nickname}</b> <span className="text-gray-500">{r.code} · {gradeLabel(r.grade)}</span> · ข้อสอบ {r.results.length} รอบ · ตะลุยโจทย์ {r.drills.reduce((n, x) => n + x.total, 0)} ข้อ
               <span className="mt-1 block text-sm text-red-800">
                 ควรทบทวน: {M1_SUBJECTS.flatMap((s) => r.overall[s]).filter((x) => x.level === "weak").map((x) => M1_TOPICS[x.topic].name).join(" · ") || "ยังไม่พบ"}
               </span>
@@ -80,7 +81,18 @@ export default function AdminM1Page() {
             <div className="mt-4 grid gap-6 md:grid-cols-2">
               {M1_SUBJECTS.filter((s) => r.overall[s].length).map((s) => <section key={s}><h3 className="mb-2 font-bold">{M1_SUBJECT_TH[s]}</h3><StatBars stats={r.overall[s]} /></section>)}
             </div>
-            <h3 className="mt-4 font-bold">ประวัติ</h3>
+            {!!r.drills.length && <>
+              <h3 className="mt-4 font-bold">🎬 ตะลุยโจทย์ (คำตอบล่าสุดของแต่ละข้อ)</h3>
+              <ul className="mt-1 grid gap-2 text-sm">
+                {r.drills.map((x) => (
+                  <li key={x.id} className="rounded-xl bg-gray-50 p-3">
+                    <b>{x.title}</b> {x.correct}/{x.total} · {new Date(x.at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}
+                    {!!x.wrong.length && <p className="mt-1 text-gray-700">ผิด: {x.wrong.join(" · ")}</p>}
+                  </li>
+                ))}
+              </ul>
+            </>}
+            <h3 className="mt-4 font-bold">ประวัติข้อสอบ</h3>
             <ul className="mt-1 grid gap-2 text-sm">
               {r.results.map((x) => (
                 <li key={x.id} className="rounded-xl bg-gray-50 p-3">

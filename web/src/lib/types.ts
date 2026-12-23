@@ -814,6 +814,20 @@ export interface M1Result {
 }
 
 /**
+ * ผลฝึกตะลุยโจทย์ ม.1 ของเด็ก 1 คนต่อ 1 บท (id = studentId_lessonId) เก็บคำตอบครั้งล่าสุดของแต่ละข้อ — ไม่ให้ XP/เหรียญ
+ * @collection m1_drills
+ */
+export interface M1DrillResult {
+  id: string;
+  studentId: string;
+  /** รหัสบทใน lib/m1-lessons.ts */
+  lessonId: string;
+  /** รหัสข้อ → ตอบถูกไหม */
+  marks: Record<string, boolean>;
+  updatedAt: string;
+}
+
+/**
  * สถานะเปิด/ปิดชุดสอบเข้า ม.1 (id = รหัสชุด) — ไม่มีเอกสาร = ใช้ค่าเริ่มต้น (ข้อสอบจำลองปิดไว้จนครูตรวจ)
  * @collection m1_exam_settings
  */

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { BIG } from "@/components/M1Kit";
 import { M1Scene } from "@/components/M1Scenes";
+import { api, useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_TH } from "@/lib/m1";
 import { type Item, itemsOf, type Lesson, LESSONS } from "@/lib/m1-lessons";
 
@@ -18,11 +19,19 @@ const stepsOf = (d: Item) => ("steps" in d ? d.steps : d.pic.map((x, i) => (i ==
 // เลือกบท → ลองตอบก่อน → ดูภาพเคลื่อนไหวทีละจังหวะ → สูตรจำ → ข้อแฝด
 export default function M1DrillPage() {
   const [at, setAt] = useState(0);
-  const [marks, setMarks] = useState<Record<string, Mark>>({});
+  const saved = useLoad<{ marks: Record<string, boolean> }>("play/m1-drill");
+  const [fresh, setFresh] = useState<Record<string, Mark>>({});
+  const [saveError, setSaveError] = useState("");
+  const marks: Record<string, Mark> = { ...Object.fromEntries(Object.entries(saved.data?.marks ?? {}).map(([id, ok]) => [id, ok ? "ok" : "miss"] as const)), ...fresh };
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const items = lesson ? itemsOf(lesson) : [];
   const done = items.filter((d) => marks[d.id]).length;
   const go = (i: number) => { setAt(i); window.scrollTo(0, 0); };
+  function mark(d: Item, picked: number) {
+    setFresh((all) => ({ ...all, [d.id]: picked === d.answer ? "ok" : "miss" }));
+    if (saved.error) return;
+    api(`play/m1-drill/${lesson!.id}`, { item: d.id, picked }).then(() => setSaveError(""), (e: Error) => setSaveError(e.message));
+  }
   const missed = items.filter((d) => marks[d.id] === "miss");
   return (
     <main className={mali.className + " m1-note min-h-full flex-1 pb-24 font-medium"}>
@@ -32,6 +41,8 @@ export default function M1DrillPage() {
           <h1 className="text-2xl font-bold">{lesson ? `${lesson.emoji} ${lesson.title}` : "🎬 ตะลุยโจทย์"}</h1>
           {lesson && <a href={`/play/m1/sheet#lesson-${lesson.id}`} className={BIG + " flex items-center bg-amber-300"}>📒 อ่านเนื้อหาบทนี้</a>}
         </header>
+        {saved.error && <p role="status" className="rounded-2xl bg-amber-100 p-4"><b>ตอนนี้ลองทำได้ แต่ไม่เก็บผล</b> ถ้าอยากให้ขึ้นวิเคราะห์ เข้าด้วย<a href="/play/login" className="font-bold underline">รหัสนักเรียน</a>ก่อน</p>}
+        {saveError && <p role="alert" className="rounded-2xl bg-red-100 p-4"><b>ข้อล่าสุดยังไม่ได้บันทึก</b> {saveError} กลับมาตอบข้อนี้อีกครั้งนะ</p>}
         {!lesson && (["social", "math"] as const).map((s) => (
           <section key={s} className="grid gap-3">
             <h2 className="text-xl font-bold">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</h2>
@@ -51,13 +62,13 @@ export default function M1DrillPage() {
           ))}
         </nav>
         {at < items.length
-          ? <Card key={at} no={at + 1} of={items.length} d={items[at]} onMark={(m) => setMarks((all) => ({ ...all, [items[at].id]: m }))} onNext={() => go(at + 1)} />
+          ? <Card key={at} no={at + 1} of={items.length} d={items[at]} onMark={(picked) => mark(items[at], picked)} onNext={() => go(at + 1)} />
           : (
             <section className="m1-in grid justify-items-center gap-4 rounded-3xl bg-white p-6 text-center ring-2 ring-[#e6d8c9]">
               <Image src="/characters/teacher-celebrate.png" alt="" width={220} height={201} />
-              <h2 className="text-2xl font-bold">{done < items.length ? `ทำแล้ว ${done} จาก ${items.length} ข้อ` : `ครบแล้ว! ถูกตั้งแต่ครั้งแรก ${items.length - missed.length} ข้อ`}</h2>
+              <h2 className="text-2xl font-bold">{done < items.length ? `ทำแล้ว ${done} จาก ${items.length} ข้อ` : `ครบแล้ว! ถูก ${items.length - missed.length} จาก ${items.length} ข้อ`}</h2>
               {!!missed.length && <><p>ข้อที่ควรดูภาพอีกรอบ</p><div className="flex flex-wrap justify-center gap-2">{missed.map((d) => <button key={d.id} type="button" onClick={() => go(items.indexOf(d))} className={BIG + " bg-amber-300"}>ข้อ {items.indexOf(d) + 1}</button>)}</div></>}
-              <a href="/play/m1" className={BIG + " flex items-center bg-sky-700 text-white"}>ไปทำข้อสอบจำลอง</a>
+              <a href={`/play/m1#${lesson.subject}`} className={BIG + " flex items-center bg-sky-700 text-white"}>📊 ดูผลวิเคราะห์</a>
             </section>
           )}
         </>}
@@ -66,7 +77,7 @@ export default function M1DrillPage() {
   );
 }
 
-function Card({ no, of, d, onMark, onNext }: { no: number; of: number; d: Item; onMark: (m: Mark) => void; onNext: () => void }) {
+function Card({ no, of, d, onMark, onNext }: { no: number; of: number; d: Item; onMark: (picked: number) => void; onNext: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -83,7 +94,7 @@ function Card({ no, of, d, onMark, onNext }: { no: number; of: number; d: Item; 
 
   function answer(i: number) {
     setPicked(i);
-    onMark(i === d.answer ? "ok" : "miss");
+    onMark(i);
     setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   function toggle() {

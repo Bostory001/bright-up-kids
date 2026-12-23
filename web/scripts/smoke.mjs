@@ -790,6 +790,13 @@ r = await kid.call("play/m1/samsen64-thai");
 check("ม.1: ข้อสอบโรงเรียนใช้เลขข้อตาม PDF และไฟล์เฉลยไม่หลุดก่อนส่ง", r.data.items[0].no === 46 && r.data.items.length === 25 && !/"(answer|topic|solution)"/.test(JSON.stringify(r.data)));
 r = await kid.call("play/m1/samsen64-thai", { answers: Array(25).fill("1") });
 check("ม.1: ส่งแล้วได้คะแนนพร้อมไฟล์เฉลย", r.data.correct === 8 && r.data.solution?.startsWith("https://"), JSON.stringify(r.data.correct));
+const religion = async (who) => (await who.call("play/m1")).data.overall.social.find((s) => s.topic === "soc-religion").total;
+const religionBefore = await religion(kid);
+check("ม.1: ตะลุยโจทย์บันทึกและตรวจฝั่ง server", (await kid.call("play/m1-drill/civic", { item: "truths", picked: 1 })).data.correct === true && (await kid.call("play/m1-drill/civic", { item: "places", picked: 9 })).status === 400 && (await kid.call("play/m1-drill/civic", { item: "nope", picked: 1 })).status === 404);
+await kid.call("play/m1-drill/civic", { item: "truths", picked: 0 });
+check("ม.1: ตะลุยโจทย์ขึ้นวิเคราะห์ ทำข้อเดิมซ้ำไม่นับซ้อน", (await religion(kid)) === religionBefore + 1 && (await kid.call("play/m1-drill")).data.marks.truths === false);
+r = await teacher.call("admin/m1");
+check("ม.1: ครูเห็นผลตะลุยโจทย์ ครูทำเองไม่บันทึก", r.data.rows[0].drills[0].total === 1 && r.data.rows[0].drills[0].wrong.length === 1 && (await teacher.call("play/m1-drill/civic", { item: "truths", picked: 1 })).status === 403);
 check("ม.1: ชีทเปิดได้ทั้งเด็กและครู ไม่ login ไม่ได้", (await kid.call("m1/seen")).status === 200 && (await teacher.call("m1/seen")).status === 200 && (await anon.call("m1/seen")).status === 401);
 
 // ---------- รีเซ็ต / ปิดบัญชี ----------

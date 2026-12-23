@@ -555,11 +555,14 @@ test("M1 grading: answers are normalised and one question never decides a level"
   assert.equal(stats[0].topic, "math-pattern");
 });
 
-const { LESSONS, itemsOf } = await import("../src/lib/m1-lessons.ts");
+const { LESSONS, drillTopic, itemsOf } = await import("../src/lib/m1-lessons.ts");
 test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตัวเลือก ตัวเลือกไม่ซ้ำ และมี 4 จังหวะตรงกับภาพ", () => {
   const all = LESSONS.flatMap(itemsOf);
   assert.equal(new Set(all.map((d) => d.id)).size, all.length);
   for (const l of LESSONS) assert.equal(itemsOf(l).length, l.subject === "math" ? 10 : 25, l.id);
+  const ids = new Set(all.map((d) => d.id));
+  for (const id of ["word-bar", "mix-sale", "truths", "asean-river", "geog-q18"]) assert.ok(ids.has(id), id);
+  for (const l of LESSONS) for (const d of itemsOf(l)) assert.equal(M1_TOPICS[drillTopic(l, d.id)]?.subject, l.subject, d.id);
   for (const d of all) {
     if (d.steps) assert.equal(d.steps.length, 4, d.id);
     else assert.ok(d.why && d.pic.length >= 3 && new Set(d.pic.map((x) => x[1])).size === d.pic.length, d.id);

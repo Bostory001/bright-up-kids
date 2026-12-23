@@ -39,7 +39,7 @@ interface Outcome {
 const CARD = "m1-glass rounded-3xl p-4";
 
 export default function M1Page() {
-  const home = useLoad<{ exams: (Exam & { topics: Partial<Record<M1TopicKey, number>> })[]; overall: Record<M1Subject, M1Stat[]> }>("play/m1");
+  const home = useLoad<{ exams: (Exam & { topics: Partial<Record<M1TopicKey, number>> })[]; overall: Record<M1Subject, M1Stat[]>; drilled: Record<M1Subject, number> }>("play/m1");
   const [subject, setSubject] = useState<M1Subject>("math");
   const [topic, setTopic] = useState<M1TopicKey | null>(null);
   const [paper, setPaper] = useState<Paper | null>(null);
@@ -47,6 +47,13 @@ export default function M1Page() {
   const [reading, setReading] = useState<(typeof M1_LINKS)[number] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // มาจากหน้าตะลุยโจทย์ (#social) → เปิดวิชานั้นเลย
+  useEffect(() => {
+    const s = M1_SUBJECTS.find((x) => location.hash === `#${x}`);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hash อ่านได้หลัง mount เท่านั้น
+    if (s) setSubject(s);
+  }, []);
 
   async function open(id: string) {
     setBusy(true);
@@ -100,7 +107,7 @@ export default function M1Page() {
             <div className="grid items-start gap-4 md:grid-cols-[15rem_1fr]">
               <section className={CARD + " flex flex-wrap items-center justify-center gap-4 md:flex-col"} aria-label={`ภาพรวม${M1_SUBJECT_TH[subject]}`}>
                 <Ring value={right} total={total}><span className="block text-3xl font-bold text-sky-900">{total ? `${Math.round((right / total) * 100)}%` : "–"}</span><span className="text-sm text-gray-600">ตอบถูก</span></Ring>
-                <p className="text-center font-bold">{M1_SUBJECT_TH[subject]}<span className="block text-sm font-normal text-gray-600">ทำแล้ว {all.filter((e) => e.last).length}/{all.length} ชุด</span></p>
+                <p className="text-center font-bold">{M1_SUBJECT_TH[subject]}<span className="block text-sm font-normal text-gray-600">ทำแล้ว {all.filter((e) => e.last).length}/{all.length} ชุด{!!home.data?.drilled[subject] && <> · ตะลุยโจทย์ {home.data.drilled[subject]} ข้อ</>}</span></p>
                 <Link href="/play/m1/sheet" className={BIG + " flex w-full items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป</Link>
                 {(subject === "social" || subject === "math") && <Link href="/play/m1/drill" className={BIG + " flex w-full items-center justify-center bg-rose-200 text-gray-950"}>🎬 ตะลุยโจทย์</Link>}
               </section>

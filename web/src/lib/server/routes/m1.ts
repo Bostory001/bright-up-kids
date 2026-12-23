@@ -1,6 +1,7 @@
 import "server-only";
 import { analyzeM1, M1_SUBJECTS, type M1Subject, type M1TopicKey } from "../../m1";
-import type { M1ExamSetting, M1Result, Student } from "../../types";
+import { drillTopic, itemsOf, LESSONS } from "../../m1-lessons";
+import type { M1DrillResult, M1ExamSetting, M1Result, Student } from "../../types";
 import { cleanAnswer, M1_EXAMS, M1_PAGES, type M1Exam } from "../m1-exams";
 import { route, STAFF, staffUser, studentOf } from "../router";
 import type { Store } from "../store";
@@ -51,22 +52,50 @@ function latest(results: M1Result[]): M1Result[] {
   return [...map.values()];
 }
 
-function overall(results: M1Result[]) {
+/** ผลตะลุยโจทย์รายข้อ (ข้อที่ถูกถอดออกจากบทแล้วไม่นับ) */
+const drillMarks = (drills: M1DrillResult[]) => drills.flatMap((r) => {
+  const lesson = LESSONS.find((l) => l.id === r.lessonId);
+  return lesson ? itemsOf(lesson).filter((d) => d.id in r.marks).map((d) => ({ lesson, item: d, topic: drillTopic(lesson, d.id), correct: r.marks[d.id] })) : [];
+});
+
+function overall(results: M1Result[], drills: M1DrillResult[]) {
   const last = latest(results);
-  return Object.fromEntries(M1_SUBJECTS.map((s) => [s, analyzeM1(marksOf(last.filter((r) => M1_EXAMS.find((e) => e.id === r.examId)?.subject === s)))])) as Record<M1Subject, ReturnType<typeof analyzeM1>>;
+  const practice = drillMarks(drills);
+  return Object.fromEntries(M1_SUBJECTS.map((s) => [s, analyzeM1([...marksOf(last.filter((r) => M1_EXAMS.find((e) => e.id === r.examId)?.subject === s)), ...practice.filter((m) => m.lesson.subject === s)])])) as Record<M1Subject, ReturnType<typeof analyzeM1>>;
 }
 
 route("GET", "play/m1", STUDENT, async (ctx) => {
   const student = studentOf(ctx);
-  const [results, open] = await Promise.all([ctx.store.list<M1Result>("m1_results", { studentId: student.id }), openIds(ctx.store)]);
+  const [results, drills, open] = await Promise.all([ctx.store.list<M1Result>("m1_results", { studentId: student.id }), ctx.store.list<M1DrillResult>("m1_drills", { studentId: student.id }), openIds(ctx.store)]);
   const last = new Map(latest(results).map((r) => [r.examId, r]));
   return {
     exams: M1_EXAMS.filter((e) => open.has(e.id)).map((e) => {
       const r = last.get(e.id);
       return { ...meta(e), topics: topicCounts(e), last: r ? { correct: r.correct, total: r.total, finishedAt: r.finishedAt } : null };
     }),
-    overall: overall(results),
+    overall: overall(results, drills),
+    drilled: Object.fromEntries(M1_SUBJECTS.map((s) => [s, drillMarks(drills).filter((m) => m.lesson.subject === s).length])),
   };
+});
+
+route("GET", "play/m1-drill", STUDENT, async (ctx) => {
+  const drills = await ctx.store.list<M1DrillResult>("m1_drills", { studentId: studentOf(ctx).id });
+  return { marks: Object.assign({}, ...drills.map((d) => d.marks)) };
+});
+
+// บันทึกทีละข้อที่ตอบ เด็กเลิกกลางบทก็ยังได้ผลวิเคราะห์
+route("POST", "play/m1-drill/:id", STUDENT, async (ctx) => {
+  const student = studentOf(ctx);
+  rateLimit(ctx.req, `m1-drill:${student.id}`, 200, 10 * 60_000);
+  const lesson = LESSONS.find((l) => l.id === ctx.params.id);
+  const item = lesson && itemsOf(lesson).find((d) => d.id === ctx.body.item);
+  if (!lesson || !item) throw new HttpError(404, "ไม่พบข้อนี้");
+  const picked = ctx.body.picked;
+  if (typeof picked !== "number" || !item.choices[picked]) throw new HttpError(400, "คำตอบไม่ถูกต้อง");
+  const correct = picked === item.answer;
+  const id = `${student.id}_${lesson.id}`;
+  await ctx.store.update<M1DrillResult>("m1_drills", id, (cur) => ({ id, studentId: student.id, lessonId: lesson.id, marks: { ...cur?.marks, [item.id]: correct }, updatedAt: nowIso() }));
+  return { correct };
 });
 
 route("GET", "play/m1/:id", STUDENT, async (ctx) => {
@@ -103,21 +132,27 @@ route("GET", "m1/seen", [...STUDENT, ...STAFF], async () => {
 });
 
 route("GET", "admin/m1", STAFF, async ({ store }) => {
-  const [results, students, open] = await Promise.all([store.list<M1Result>("m1_results"), store.list<Student>("students"), openIds(store)]);
+  const [results, drills, students, open] = await Promise.all([store.list<M1Result>("m1_results"), store.list<M1DrillResult>("m1_drills"), store.list<Student>("students"), openIds(store)]);
   const byStudent = new Map<string, M1Result[]>();
   for (const r of results) byStudent.set(r.studentId, [...(byStudent.get(r.studentId) ?? []), r]);
   return {
     exams: M1_EXAMS.map((e) => ({ ...meta(e), solution: e.solution ?? null, draft: e.draft ?? null, published: open.has(e.id) })),
-    rows: students.filter((s) => byStudent.has(s.id)).map((s) => {
-      const mine = byStudent.get(s.id)!.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+    rows: students.filter((s) => byStudent.has(s.id) || drills.some((d) => d.studentId === s.id)).map((s) => {
+      const mine = (byStudent.get(s.id) ?? []).sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+      const practice = drills.filter((d) => d.studentId === s.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       return {
-        id: s.id, code: s.code, nickname: s.nickname, grade: s.grade, overall: overall(mine),
+        id: s.id, code: s.code, nickname: s.nickname, grade: s.grade, overall: overall(mine, practice),
+        lastAt: [mine[0]?.finishedAt ?? "", practice[0]?.updatedAt ?? ""].sort()[1],
+        drills: practice.map((p) => {
+          const marks = drillMarks([p]);
+          return { id: p.id, title: LESSONS.find((l) => l.id === p.lessonId)?.title ?? p.lessonId, correct: marks.filter((m) => m.correct).length, total: marks.length, at: p.updatedAt, wrong: marks.filter((m) => !m.correct).map((m) => m.item.q) };
+        }),
         results: mine.map((r) => ({
           id: r.id, title: M1_EXAMS.find((e) => e.id === r.examId)?.title ?? r.examId, correct: r.correct, total: r.total, finishedAt: r.finishedAt,
           wrong: (M1_EXAMS.find((e) => e.id === r.examId)?.items ?? []).flatMap((q, i) => (r.answers[i] === q.answer ? [] : [{ no: q.no ?? i + 1, picked: r.answers[i], answer: q.answer, topic: q.topic }])),
         })),
       };
-    }).sort((a, b) => b.results[0].finishedAt.localeCompare(a.results[0].finishedAt)),
+    }).sort((a, b) => b.lastAt.localeCompare(a.lastAt)),
   };
 });
 
