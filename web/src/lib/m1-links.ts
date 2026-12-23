@@ -7,9 +7,9 @@ const fut = (id: string) => `https://www.findustutor.com/_files/ugd/0913da_${id}
 
 /** key = ในไฟล์มีเฉลยหรือรอยคำตอบ */
 export const M1_LINKS: { title: string; subjects: M1Subject[]; url: string; key?: true }[] = [
-  { title: "สวนกุหลาบ ปี 2570 (รวม 5 วิชา)", subjects: ["math", "science", "english", "thai"], url: fut("bc3b99f851ba4cd8a45069e2dcb4b774") },
+  { title: "สวนกุหลาบ ปี 2570 (รวม 5 วิชา · สังคมข้อ 78–109)", subjects: ["math", "science", "english", "thai", "social"], url: fut("bc3b99f851ba4cd8a45069e2dcb4b774") },
   { title: "สวนกุหลาบ ปี 2569 ห้อง GATE", subjects: ["math", "science", "english", "thai"], url: fut("1486ac503ad5473e8d8c75ab4d3bc567") },
-  { title: "สามเสน ปี 2570 ห้องปกติ (รวม 5 วิชา)", subjects: ["math", "science", "english", "thai"], url: fut("9c4220ed37e14b838bcfdf31f6380adc") },
+  { title: "สามเสน ปี 2570 ห้องปกติ (รวม 5 วิชา · สังคมข้อ 71–95)", subjects: ["math", "science", "english", "thai", "social"], url: fut("9c4220ed37e14b838bcfdf31f6380adc") },
   { title: "สตรีวิทยา ปี 2570 ห้องปกติ", subjects: ["math", "science", "english", "thai"], url: fut("0a53f226a6844247af87aeec690dbea8") },
   { title: "สตรีวิทยา ปี 2570 ห้องพิเศษ", subjects: ["math", "science", "english"], url: fut("e5545776b65040389d043fd828e44390") },
   { title: "บดินทรเดชา ปี 2569 ห้องปกติ", subjects: ["math", "science", "english", "thai"], url: fut("750ed0a129bd424a9a56f09bffeb99a3") },

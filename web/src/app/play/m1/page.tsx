@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { type M1ReviewItem, ReviewList, StatBars } from "@/components/M1";
 import { ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
-import { SUBJECT_TH } from "@/lib/grade";
-import { M1_EMOJI, M1_SUBJECTS, type M1Stat, type M1Subject } from "@/lib/m1";
+import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, type M1Stat, type M1Subject } from "@/lib/m1";
 import { M1_LINKS } from "@/lib/m1-links";
 
 interface Exam {
@@ -75,9 +74,9 @@ export default function M1Page() {
 
       {!paper && (
         <>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="เลือกวิชา">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="เลือกวิชา">
             {M1_SUBJECTS.map((s) => (
-              <button key={s} aria-pressed={subject === s} onClick={() => setSubject(s)} className={BIG + " border-2 " + (subject === s ? "border-sky-700 bg-sky-50 text-sky-900" : "border-gray-100 bg-white")}>{M1_EMOJI[s]} {SUBJECT_TH[s]}</button>
+              <button key={s} aria-pressed={subject === s} onClick={() => setSubject(s)} className={BIG + " border-2 " + (subject === s ? "border-sky-700 bg-sky-50 text-sky-900" : "border-gray-100 bg-white")}>{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</button>
             ))}
           </div>
           <Link href="/play/m1/sheet" className={BIG + " flex items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป อ่านก่อนสอบ</Link>
@@ -107,7 +106,7 @@ export default function M1Page() {
           </details>
           {!!stats.length && (
             <section className={CARD}>
-              <h2 className="mb-3 text-xl font-bold">📊 จุดแข็ง-จุดที่ควรทบทวน ({SUBJECT_TH[subject]})</h2>
+              <h2 className="mb-3 text-xl font-bold">📊 จุดแข็ง-จุดที่ควรทบทวน ({M1_SUBJECT_TH[subject]})</h2>
               <StatBars stats={stats} sheet />
               <p className="mt-3 text-sm text-gray-600">รวมผลรอบล่าสุดของทุกชุดที่ทำ ยิ่งทำหลายชุดยิ่งแม่น</p>
             </section>

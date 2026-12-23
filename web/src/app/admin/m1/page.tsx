@@ -5,8 +5,8 @@ import { useState } from "react";
 import { answerText, type M1ReviewItem, ReviewList, StatBars } from "@/components/M1";
 import { Badge, Button, Card, ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
-import { gradeLabel, SUBJECT_TH } from "@/lib/grade";
-import { M1_SUBJECTS, M1_TOPICS, type M1Stat, type M1Subject, type M1TopicKey } from "@/lib/m1";
+import { gradeLabel } from "@/lib/grade";
+import { M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1Stat, type M1Subject, type M1TopicKey } from "@/lib/m1";
 import type { Grade } from "@/lib/types";
 
 interface Data {
@@ -78,7 +78,7 @@ export default function AdminM1Page() {
               </span>
             </summary>
             <div className="mt-4 grid gap-6 md:grid-cols-2">
-              {M1_SUBJECTS.filter((s) => r.overall[s].length).map((s) => <section key={s}><h3 className="mb-2 font-bold">{SUBJECT_TH[s]}</h3><StatBars stats={r.overall[s]} /></section>)}
+              {M1_SUBJECTS.filter((s) => r.overall[s].length).map((s) => <section key={s}><h3 className="mb-2 font-bold">{M1_SUBJECT_TH[s]}</h3><StatBars stats={r.overall[s]} /></section>)}
             </div>
             <h3 className="mt-4 font-bold">ประวัติ</h3>
             <ul className="mt-1 grid gap-2 text-sm">

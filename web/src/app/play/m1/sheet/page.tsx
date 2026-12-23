@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { ErrorText } from "@/components/ui";
 import { useLoad } from "@/lib/client/api";
-import { SUBJECT_TH } from "@/lib/grade";
-import { M1_EMOJI, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
+import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
 
 const TIPS = [
   "ดูทั้งฉบับก่อน 1 นาที ทำข้อที่ถนัดก่อน ข้อยากทำเครื่องหมายแล้วข้ามไป",
@@ -22,7 +21,7 @@ export default function M1SheetPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={() => history.back()} className="min-h-16 rounded-2xl bg-gray-100 px-5 text-lg font-bold">← กลับ</button>
         <button onClick={() => window.print()} className="min-h-16 rounded-2xl bg-amber-300 px-5 text-lg font-bold">🖨️ พิมพ์</button>
-        {M1_SUBJECTS.map((s) => <Link key={s} href={`#${s}`} className="flex min-h-16 items-center rounded-2xl bg-sky-50 px-4 font-bold text-sky-900">{M1_EMOJI[s]} {SUBJECT_TH[s]}</Link>)}
+        {M1_SUBJECTS.map((s) => <Link key={s} href={`#${s}`} className="flex min-h-16 items-center rounded-2xl bg-sky-50 px-4 font-bold text-sky-900">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</Link>)}
       </div>
       <ErrorText>{error}</ErrorText>
       <h1 className="text-3xl font-bold">ชีทสรุป เตรียมสอบเข้า ม.1</h1>
@@ -33,7 +32,7 @@ export default function M1SheetPage() {
       </section>
       {M1_SUBJECTS.map((s) => (
         <section key={s} id={s} className={"mt-8 " + (s === "math" ? "" : "break-before-page")}>
-          <h2 className="border-b-4 border-amber-300 pb-1 text-2xl font-bold">{M1_EMOJI[s]} {SUBJECT_TH[s]}</h2>
+          <h2 className="border-b-4 border-amber-300 pb-1 text-2xl font-bold">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</h2>
           {topicsOf(s).map((key) => {
             const t = M1_TOPICS[key];
             const n = data?.seen[key];
