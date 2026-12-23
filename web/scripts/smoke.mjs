@@ -767,6 +767,7 @@ await kid.call(mock, { answers: m1Key });
 check("ม.1: ภาพรวมใช้รอบล่าสุดของชุดเดิม", (await kid.call("play/m1")).data.overall.math.every((s) => s.correct === s.total));
 r = await teacher.call("admin/m1");
 check("ม.1: ครูเห็นผลทุกรอบ", r.data.rows.length === 1 && r.data.rows[0].results.length === 2 && r.data.rows[0].results[1].wrong.length === 2);
+check("ม.1: รายการชุดบอกจำนวนข้อต่อหัวข้อ", (await kid.call("play/m1")).data.exams.every((e) => Object.values(e.topics).reduce((a, b) => a + b, 0) === e.count));
 const social = "play/m1/mock-social-1";
 check("ม.1: สังคมปิดไว้จนครูเปิด", (await kid.call(social)).status === 403);
 await teacher.call("admin/m1/mock-social-1", { published: true });

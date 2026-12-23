@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { type M1ReviewItem, ReviewList, StatBars } from "@/components/M1";
+import { type M1ReviewItem, ReviewList } from "@/components/M1";
+import { BIG, Dots, Ring, Segmented, TopicFocus, TopicTiles } from "@/components/M1Kit";
 import { canEmbed, M1Pdf } from "@/components/M1Pdf";
 import { ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
-import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, type M1Stat, type M1Subject } from "@/lib/m1";
+import { M1_EMOJI, M1_SUBJECT_SHORT, M1_SUBJECT_TH, M1_SUBJECTS, type M1Stat, type M1Subject, type M1TopicKey, topicsOf } from "@/lib/m1";
 import { M1_LINKS } from "@/lib/m1-links";
 
 interface Exam {
@@ -33,12 +34,12 @@ interface Outcome {
   solution: string | null;
 }
 
-const CARD = "rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5";
-const BIG = "min-h-16 rounded-2xl px-5 text-lg font-bold active:scale-95 disabled:opacity-40 focus-visible:outline-4 focus-visible:outline-sky-600";
+const CARD = "m1-glass rounded-3xl p-4";
 
 export default function M1Page() {
-  const home = useLoad<{ exams: Exam[]; overall: Record<M1Subject, M1Stat[]> }>("play/m1");
+  const home = useLoad<{ exams: (Exam & { topics: Partial<Record<M1TopicKey, number>> })[]; overall: Record<M1Subject, M1Stat[]> }>("play/m1");
   const [subject, setSubject] = useState<M1Subject>("math");
+  const [topic, setTopic] = useState<M1TopicKey | null>(null);
   const [paper, setPaper] = useState<Paper | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [reading, setReading] = useState<(typeof M1_LINKS)[number] | null>(null);
@@ -65,95 +66,129 @@ export default function M1Page() {
     window.scrollTo(0, 0);
   }
 
-  const exams = home.data?.exams.filter((e) => e.subject === subject) ?? [];
+  const all = home.data?.exams.filter((e) => e.subject === subject) ?? [];
+  const exams = topic ? all.filter((e) => e.topics[topic]).sort((a, b) => b.topics[topic]! - a.topics[topic]!) : all;
   const links = M1_LINKS.filter((l) => l.subjects.includes(subject));
   const stats = home.data?.overall[subject] ?? [];
-  const weak = stats.filter((s) => s.level === "weak").length;
+  const right = stats.reduce((n, s) => n + s.correct, 0);
+  const total = stats.reduce((n, s) => n + s.total, 0);
   const wide = Boolean(reading || (paper?.exam.pdf && !outcome && canEmbed(paper.exam.pdf)));
   return (
-    <main className={"mx-auto grid w-full content-start gap-4 bg-amber-50/60 p-4 pb-24 " + (wide ? "max-w-7xl" : "max-w-3xl")}>
-      <header className="flex items-center gap-3">
-        {/* ใช้ <a> เพราะต้องโหลดหน้าใหม่ให้ได้ CSP ของหน้านั้น (next.config.ts) */}
-        {paper || reading ? <button onClick={back} className={BIG + " shrink-0 bg-white"}>← กลับ</button> : <a href="/play" className={BIG + " flex shrink-0 items-center bg-white"}>← กลับ</a>}
-        <h1 className="text-2xl font-bold">🎯 {paper?.exam.title ?? reading?.title ?? "เตรียมสอบเข้า ม.1"}</h1>
-      </header>
-      <ErrorText>{home.error || error}</ErrorText>
+    <div className="m1-bg flex-1">
+      <main className={"mx-auto grid w-full content-start gap-4 p-4 pb-24 " + (wide ? "max-w-7xl" : "max-w-4xl")}>
+        <header className="flex items-center gap-3">
+          {/* ใช้ <a> เพราะต้องโหลดหน้าใหม่ให้ได้ CSP ของหน้านั้น (next.config.ts) */}
+          {paper || reading ? <button onClick={back} className={BIG + " m1-glass shrink-0"}>← กลับ</button> : <a href="/play" className={BIG + " m1-glass flex shrink-0 items-center"}>← กลับ</a>}
+          <h1 className="text-2xl font-bold">{paper?.exam.title ?? reading?.title ?? "🎯 เตรียมสอบเข้า ม.1"}</h1>
+        </header>
+        <ErrorText>{home.error || error}</ErrorText>
 
-      {reading && (
-        <>
-          <p>ระบบยังตรวจคะแนนชุดนี้ให้ไม่ได้ ทำลงกระดาษแล้วให้ครูช่วยตรวจ{reading.key && <b className="text-red-800"> · ในไฟล์มีเฉลยหรือรอยคำตอบ อย่าเพิ่งเลื่อนไปดูนะ</b>}</p>
-          <div className="h-[80dvh]"><M1Pdf url={reading.url} /></div>
-          <FullScreen url={reading.url} />
-        </>
-      )}
+        {reading && (
+          <>
+            <p>ระบบยังตรวจคะแนนชุดนี้ให้ไม่ได้ ทำลงกระดาษแล้วให้ครูช่วยตรวจ{reading.key && <b className="text-red-800"> · ในไฟล์มีเฉลยหรือรอยคำตอบ อย่าเพิ่งเลื่อนไปดูนะ</b>}</p>
+            <div className="h-[calc(80*var(--dvh))]"><M1Pdf url={reading.url} /></div>
+            <FullScreen url={reading.url} />
+          </>
+        )}
 
-      {!paper && !reading && (
-        <>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="เลือกวิชา">
-            {M1_SUBJECTS.map((s) => (
-              <button key={s} aria-pressed={subject === s} onClick={() => setSubject(s)} className={BIG + " border-2 " + (subject === s ? "border-sky-700 bg-sky-50 text-sky-900" : "border-gray-100 bg-white")}>{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</button>
-            ))}
-          </div>
-          <Link href="/play/m1/sheet" className={BIG + " flex items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป อ่านก่อนสอบ</Link>
-          {stats.length ? (
-            <details key={subject} className={CARD}>
-              <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📊 {weak ? `ควรทบทวน ${weak} หัวข้อ` : "จุดแข็ง-จุดที่ควรทบทวน"} ({M1_SUBJECT_TH[subject]})</summary>
-              <StatBars stats={stats} sheet />
-              <p className="mt-3 text-sm text-gray-600">รวมผลรอบล่าสุดของทุกชุดที่ทำ ยิ่งทำหลายชุดยิ่งแม่น</p>
-            </details>
-          ) : home.data && <p className={CARD}>📊 ทำข้อสอบวิชานี้สัก 1 ชุด แล้วตรงนี้จะบอกว่าควรทบทวนเรื่องไหน</p>}
-          <section className="grid gap-3" aria-label="ชุดข้อสอบ">
-            {home.data && !exams.length && <p className={CARD}>ครูกำลังเตรียมข้อสอบวิชานี้ให้</p>}
-            {exams.map((e) => (
-              <button key={e.id} disabled={busy} onClick={() => open(e.id)} className={CARD + " min-h-24 text-left active:scale-[.98] disabled:opacity-50"}>
-                <span className="block text-lg font-bold">{e.type === "mock" ? "✏️" : "📄"} {e.title}</span>
-                <span className="block text-sm text-gray-600">{e.count} ข้อ · {e.type === "mock" ? "ทำบนจอได้เลย มีเฉลยละเอียด" : "ข้อสอบจริง ดูโจทย์กับตอบได้ในหน้าเดียว"}</span>
-                <span className="mt-1 block text-sm font-bold text-sky-800">{e.last ? `ครั้งล่าสุด ${e.last.correct}/${e.last.total}` : "✨ ยังไม่เคยทำ"}</span>
-              </button>
-            ))}
-          </section>
-          <details className={CARD}>
-            <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📚 คลังข้อสอบ PDF เพิ่มเติม ({links.length})</summary>
-            <p className="text-gray-700">ไฟล์จากเว็บอื่น ระบบยังตรวจคะแนนให้ไม่ได้ ให้ครูช่วยตรวจ</p>
-            <ul className="mt-3 grid gap-2">
-              {links.map((l) => (
-                <li key={l.url}>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer" onClick={(ev) => { if (canEmbed(l.url)) { ev.preventDefault(); setReading(l); window.scrollTo(0, 0); } }} className="flex min-h-16 flex-col justify-center rounded-2xl bg-sky-50 px-4 py-2 text-sky-900 focus-visible:outline-4 focus-visible:outline-sky-600">
-                    <b>📄 {l.title}</b>
-                    <span className="text-sm">{l.key ? "มีเฉลยหรือรอยคำตอบในไฟล์" : "ไม่มีเฉลย"}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </>
-      )}
+        {!paper && !reading && (
+          <>
+            <Segmented label="เลือกวิชา" value={subject} onChange={(s) => { setSubject(s); setTopic(null); }} options={M1_SUBJECTS.map((s) => ({ value: s, label: <><span aria-hidden className="block text-xl">{M1_EMOJI[s]}</span>{M1_SUBJECT_SHORT[s]}</> }))} />
+            <div className="grid items-start gap-4 md:grid-cols-[15rem_1fr]">
+              <section className={CARD + " flex flex-wrap items-center justify-center gap-4 md:flex-col"} aria-label={`ภาพรวม${M1_SUBJECT_TH[subject]}`}>
+                <Ring value={right} total={total}><span className="block text-3xl font-bold text-sky-900">{total ? `${Math.round((right / total) * 100)}%` : "–"}</span><span className="text-sm text-gray-600">ตอบถูก</span></Ring>
+                <p className="text-center font-bold">{M1_SUBJECT_TH[subject]}<span className="block text-sm font-normal text-gray-600">ทำแล้ว {all.filter((e) => e.last).length}/{all.length} ชุด</span></p>
+                <Link href="/play/m1/sheet" className={BIG + " flex w-full items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป</Link>
+              </section>
+              <section className={CARD}>
+                <h2 className="text-xl font-bold">📊 {stats.some((s) => s.level === "weak") ? "จุดที่ควรทบทวน" : "หัวข้อที่ออกสอบ"}</h2>
+                <p className="mb-3 text-sm text-gray-600">แตะหัวข้อ แล้วดูสรุปกับชุดที่ฝึกเรื่องนั้น</p>
+                <TopicTiles topics={topicsOf(subject)} stats={stats} picked={topic} onPick={setTopic} />
+              </section>
+            </div>
+            {topic && <TopicFocus topic={topic} />}
+            <section className="grid gap-3" aria-label="ชุดข้อสอบ">
+              <div className="flex min-h-16 items-center justify-between gap-3">
+                <h2 className="text-xl font-bold">{topic ? `ชุดที่ฝึกเรื่องนี้ (${exams.length})` : `ชุดข้อสอบ (${exams.length})`}</h2>
+                {topic && <button type="button" onClick={() => setTopic(null)} className={BIG + " m1-glass shrink-0"}>ดูทั้งหมด</button>}
+              </div>
+              {home.data && !exams.length && <p className={CARD}>{all.length ? "ยังไม่มีชุดที่เปิดอยู่เรื่องนี้ อ่านชีทไปก่อนนะ" : "ครูกำลังเตรียมข้อสอบวิชานี้ให้"}</p>}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {exams.map((e) => (
+                  <button key={e.id} disabled={busy} onClick={() => open(e.id)} className="flex min-h-24 flex-col justify-between gap-2 rounded-3xl bg-white/80 p-4 text-left shadow-sm ring-1 ring-white m1-press disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-sky-600">
+                    <span className="text-lg font-bold leading-snug">{e.type === "mock" ? "✏️" : "📄"} {e.title}</span>
+                    <span className="text-sm text-gray-600">{e.count} ข้อ{topic && <b className="text-sky-800"> · เรื่องนี้ {e.topics[topic]} ข้อ</b>}{e.type === "mock" && " · มีเฉลยละเอียด"}</span>
+                    <span className="w-full text-sm font-bold text-sky-800">
+                      {e.last ? `ครั้งล่าสุด ${e.last.correct}/${e.last.total}` : "✨ ยังไม่เคยทำ"}
+                      <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-sky-900/10"><span className="m1-bar block h-full rounded-full bg-sky-600" style={{ width: `${e.last ? (e.last.correct / e.last.total) * 100 : 0}%` }} /></span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {!!links.length && (
+              <details className={CARD}>
+                <summary className="min-h-16 cursor-pointer py-4 text-xl font-bold">📚 คลังข้อสอบ PDF เพิ่มเติม ({links.length})</summary>
+                <p className="text-gray-700">ไฟล์จากเว็บอื่น ระบบยังตรวจคะแนนให้ไม่ได้ ให้ครูช่วยตรวจ</p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {links.map((l) => (
+                    <li key={l.url}>
+                      <a href={l.url} target="_blank" rel="noopener noreferrer" onClick={(ev) => { if (canEmbed(l.url)) { ev.preventDefault(); setReading(l); window.scrollTo(0, 0); } }} className="flex h-full min-h-16 flex-col justify-center rounded-2xl bg-white/80 px-4 py-2 text-sky-900 m1-press focus-visible:outline-4 focus-visible:outline-sky-600">
+                        <b>📄 {l.title}</b>
+                        <span className="text-sm">{l.key ? "มีเฉลยหรือรอยคำตอบในไฟล์" : "ไม่มีเฉลย"}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
 
-      {paper && !outcome && <Sheet key={paper.exam.id} paper={paper} onDone={(o) => { setOutcome(o); window.scrollTo(0, 0); }} />}
+        {paper && !outcome && <Sheet key={paper.exam.id} paper={paper} onDone={(o) => { setOutcome(o); window.scrollTo(0, 0); }} />}
+        {paper && outcome && <Result outcome={outcome} onBack={back} />}
+      </main>
+    </div>
+  );
+}
 
-      {paper && outcome && (
-        <>
-          <section className={CARD + " text-center"}>
-            <p className="text-lg">ได้คะแนน</p>
-            <p className="text-5xl font-bold text-sky-900">{outcome.correct}<span className="text-2xl">/{outcome.total}</span></p>
-          </section>
-          <section className={CARD}>
-            <h2 className="mb-3 text-xl font-bold">📊 ผลรายหัวข้อ</h2>
-            <StatBars stats={outcome.stats} sheet />
-          </section>
-          <h2 className="text-xl font-bold">เฉลยรายข้อ</h2>
-          {outcome.solution && <a href={outcome.solution} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดไฟล์เฉลย</a>}
-          <ReviewList items={outcome.items} />
-          <button onClick={back} className={BIG + " bg-amber-400 text-gray-950"}>เลือกชุดอื่น</button>
-        </>
-      )}
-    </main>
+// แตะหัวข้อหรือสลับ "เฉพาะข้อผิด" แล้วจุดรายข้อกับเฉลยด้านล่างกรองตามกัน
+function Result({ outcome, onBack }: { outcome: Outcome; onBack: () => void }) {
+  const [topic, setTopic] = useState<M1TopicKey | null>(null);
+  const [show, setShow] = useState<"all" | "wrong">("all");
+  const items = outcome.items.map((q, i) => ({ ...q, no: q.no ?? i + 1 }));
+  const visible = (q: M1ReviewItem) => (!topic || q.topic === topic) && (show === "all" || !q.correct);
+  const shown = items.filter(visible);
+  return (
+    <>
+      <div className="grid items-start gap-4 md:grid-cols-[15rem_1fr]">
+        <section className={CARD + " grid justify-items-center gap-4"} aria-label="คะแนน">
+          <p className="text-lg font-bold">ได้คะแนน</p>
+          <Ring value={outcome.correct} total={outcome.total}><span className="text-4xl font-bold text-sky-900">{outcome.correct}</span><span className="text-lg text-gray-600">/{outcome.total}</span></Ring>
+          <Dots label={`ถูก ${outcome.correct} ข้อ ผิด ${outcome.total - outcome.correct} ข้อ`} colors={items.map((q) => (q.correct ? "bg-green-600" : "bg-red-500") + (visible(q) ? "" : " opacity-20"))} />
+          <p className="text-sm text-gray-600"><span className="text-green-700">■</span> ถูก · <span className="text-red-600">■</span> ผิด</p>
+        </section>
+        <section className={CARD}>
+          <h2 className="text-xl font-bold">📊 ผลรายหัวข้อ</h2>
+          <p className="mb-3 text-sm text-gray-600">แตะหัวข้อ แล้วดูเฉลยเฉพาะเรื่องนั้น</p>
+          <TopicTiles topics={[]} stats={outcome.stats} picked={topic} onPick={setTopic} />
+        </section>
+      </div>
+      {topic && <TopicFocus topic={topic} />}
+      {outcome.solution && <a href={outcome.solution} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดไฟล์เฉลย</a>}
+      <h2 className="text-xl font-bold">เฉลยรายข้อ ({shown.length})</h2>
+      <Segmented label="เลือกเฉลยที่จะดู" value={show} onChange={setShow} options={[{ value: "all", label: "ทั้งหมด" }, { value: "wrong", label: "เฉพาะข้อผิด" }]} />
+      {shown.length ? <ReviewList items={shown} /> : <p className={CARD + " text-lg"}>🎉 ไม่มีข้อผิดตรงนี้เลย</p>}
+      <button onClick={onBack} className={BIG + " bg-amber-400 text-gray-950"}>เลือกชุดอื่น</button>
+    </>
   );
 }
 
 function FullScreen({ url }: { url: string }) {
   return <a href={url} target="_blank" rel="noopener noreferrer" className={BIG + " flex items-center justify-center bg-sky-700 text-white"}>📄 เปิดเต็มจอ (แท็บใหม่)</a>;
 }
+
+const blank = (a: string) => !a || a.includes("-");
 
 function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }) {
   // เก็บคำตอบค้างไว้ในเครื่อง แยกตามเด็ก (แท็บเล็ตใช้ร่วมกัน) กันหน้าเว็บปิดกลางคัน
@@ -168,7 +203,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
-  const left = answers.filter((a) => !a || a.includes("-")).length;
+  const left = answers.filter(blank).length;
 
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(answers)); } catch { /* ไม่จำก็ทำต่อได้ */ }
@@ -193,13 +228,13 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
 
   const pdf = paper.exam.pdf;
   const embed = Boolean(pdf && canEmbed(pdf));
-  const option = (on: boolean) => "min-h-16 rounded-2xl border-2 px-4 py-2 text-left text-lg active:scale-[.98] focus-visible:outline-4 focus-visible:outline-sky-600 " + (on ? "border-sky-700 bg-sky-100 font-bold text-sky-950" : "border-gray-200 bg-white");
+  const option = (on: boolean) => "min-h-16 rounded-2xl border-2 px-4 py-2 text-left text-lg m1-press focus-visible:outline-4 focus-visible:outline-sky-600 " + (on ? "border-sky-700 bg-sky-700 font-bold text-white shadow-lg" : "border-gray-200 bg-white");
   return (
     <div className={embed ? "grid items-start gap-4 lg:grid-cols-[3fr_2fr]" : "grid gap-4"}>
       {/* จอกว้าง = โจทย์ซ้าย คำตอบขวา · จอตั้ง = โจทย์ค้างอยู่ครึ่งบน เลื่อนตอบด้านล่าง */}
-      {pdf && embed && <div className="sticky top-0 z-10 h-[52dvh] min-w-0 bg-amber-50 py-2 lg:h-dvh"><M1Pdf url={pdf} pages={paper.exam.pages} /></div>}
+      {pdf && embed && <div className="sticky top-0 z-10 h-[calc(48*var(--dvh))] min-w-0 rounded-b-3xl bg-[#f5f7fd] py-2 shadow-lg lg:h-[calc(100*var(--dvh))] lg:bg-transparent lg:shadow-none"><M1Pdf url={pdf} pages={paper.exam.pages} /></div>}
       {/* pr = เว้นที่ให้ปุ่มขยายตัวอักษรที่ลอยอยู่ขอบขวา */}
-      <div className={"grid min-w-0 gap-4 " + (embed ? "lg:pr-16" : "")}>
+      <div className={"grid min-w-0 gap-4 " + (embed ? "pr-14 lg:pr-16" : "")}>
       {pdf && (
         <section className={CARD}>
           <FullScreen url={pdf} />
@@ -209,7 +244,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
       )}
       <ol className="grid gap-4">
         {paper.items.map((q, i) => (
-          <li key={i} className={CARD}>
+          <li key={i} id={`q-${i}`} className="scroll-mb-44 rounded-3xl bg-white/85 p-4 shadow-sm ring-1 ring-white">
             <fieldset>
               <legend className="font-bold text-sky-900">ข้อ {q.no ?? i + 1}</legend>
               {q.passage && <p className="my-2 whitespace-pre-line rounded-2xl bg-amber-50 p-3 text-lg">{q.passage}</p>}
@@ -239,9 +274,16 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
           </li>
         ))}
       </ol>
+      {/* แถบล่างค้างไว้: จุด = ข้อ ติดสีตามที่ตอบ */}
+      <div className="m1-glass sticky bottom-2 z-10 grid gap-2 rounded-3xl p-3">
       <ErrorText>{error}</ErrorText>
-      {asking && <p role="alert" className="rounded-2xl bg-amber-100 p-4 text-lg font-bold">ยังเหลืออีก {left} ข้อที่ยังไม่ได้ตอบ กดอีกครั้งถ้าจะส่งเลย</p>}
+      {asking && <p role="alert" className="rounded-2xl bg-amber-100 p-3 font-bold">ยังเหลืออีก {left} ข้อที่ยังไม่ได้ตอบ กดอีกครั้งถ้าจะส่งเลย</p>}
+      <Dots label={`ตอบแล้ว ${answers.length - left} จาก ${answers.length} ข้อ`} colors={answers.map((a) => (blank(a) ? "bg-sky-900/15" : "bg-sky-600"))} />
+      <div className="grid grid-cols-2 gap-2">
+      <button type="button" disabled={!left} onClick={() => document.getElementById(`q-${answers.findIndex(blank)}`)?.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} className={BIG + " bg-sky-100 text-sky-900"}>ข้อที่ว่าง</button>
       <button disabled={busy} onClick={submit} className={BIG + " bg-green-700 text-white"}>{asking ? "ส่งเลย" : "ส่งคำตอบ"} ({paper.items.length - left}/{paper.items.length})</button>
+      </div>
+      </div>
       </div>
     </div>
   );

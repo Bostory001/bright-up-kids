@@ -9,7 +9,7 @@ const DRIVE = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\//;
 const DRAWABLE = "https://www.findustutor.com/";
 export const canEmbed = (url: string) => DRIVE.test(url) || url.startsWith(DRAWABLE);
 
-const BTN = "min-h-12 min-w-12 rounded-2xl bg-white px-3 text-lg font-bold shadow-sm ring-1 ring-black/10 active:scale-95 disabled:opacity-40 focus-visible:outline-4 focus-visible:outline-sky-600";
+const BTN = "min-h-16 min-w-16 rounded-2xl bg-white px-3 text-lg font-bold shadow-sm ring-1 ring-black/10 active:scale-95 disabled:opacity-40 focus-visible:outline-4 focus-visible:outline-sky-600";
 
 export function M1Pdf({ url, pages }: { url: string; pages?: [number, number] | null }) {
   const drive = url.match(DRIVE)?.[0];
@@ -60,8 +60,9 @@ function Pages({ url, pages }: { url: string; pages?: [number, number] | null })
       const el = canvas.current;
       if (gone || !el) return;
       const css = width * zoom;
-      // ไม่เกิน 2 เท่า กันแท็บเล็ตแรมน้อยค้าง
-      const viewport = p.getViewport({ scale: (css / p.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2) });
+      // หน้าเด็กถูกซูมด้วย CSS (play/layout.tsx) ต้องคูณเข้าไปด้วยไม่งั้นตัวหนังสือเบลอ · ไม่เกิน 2.5 เท่า กันแท็บเล็ตแรมน้อยค้าง
+      const shown = (box.current?.getBoundingClientRect().width ?? 0) / (box.current?.offsetWidth || 1) || 1;
+      const viewport = p.getViewport({ scale: (css / p.getViewport({ scale: 1 }).width) * Math.min((window.devicePixelRatio || 1) * shown, 2.5) });
       el.width = viewport.width;
       el.height = viewport.height;
       el.style.width = `${css}px`;

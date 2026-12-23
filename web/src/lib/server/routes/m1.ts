@@ -25,6 +25,13 @@ async function openIds(store: Store): Promise<Set<string>> {
 
 const meta = (e: M1Exam) => ({ id: e.id, subject: e.subject, type: e.type, title: e.title, note: e.note ?? null, pdf: e.pdf ?? null, pages: M1_PAGES[e.id] ?? null, count: e.items.length });
 
+/** จำนวนข้อต่อหัวข้อทั้งชุด (ไม่บอกว่าข้อไหน) ใช้แนะนำชุดที่ฝึกจุดอ่อน */
+const topicCounts = (e: M1Exam) => {
+  const n: Partial<Record<M1TopicKey, number>> = {};
+  for (const q of e.items) n[q.topic] = (n[q.topic] ?? 0) + 1;
+  return n;
+};
+
 /** รายข้อพร้อมเฉลย — ส่งให้เด็กได้เฉพาะหลังส่งคำตอบแล้ว */
 const review = (e: M1Exam, answers: (string | null)[]) =>
   e.items.map((q, i) => ({ ...q, picked: answers[i] ?? null, correct: answers[i] === q.answer }));
@@ -56,7 +63,7 @@ route("GET", "play/m1", STUDENT, async (ctx) => {
   return {
     exams: M1_EXAMS.filter((e) => open.has(e.id)).map((e) => {
       const r = last.get(e.id);
-      return { ...meta(e), last: r ? { correct: r.correct, total: r.total, finishedAt: r.finishedAt } : null };
+      return { ...meta(e), topics: topicCounts(e), last: r ? { correct: r.correct, total: r.total, finishedAt: r.finishedAt } : null };
     }),
     overall: overall(results),
   };

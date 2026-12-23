@@ -27,8 +27,8 @@ export default function PlayLayout({ children }: { children: React.ReactNode }) 
   };
   const button = "h-16 w-16 rounded-full border border-amber-300 bg-white/90 text-xl font-bold text-amber-700 shadow disabled:opacity-40";
   return (
-    <div className="min-h-dvh md:[zoom:1.15] lg:[zoom:1.3] xl:[zoom:1.45]">
-      <div className="flex min-h-dvh flex-col" style={{ zoom }}>{children}</div>
+    <div className="min-h-dvh [--screen-zoom:1] md:[--screen-zoom:1.15] lg:[--screen-zoom:1.3] xl:[--screen-zoom:1.45] [zoom:var(--screen-zoom)]">
+      <div className="flex min-h-dvh flex-col" style={{ zoom, "--dvh": `calc(1dvh / var(--screen-zoom) / ${zoom})` } as React.CSSProperties}>{children}</div>
       <div className="fixed right-1 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2 print:hidden">
         <button type="button" className={button} aria-label="ขยายหน้าจอ" disabled={zoom === STEPS.at(-1)} onClick={() => step(1)}>A+</button>
         <button type="button" className={button} aria-label="ย่อหน้าจอ" disabled={zoom === STEPS[0]} onClick={() => step(-1)}>A−</button>

@@ -7,6 +7,7 @@ import type { Subject } from "./types";
 export type M1Subject = Extract<Subject, "math" | "science" | "english" | "thai"> | "social";
 export const M1_SUBJECTS: readonly M1Subject[] = ["math", "science", "english", "thai", "social"];
 export const M1_SUBJECT_TH: Record<M1Subject, string> = { math: "คณิตศาสตร์", science: "วิทยาศาสตร์", english: "ภาษาอังกฤษ", thai: "ภาษาไทย", social: "สังคมศึกษา" };
+export const M1_SUBJECT_SHORT: Record<M1Subject, string> = { math: "คณิต", science: "วิทย์", english: "อังกฤษ", thai: "ไทย", social: "สังคม" };
 export const M1_EMOJI: Record<M1Subject, string> = { math: "🔢", science: "🔬", english: "🔤", thai: "📖", social: "🌏" };
 
 export interface M1Topic {
