@@ -17,7 +17,7 @@ const examOf = (id: string): M1Exam => {
 };
 
 // ข้อสอบจำลองเป็นโจทย์ใหม่ ต้องให้ครูตรวจก่อนจึงเปิด
-const openByDefault = (e: M1Exam) => e.type !== "mock";
+const openByDefault = (e: M1Exam) => e.type !== "mock" && !e.draft;
 async function openIds(store: Store): Promise<Set<string>> {
   const settings = new Map((await store.list<M1ExamSetting>("m1_exam_settings")).map((s) => [s.id, s.published]));
   return new Set(M1_EXAMS.filter((e) => settings.get(e.id) ?? openByDefault(e)).map((e) => e.id));
@@ -100,7 +100,7 @@ route("GET", "admin/m1", STAFF, async ({ store }) => {
   const byStudent = new Map<string, M1Result[]>();
   for (const r of results) byStudent.set(r.studentId, [...(byStudent.get(r.studentId) ?? []), r]);
   return {
-    exams: M1_EXAMS.map((e) => ({ ...meta(e), solution: e.solution ?? null, published: open.has(e.id) })),
+    exams: M1_EXAMS.map((e) => ({ ...meta(e), solution: e.solution ?? null, draft: e.draft ?? null, published: open.has(e.id) })),
     rows: students.filter((s) => byStudent.has(s.id)).map((s) => {
       const mine = byStudent.get(s.id)!.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
       return {

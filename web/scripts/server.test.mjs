@@ -528,6 +528,7 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
       if (q.kind === "yn3") assert.equal(q.statements.length, 3, at);
     });
     if (e.type === "school") assert.ok(e.items.every((q, i) => q.no && (!i || q.no > e.items[i - 1].no)), `${e.id}: เลขข้อไม่เรียง`);
+    if (e.draft) assert.ok(e.items.every((q) => q.explain), `${e.id}: ชุดที่ AI เฉลยต้องมีวิธีคิดให้ครูตรวจ`);
     if (e.type !== "mock") continue;
     const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
