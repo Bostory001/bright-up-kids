@@ -5,8 +5,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { hasDoodle, M1Doodle } from "@/components/M1Doodle";
 import { ErrorText } from "@/components/ui";
+import { M1Scene } from "@/components/M1Scenes";
 import { useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
+import { LESSONS } from "@/lib/m1-lessons";
 
 const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
 // สีปากกาไฮไลต์ + สีกล่อง วนไปตามหัวข้อ
@@ -75,6 +77,20 @@ export default function M1SheetPage() {
               );
             })}
           </div>
+          {/* เนื้อหาบทตะลุยโจทย์: ใช้ภาพจังหวะสุดท้ายที่เปิดครบแล้ว */}
+          {LESSONS.filter((l) => l.subject === s).map((l, i) => {
+            const [pen, box] = PENS[(i + 1) % PENS.length];
+            return (
+              <article key={l.id} id={`lesson-${l.id}`} className="m1-box mb-4 scroll-mt-4 p-4" style={{ "--pen": pen, "--box": box } as CSSProperties}>
+                <h3 className="text-xl font-bold leading-relaxed"><span className="m1-pen">{l.emoji} จำเป็นภาพ: {l.title}</span></h3>
+                <ul className="mt-3 grid gap-2 leading-relaxed sm:grid-cols-2 print:grid-cols-2">{l.facts.map((f) => { const cut = f.indexOf(" "); return <li key={f} className="flex items-start gap-3 rounded-2xl bg-white p-2"><span aria-hidden className="text-3xl leading-tight">{f.slice(0, cut)}</span><span>{f.slice(cut + 1)}</span></li>; })}</ul>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 print:grid-cols-2">
+                  {l.drills.map((d) => <figure key={d.id} className="break-inside-avoid rounded-3xl bg-white p-3"><M1Scene id={d.id} step={3} alt={d.steps[3]} /><figcaption className="mt-2 text-center"><b className="m1-pen">{d.title}</b><span className="block">🧠 {d.trick}</span></figcaption></figure>)}
+                </div>
+                <p className="mt-4 text-center print:hidden"><Link href="/play/m1/drill" className="inline-flex min-h-16 items-center rounded-2xl bg-rose-200 px-5 text-lg font-bold">🎬 ไปตะลุยโจทย์</Link></p>
+              </article>
+            );
+          })}
         </section>
       ))}
     </main>

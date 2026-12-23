@@ -1,5 +1,6 @@
 "use client";
 
+import { M1Doodle } from "@/components/M1Doodle";
 import { M1Figure } from "@/components/M1Figure";
 import type { M1FigureKey } from "@/lib/m1-figures";
 import { Badge } from "@/components/ui";
@@ -69,6 +70,8 @@ export function ReviewList({ items, preview = false }: { items: M1ReviewItem[]; 
           {!preview && !q.correct && <p className="mt-2 text-red-800">คำตอบของเรา: {answerText(q, q.picked)}</p>}
           <p className="mt-2 font-bold text-green-800">เฉลย: {answerText(q, q.answer)}</p>
           {q.explain && <p className="mt-1 text-gray-700">💡 {q.explain}</p>}
+          {/* หัวข้อละภาพเดียว ที่ข้อผิดข้อแรก */}
+          {!preview && !q.correct && items.findIndex((x) => !x.correct && x.topic === q.topic) === i && <div className="mx-auto mt-3 max-w-xl rounded-2xl bg-amber-50 p-2"><p className="text-center font-bold">🖼️ ภาพช่วยจำเรื่องนี้</p><M1Doodle topic={q.topic} /></div>}
         </li>
       ))}
     </ol>

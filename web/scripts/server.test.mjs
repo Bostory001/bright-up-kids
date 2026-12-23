@@ -530,6 +530,7 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
     if (e.type === "school") assert.ok(e.items.every((q, i) => q.no && (!i || q.no > e.items[i - 1].no)), `${e.id}: เลขข้อไม่เรียง`);
     if (e.draft) assert.ok(e.items.every((q) => q.explain), `${e.id}: ชุดที่ AI เฉลยต้องมีวิธีคิดให้ครูตรวจ`);
     if (e.type !== "mock") continue;
+    if (["mock-math-2", "mock-thai-2", "mock-social-2"].includes(e.id)) assert.ok(e.items.every((q) => q.figure), `${e.id}: ต้องมีภาพทุกข้อ`);
     const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
   }
@@ -554,12 +555,16 @@ test("M1 grading: answers are normalised and one question never decides a level"
   assert.equal(stats[0].topic, "math-pattern");
 });
 
-const { DRILLS } = await import("../src/lib/m1-drill.ts");
+const { LESSONS, itemsOf } = await import("../src/lib/m1-lessons.ts");
 test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตัวเลือก ตัวเลือกไม่ซ้ำ และมี 4 จังหวะตรงกับภาพ", () => {
-  assert.equal(new Set(DRILLS.map((d) => d.id)).size, DRILLS.length);
-  for (const d of DRILLS) {
-    assert.equal(d.steps.length, 4, d.id);
-    for (const ask of [d, d.twin]) {
+  const all = LESSONS.flatMap(itemsOf);
+  assert.equal(new Set(all.map((d) => d.id)).size, all.length);
+  for (const l of LESSONS) assert.equal(itemsOf(l).length, l.subject === "math" ? 10 : 25, l.id);
+  for (const d of all) {
+    if (d.steps) assert.equal(d.steps.length, 4, d.id);
+    else assert.ok(d.why && d.pic.length >= 3 && new Set(d.pic.map((x) => x[1])).size === d.pic.length, d.id);
+    for (const ask of d.twin ? [d, d.twin] : [d]) {
+      assert.ok(ask.choices.length >= 3 && ask.choices.every(Boolean), d.id);
       assert.ok(ask.choices[ask.answer], d.id);
       assert.equal(new Set(ask.choices).size, ask.choices.length, d.id);
     }

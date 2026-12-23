@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { M1Doodle } from "@/components/M1Doodle";
 import { LEVEL } from "@/components/M1";
 import { M1_TOPICS, type M1Stat, type M1TopicKey } from "@/lib/m1";
 
@@ -67,6 +68,7 @@ export function TopicFocus({ topic }: { topic: M1TopicKey }) {
   return (
     <section key={topic} aria-live="polite" className="m1-glass buk-pop grid gap-3 rounded-3xl p-5">
       <h2 className="text-xl font-bold">📒 {t.name}</h2>
+      <div className="mx-auto w-full max-w-xl rounded-2xl bg-white p-2"><M1Doodle topic={topic} /></div>
       <ul className="list-disc pl-6">{t.points.slice(0, 2).map((p) => <li key={p}>{p}</li>)}</ul>
       <p className="text-red-800"><b>⚠️ ระวัง:</b> {t.trap}</p>
       <Link href={`/play/m1/sheet#${topic}`} className={BIG + " flex items-center justify-center bg-amber-300 text-gray-950"}>อ่านชีทเรื่องนี้</Link>

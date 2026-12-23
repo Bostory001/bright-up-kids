@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { M1_FIGURES, type M1FigureKey } from "@/lib/m1-figures";
+import { M1_FIGURES, M1_ROWS, type M1DrawnKey, type M1FigureKey } from "@/lib/m1-figures";
 
 // ภาพประกอบโจทย์ วาดเองทั้งหมด (viewBox กว้าง 400) · คำบรรยายภาพอยู่ใน lib/m1-figures.ts
 const T = ({ x, y, children, size = 16, fill = "#1f2937", anchor = "middle" }: { x: number; y: number; children: ReactNode; size?: number; fill?: string; anchor?: "start" | "middle" | "end" }) => <text x={x} y={y} fontSize={size} fontWeight="700" fill={fill} textAnchor={anchor}>{children}</text>;
@@ -9,7 +9,9 @@ const Tag = ({ x, y, e, name }: { x: number; y: number; e: string; name: string 
 const Bulb = ({ x, y, name }: { x: number; y: number; name: string }) => <g><circle cx={x} cy={y} r="17" fill="#fde047" stroke="#1f2937" strokeWidth="3" /><Line d={`M${x - 11} ${y - 11}L${x + 11} ${y + 11}M${x + 11} ${y - 11}L${x - 11} ${y + 11}`} w={2} /><T x={x} y={y - 24}>{name}</T></g>;
 const Cell = ({ x, y }: { x: number; y: number }) => <g><rect x={x - 12} y={y - 16} width="24" height="32" fill="#f0f9ff" /><Line d={`M${x - 7} ${y - 16}V${y + 16}`} /><Line d={`M${x + 7} ${y - 8}V${y + 8}`} w={6} /></g>;
 
-const ART: Record<M1FigureKey, [height: number, art: ReactNode]> = {
+const Bars = ({ data, max, unit }: { data: [string, number][]; max: number; unit: string }) => { const w = 320 / data.length; return <><Line d="M52 24V206H384" /><T x={52} y={16} size={13}>{unit}</T>{data.map(([n, v], i) => { const h = (v / max) * 160; return <g key={n}><rect x={60 + i * w + w * 0.15} y={206 - h} width={w * 0.7} height={h} rx="5" fill={["#fca5a5", "#fde68a", "#bbf7d0", "#bae6fd", "#ddd6fe"][i]} stroke="#1f2937" strokeWidth="2.5" /><T x={60 + i * w + w / 2} y={199 - h}>{v}</T><T x={60 + i * w + w / 2} y={230}>{n}</T></g>; })}</>; };
+
+const ART: Record<M1DrawnKey, [height: number, art: ReactNode]> = {
   "food-web": [250, <>
     <Arrow d="M80 128L106 74" /><Arrow d="M80 152L106 196" /><Arrow d="M184 54H210" /><Arrow d="M252 88V108" /><Arrow d="M184 198L211 168" /><Arrow d="M184 216C280 236 342 224 354 176" /><Arrow d="M288 140H314" />
     <Tag x={44} y={140} e="🌾" name="ข้าว" /><Tag x={148} y={54} e="🦗" name="ตั๊กแตน" /><Tag x={252} y={56} e="🐸" name="กบ" /><Tag x={148} y={210} e="🐭" name="หนู" /><Tag x={252} y={140} e="🐍" name="งู" /><Tag x={356} y={140} e="🦅" name="เหยี่ยว" />
@@ -67,12 +69,31 @@ const ART: Record<M1FigureKey, [height: number, art: ReactNode]> = {
     {([["School", "🏫", 0, 0], ["Bakery", "🥐", 1, 0], ["Bank", "🏦", 2, 0], ["Park", "🌳", 0, 1], ["Library", "📚", 1, 1], ["Hospital", "🏥", 2, 1]] as const).map(([n, e, c, r]) => <g key={n}><rect x={14 + c * 128} y={r ? 154 : 12} width="116" height="74" rx="10" fill="#fff" stroke="#64748b" strokeWidth="2" /><text x={72 + c * 128} y={r ? 188 : 46} fontSize="26" textAnchor="middle">{e}</text><T x={72 + c * 128} y={r ? 216 : 74}>{n}</T></g>)}
   </>],
   weather: [150, <>{([["Mon", "🌧️", "Rain", 26], ["Tue", "⛈️", "Storm", 24], ["Wed", "☀️", "Sunny", 30], ["Thu", "💨", "Strong wind", 28]] as const).map(([d, e, w, t], i) => <g key={d}><rect x={6 + i * 98} y="6" width="92" height="138" rx="12" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="2" /><T x={52 + i * 98} y={32}>{d}</T><text x={52 + i * 98} y="74" fontSize="32" textAnchor="middle">{e}</text><T x={52 + i * 98} y={104} size={13}>{w}</T><T x={52 + i * 98} y={132} size={18} fill="#0369a1">{t}°C</T></g>)}</>],
+  "bar-juice": [250, <Bars key="b" unit="แก้ว" max={60} data={[["จ.", 40], ["อ.", 25], ["พ.", 50], ["พฤ.", 30], ["ศ.", 60]]} />],
+  parallel: [210, <><path d="M144 60L174 60A30 30 0 0 1 157 87Z" fill="#fde68a" /><path d="M200 160L187 133A30 30 0 0 1 230 160Z" fill="#bae6fd" /><Line d="M40 60H360M40 160H360" color="#0369a1" w={5} /><Line d="M121.500 20L222.500 200" w={5} /><Line d="M300 52L310 60L300 68M300 152L310 160L300 168" color="#0369a1" /><T x={188} y={86} size={20}>65°</T><T x={240} y={146} size={20} fill="#b91c1c">x</T></>],
+  lshape: [250, <><path d="M80 30H222V94H320V200H80Z" transform="translate(0 0)" fill="#bbf7d0" stroke="#166534" strokeWidth="4" /><Line d="M222 30H320V94" color="#94a3b8" w={2} /><T x={200} y={226}>12 ซม.</T><T x={44} y={120}>10 ซม.</T><T x={272} y={22} size={15}>5 ซม.</T><T x={352} y={68} size={15}>4 ซม.</T></>],
+  boxes: [230, <><path d="M40 90L100 50H290L230 90Z" fill="#fde68a" stroke="#92400e" strokeWidth="3" /><path d="M230 90L290 50V130L230 170Z" fill="#f59e0b" stroke="#92400e" strokeWidth="3" /><path d="M40 90H230V170H40Z" fill="#fbbf24" stroke="#92400e" strokeWidth="3" /><T x={135} y={196}>30 ซม.</T><T x={286} y={164} anchor="start">20 ซม.</T><T x={135} y={136}>สูง 10 ซม.</T><path d="M326 66L340 54H372L358 66ZM358 66L372 54V86L358 98ZM326 66H358V98H326Z" fill="#7dd3fc" stroke="#0369a1" strokeWidth="2" strokeLinejoin="round" /><T x={348} y={122} size={14}>ด้านละ 5 ซม.</T></>],
+  pie: [240, <>{([["อาหาร", 40, 0, "#fca5a5"], ["เดินทาง", 25, 40, "#fde68a"], ["อื่น ๆ", 20, 65, "#bae6fd"], ["ออม", 15, 85, "#bbf7d0"]] as const).map(([n, v, from, col]) => { const at = (p: number, r: number) => [200 + r * Math.sin((p / 50) * Math.PI), 120 - r * Math.cos((p / 50) * Math.PI)].map((z) => z.toFixed(1)); const m = at(from + v / 2, 68); return <g key={n}><path d={`M200 120L${at(from, 108).join(" ")}A108 108 0 0 1 ${at(from + v, 108).join(" ")}Z`} fill={col} stroke="#1f2937" strokeWidth="2.5" /><T x={Number(m[0])} y={Number(m[1])} size={15}>{n}</T><T x={Number(m[0])} y={Number(m[1]) + 19} size={16}>{v}%</T></g>; })}</>],
+  tables: [230, <>{[1, 2, 3].map((k, r) => <g key={k}>{Array.from({ length: k }, (_, i) => <g key={i}><rect x={60 + i * 74} y={24 + r * 70} width="74" height="34" fill="#d6a77a" stroke="#78350f" strokeWidth="3" />{[20, 54].map((d) => [14, 68].map((y) => <circle key={d + "-" + y} cx={60 + i * 74 + d} cy={y + r * 70} r="8" fill="#0ea5e9" />))}</g>)}<circle cx="47" cy={41 + r * 70} r="8" fill="#0ea5e9" /><circle cx={73 + k * 74} cy={41 + r * 70} r="8" fill="#0ea5e9" /><T x={340} y={47 + r * 70}>{4 * k + 2} คน</T></g>)}</>],
+  tank: [210, <><rect x="140" y="65" width="120" height="126" fill="#7dd3fc" /><Line d="M140 20V191H260V20" w={5} /><Line d="M140 65H260M140 107H260M140 149H260" color="#0369a1" w={2} /><T x={300} y={70} anchor="start">3/4 ถัง</T><Line d="M264 65H292" color="#b91c1c" /></>],
+  poster: [330, <><rect x="14" y="8" width="372" height="314" rx="16" fill="#fff" stroke="#15803d" strokeWidth="5" /><rect x="14" y="8" width="372" height="62" rx="16" fill="#15803d" /><T x={200} y={47} size={21} fill="#fff">ค่ายนักสำรวจป่าชายเลน</T><text x="66" y="112" fontSize="30" textAnchor="middle">🦀</text><text x="334" y="112" fontSize="30" textAnchor="middle">🌳</text><T x={200} y={98}>เสาร์ที่ 14 มิถุนายน</T><T x={200} y={122}>08:30–15:00 น.</T><T x={200} y={158}>รับนักเรียน ป.4–ป.6 จำนวน 40 คน</T><T x={200} y={184} fill="#b91c1c">ไม่เสียค่าใช้จ่าย</T><T x={200} y={222} size={15}>🧢 หมวก · 🍶 ขวดน้ำ · 👟 รองเท้าหุ้มส้น</T><rect x="36" y="244" width="328" height="60" rx="12" fill="#fef3c7" /><T x={200} y={269} size={15}>สมัครกับครูประจำชั้น</T><T x={200} y={292} size={15} fill="#b91c1c">ภายในวันที่ 6 มิถุนายน</T></>],
+  "town-map": [270, <><rect width="400" height="270" rx="14" fill="#dcfce7" />{[60, 130, 200, 270].map((x) => <Line key={x} d={`M${x} 40V200`} color="#86a894" w={2} />)}{[40, 120, 200].map((y) => <Line key={y} d={`M60 ${y}H270`} color="#86a894" w={2} />)}{([[60, 40, "🛕", "วัด"], [270, 40, "🏥", "โรงพยาบาล"], [60, 200, "🏫", "โรงเรียน"], [200, 120, "🏪", "ตลาด"]] as const).map(([x, y, e, n]) => <g key={n}><circle cx={x} cy={y} r="19" fill="#fff" stroke="#166534" strokeWidth="2" /><text x={x} y={y + 8} fontSize="21" textAnchor="middle">{e}</text><T x={x} y={y + 36} size={14}>{n}</T></g>)}<Arrow d="M350 130V66" w={5} /><T x={350} y={54} size={18}>N</T><T x={350} y={152} size={14}>ทิศเหนือ</T><Line d="M300 206H370M300 199V213M370 199V213" /><T x={335} y={234} size={14}>200 เมตร</T></>],
+  "mango-price": [250, <Bars key="m" unit="บาท/กก." max={80} data={[["ม.ค.", 80], ["ก.พ.", 70], ["มี.ค.", 50], ["เม.ย.", 30]]} />],
+  kingdoms: [130, <><Arrow d="M20 66H384" w={5} />{["สุโขทัย", "ก", "ธนบุรี", "รัตนโกสินทร์"].map((n, i) => <g key={n}><circle cx={56 + i * 92} cy="66" r="15" fill={i === 1 ? "#fecaca" : "#fde68a"} stroke="#92400e" strokeWidth="3" /><T x={56 + i * 92} y={104} size={i === 1 ? 22 : 15} fill={i === 1 ? "#b91c1c" : undefined}>{n}</T><text x={56 + i * 92} y={42} fontSize="24" textAnchor="middle">{i === 1 ? "❓" : "🛕"}</text></g>)}</>],
 };
 
 export function M1Figure({ name }: { name: M1FigureKey }) {
-  const [h, art] = ART[name];
+  const row: readonly (readonly [string, string])[] | null = name in M1_ROWS ? M1_ROWS[name as keyof typeof M1_ROWS] : null;
+  if (row) {
+    return (
+      <div role="img" aria-label={"ภาพ: " + row.map(([, label]) => label).join(", ")} className="mx-auto my-3 flex w-full max-w-xl flex-wrap justify-center gap-2 rounded-2xl bg-sky-50 p-3">
+        {row.map(([e, label], i) => <span key={i} className="grid min-w-20 flex-1 content-center justify-items-center gap-1 rounded-2xl bg-white p-2 text-center font-bold leading-snug ring-1 ring-sky-200"><span className="text-4xl leading-tight">{e}</span>{label}</span>)}
+      </div>
+    );
+  }
+  const [h, art] = ART[name as M1DrawnKey];
   return (
-    <svg viewBox={`0 0 400 ${h}`} role="img" aria-label={M1_FIGURES[name]} className="mx-auto my-3 block w-full max-w-xl rounded-2xl bg-sky-50 p-2" style={{ fontFamily: "inherit" }}>
+    <svg viewBox={`0 0 400 ${h}`} role="img" aria-label={M1_FIGURES[name as M1DrawnKey]} className="mx-auto my-3 block w-full max-w-xl rounded-2xl bg-sky-50 p-2" style={{ fontFamily: "inherit" }}>
       <defs><marker id="m1-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke" /></marker></defs>
       {art}
     </svg>

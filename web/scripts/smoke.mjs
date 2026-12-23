@@ -768,7 +768,7 @@ check("ม.1: ภาพรวมใช้รอบล่าสุดของช
 r = await teacher.call("admin/m1");
 check("ม.1: ครูเห็นผลทุกรอบ", r.data.rows.length === 1 && r.data.rows[0].results.length === 2 && r.data.rows[0].results[1].wrong.length === 2);
 check("ม.1: รายการชุดบอกจำนวนข้อต่อหัวข้อ", (await kid.call("play/m1")).data.exams.every((e) => Object.values(e.topics).reduce((a, b) => a + b, 0) === e.count));
-for (const id of ["mock-science-2", "mock-english-2"]) {
+for (const id of ["mock-science-2", "mock-english-2", "mock-math-2", "mock-thai-2", "mock-social-2"]) {
   check(`ม.1: ${id} ปิดไว้จนครูเปิด`, (await kid.call("play/m1/" + id)).status === 403);
   await teacher.call("admin/m1/" + id, { published: true });
   const sheet = await kid.call("play/m1/" + id), keys = (await teacher.call("admin/m1/" + id)).data.items.map((q) => q.answer);
