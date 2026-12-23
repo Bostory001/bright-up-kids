@@ -782,7 +782,7 @@ const socialKey = (await teacher.call("admin/m1/mock-social-1")).data.items.map(
 const socialDone = await kid.call(social, { answers: socialKey });
 check("ม.1: สังคม 40 ข้อ วิเคราะห์ครบ 5 สาระ เฉลยไม่หลุดก่อนส่ง", socialDone.data.correct === 40 && socialDone.data.stats.length === 5 && !/"(answer|explain|topic)"/.test(socialPaper) && (await kid.call("play/m1")).data.overall.social.length === 5);
 const aiKey = "play/m1/samsen70-math";
-check("ม.1: ชุดที่ AI เฉลยปิดไว้จนครูเปิด", (await kid.call(aiKey)).status === 403 && !(await kid.call("play/m1")).data.exams.some((e) => e.id === "samsen70-math") && r.data.exams.filter((e) => e.draft).length === 10 && r.data.exams.every((e) => !e.draft || !e.published));
+check("ม.1: ชุดที่ AI เฉลยปิดไว้จนครูเปิด", (await kid.call(aiKey)).status === 403 && !(await kid.call("play/m1")).data.exams.some((e) => e.id === "samsen70-math") && r.data.exams.filter((e) => e.draft).length === 42 && r.data.exams.every((e) => !e.draft || !e.published));
 await teacher.call("admin/m1/samsen70-math", { published: true });
 r = await kid.call(aiKey);
 check("ม.1: ครูเปิดแล้วเด็กทำได้ เฉลยไม่หลุดก่อนส่ง", r.data.items?.length === 20 && !/"(answer|explain|topic|draft)"/.test(JSON.stringify(r.data)));
