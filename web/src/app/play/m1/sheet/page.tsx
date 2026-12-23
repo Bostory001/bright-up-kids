@@ -1,9 +1,16 @@
 "use client";
 
+import { Mali } from "next/font/google";
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { hasDoodle, M1Doodle } from "@/components/M1Doodle";
 import { ErrorText } from "@/components/ui";
 import { useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_TH, M1_SUBJECTS, M1_TOPICS, type M1TopicKey, topicsOf } from "@/lib/m1";
+
+const mali = Mali({ weight: ["500", "700"], subsets: ["thai", "latin"] });
+// สีปากกาไฮไลต์ + สีกล่อง วนไปตามหัวข้อ
+const PENS = [["#ffe66b", "#fffbe3"], ["#ffc9a6", "#fff3ea"], ["#b5e6bf", "#effaf1"], ["#b4dcf7", "#eef7fe"], ["#d9c5f5", "#f7f2fe"]];
 
 const TIPS = [
   "ดูทั้งฉบับก่อน 1 นาที ทำข้อที่ถนัดก่อน ข้อยากทำเครื่องหมายแล้วข้ามไป",
@@ -13,39 +20,61 @@ const TIPS = [
   "เหลือ 5 นาทีสุดท้าย เช็กว่าฝนครบทุกข้อและตรงเลขข้อ",
 ];
 
+/** “คำ = ความหมาย” หรือ “คำ: รายละเอียด” → ไฮไลต์คำ · คั่นด้วย “ · ” = ขึ้นบรรทัดใหม่ */
+function Point({ text }: { text: string }) {
+  return (
+    <li className="relative pl-6 before:absolute before:left-0 before:text-[#e8743b] before:content-['✿']">
+      {text.split(" · ").map((line) => {
+        const m = line.match(/^(.{1,30}?)( = |(?<! ): )(.+)$/);
+        return <span key={line} className="block">{m ? <><b className="m1-pen">{m[1]}</b>{m[2] === " = " ? " = " : " "}{m[3]}</> : line}</span>;
+      })}
+    </li>
+  );
+}
+
 // เปิดได้ทั้งเด็กและครู · พิมพ์แจกได้ (1 วิชาเริ่มหน้าใหม่)
 export default function M1SheetPage() {
   const { data, error } = useLoad<{ seen: Partial<Record<M1TopicKey, [number, number]>> }>("m1/seen");
   return (
-    <main className="mx-auto w-full max-w-3xl bg-white p-4 pb-24 print:max-w-none print:p-0 print:text-[11pt]">
-      <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
-        <button onClick={() => history.back()} className="min-h-16 rounded-2xl bg-gray-100 px-5 text-lg font-bold">← กลับ</button>
+    <main className={mali.className + " m1-note mx-auto w-full max-w-5xl p-4 pr-16 pb-24 font-medium print:max-w-none print:p-0 print:text-[10pt]"}>
+      <div className="mb-6 flex flex-wrap items-center gap-2 print:hidden">
+        <button onClick={() => history.back()} className="min-h-16 rounded-2xl bg-white px-5 text-lg font-bold ring-2 ring-[#e6d8c9]">← กลับ</button>
         <button onClick={() => window.print()} className="min-h-16 rounded-2xl bg-amber-300 px-5 text-lg font-bold">🖨️ พิมพ์</button>
-        {M1_SUBJECTS.map((s) => <Link key={s} href={`#${s}`} className="flex min-h-16 items-center rounded-2xl bg-sky-50 px-4 font-bold text-sky-900">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</Link>)}
+        {M1_SUBJECTS.map((s) => <Link key={s} href={`#${s}`} className="flex min-h-16 items-center rounded-2xl bg-white px-4 font-bold ring-2 ring-[#e6d8c9]">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</Link>)}
       </div>
       <ErrorText>{error}</ErrorText>
-      <h1 className="text-3xl font-bold">ชีทสรุป เตรียมสอบเข้า ม.1</h1>
-      <p className="mt-1 text-gray-700">Bright Up Kids · จำนวนข้อในแต่ละหัวข้อนับจากข้อสอบ O-NET ป.6 ปี 2567 และ 2568 ใช้จัดลำดับการอ่าน ไม่ได้รับประกันว่าจะออก โรงเรียนที่จัดสอบเองอาจออกยากกว่าและมีวิชาอื่นเพิ่ม</p>
-      <section className="mt-4 rounded-2xl border-2 border-amber-300 p-4">
-        <h2 className="text-xl font-bold">⏱️ เทคนิคในห้องสอบ</h2>
-        <ul className="mt-2 list-disc pl-6">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
+      <h1 className="text-center text-4xl font-bold leading-snug"><span className="m1-wavy">โน้ตสรุป สอบเข้า ม.1</span> ✏️</h1>
+      <p className="mx-auto mt-4 max-w-2xl text-center text-sm">Bright Up Kids · จำนวนข้อนับจาก O-NET ป.6 ปี 2567 และ 2568 ใช้จัดลำดับการอ่าน ไม่ได้รับประกันว่าจะออก โรงเรียนที่จัดสอบเองอาจออกยากกว่าและมีวิชาอื่นเพิ่ม</p>
+      <section className="m1-box mt-5 p-4" style={{ "--pen": "#ffe66b", "--box": "#fffbe3" } as CSSProperties}>
+        <h2 className="text-xl font-bold"><span className="m1-pen">⏱️ เทคนิคในห้องสอบ</span></h2>
+        <ul className="mt-2 grid gap-1">{TIPS.map((t) => <Point key={t} text={t} />)}</ul>
       </section>
       {M1_SUBJECTS.map((s) => (
-        <section key={s} id={s} className={"mt-8 " + (s === "math" ? "" : "break-before-page")}>
-          <h2 className="border-b-4 border-amber-300 pb-1 text-2xl font-bold">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</h2>
-          {topicsOf(s).map((key) => {
-            const t = M1_TOPICS[key];
-            const n = data?.seen[key];
-            return (
-              <article key={key} id={key} className="mt-4 scroll-mt-4 break-inside-avoid rounded-2xl border border-gray-300 p-4">
-                <h3 className="text-lg font-bold">{t.name}</h3>
-                {n && <p className="text-sm font-bold text-sky-900">ปี 67 ออก {n[0]} ข้อ · ปี 68 ออก {n[1]} ข้อ</p>}
-                <ul className="mt-2 list-disc pl-6">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                <p className="mt-2 rounded-xl bg-sky-50 p-2"><b>ตัวอย่าง:</b> {t.example[0]}<br /><b>ตอบ:</b> {t.example[1]}</p>
-                <p className="mt-2 text-red-800"><b>⚠️ ระวัง:</b> {t.trap}</p>
-              </article>
-            );
-          })}
+        <section key={s} id={s} className={"mt-10 scroll-mt-4 " + (s === "math" ? "" : "break-before-page")}>
+          <h2 className="mb-5 text-center text-3xl font-bold"><span className="m1-wavy">{M1_EMOJI[s]} {M1_SUBJECT_TH[s]}</span></h2>
+          <div className={topicsOf(s).some(hasDoodle) ? "" : "gap-4 md:columns-2 print:columns-2"}>
+            {topicsOf(s).map((key, i) => {
+              const t = M1_TOPICS[key];
+              const n = data?.seen[key];
+              const [pen, box] = PENS[i % PENS.length];
+              const art = hasDoodle(key);
+              const tryIt = <p className="rounded-2xl border-2 border-dashed border-[#d8c3ad] bg-white p-3"><b>ลองดู:</b> {t.example[0]}<br /><b className="text-[#2f7d46]">ตอบ: {t.example[1]}</b></p>;
+              return (
+                <article key={key} id={key} className="m1-box mb-4 scroll-mt-4 break-inside-avoid p-4" style={{ "--pen": pen, "--box": box } as CSSProperties}>
+                  <h3 className="text-xl font-bold leading-relaxed"><span className="m1-pen">{i + 1}. {t.name}</span></h3>
+                  {n && <p className="text-sm font-bold text-[#c2563a]">ปี 67 ออก {n[0]} ข้อ · ปี 68 ออก {n[1]} ข้อ</p>}
+                  <div className={"mt-3 grid gap-4 " + (art ? "items-start md:grid-cols-2 print:grid-cols-2" : "")}>
+                    {art && <div className="grid content-start gap-3"><div className="rounded-3xl bg-white p-2"><M1Doodle topic={key} /></div>{tryIt}</div>}
+                    <div className="grid content-start gap-3">
+                      <ul className="grid gap-2 leading-relaxed">{t.points.map((p) => <Point key={p} text={p} />)}</ul>
+                      {!art && tryIt}
+                      <p className="text-[#b03a2e]"><b>❗ ระวัง:</b> {t.trap}</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
       ))}
     </main>
