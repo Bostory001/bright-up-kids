@@ -75,7 +75,7 @@ route("GET", "play/m1/:id", STUDENT, async (ctx) => {
   return {
     me: studentOf(ctx).id,
     exam: meta(exam),
-    items: exam.items.map((q) => ({ kind: q.kind, no: q.no, prompt: q.prompt, passage: q.passage, choices: q.choices, statements: q.statements })),
+    items: exam.items.map((q) => ({ kind: q.kind, no: q.no, prompt: q.prompt, passage: q.passage, figure: q.figure, choices: q.choices, statements: q.statements })),
   };
 });
 

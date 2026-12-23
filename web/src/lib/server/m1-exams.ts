@@ -1,5 +1,6 @@
 import "server-only";
 import type { M1Subject, M1TopicKey } from "../m1";
+import type { M1FigureKey } from "../m1-figures";
 
 // ข้อสอบเข้า ม.1 (เฉลยอยู่ฝั่ง server เท่านั้น)
 // mock = โจทย์แต่งเองทั้งหมด อิงแค่ "หัวข้อที่ออก" ของ O-NET ป.6 · onet/school = เก็บเฉพาะเลขเฉลย+หัวข้อ ไม่คัดลอกโจทย์ เด็กเปิด PDF ที่เว็บต้นทาง
@@ -14,6 +15,8 @@ export interface M1Item {
   answer: string;
   prompt?: string;
   passage?: string;
+  /** ภาพประกอบที่วาดเอง */
+  figure?: M1FigureKey;
   choices?: string[];
   statements?: string[];
   explain?: string;
@@ -173,6 +176,54 @@ const SOCIAL: M1Item[] = [
 
 // ---------- กระดาษคำตอบ O-NET ป.6 ----------
 // หัวข้อรายข้อของปี 67 กับ 68 เหมือนกันเกือบหมด (อ่านจากข้อสอบทั้งสองปี) เขียนย่อเป็น "หัวข้อ×จำนวนข้อติดกัน"
+// ภาพประกอบ = f(ชื่อภาพ, ข้อ) · ภาพอยู่ใน components/M1Figure.tsx
+const f = (figure: M1FigureKey, q: M1Item): M1Item => ({ ...q, figure });
+const SCIENCE2: M1Item[] = [
+  f("food-web", c("sci-life", "จากสายใยอาหาร ถ้าหนูลดจำนวนลงมาก สัตว์ใดจะขาดอาหารโดยตรง เพราะกินหนู", ["ตั๊กแตนและกบ", "งูและเหยี่ยว", "กบและงู", "ตั๊กแตนและเหยี่ยว"], 2, "ลูกศรจากหนูชี้ไปที่งูและเหยี่ยว แปลว่าทั้งสองกินหนูเป็นอาหาร")),
+  f("food-web", c("sci-life", "สิ่งมีชีวิตใดในสายใยอาหารนี้เป็นผู้ผลิต", ["ข้าว", "ตั๊กแตน", "กบ", "เหยี่ยว"], 1, "ผู้ผลิตคือสิ่งมีชีวิตที่สร้างอาหารเองได้ ข้าวเป็นพืช จึงสังเคราะห์ด้วยแสงได้")),
+  f("pots", c("sci-life", "ถ้าอยากรู้ว่า “แสง” มีผลต่อการเจริญเติบโตของพืชหรือไม่ ควรเปรียบเทียบกระถางใด", ["ก กับ ค", "ข กับ ค", "ก กับ ข", "ดูกระถาง ก อย่างเดียว"], 3, "การทดลองที่ยุติธรรมต้องต่างกันแค่เรื่องที่อยากรู้ ก กับ ข รดน้ำเหมือนกัน ต่างกันแค่แสง")),
+  c("sci-body", "เคี้ยวข้าวสวยเปล่า ๆ นาน ๆ แล้วเริ่มรู้สึกหวาน เพราะเหตุใด", ["ฟันบดข้าวจนกลายเป็นน้ำ", "ลิ้นสร้างน้ำตาลออกมา", "กระเพาะส่งน้ำย่อยขึ้นมาที่ปาก", "น้ำลายย่อยแป้งให้เป็นน้ำตาล"], 4, "ในน้ำลายมีเอนไซม์ที่ย่อยแป้งให้เป็นน้ำตาล จึงรู้สึกหวาน"),
+  c("sci-body", "หลังวิ่งเร็ว หัวใจเต้นเร็วขึ้นเพื่ออะไร", ["ส่งเลือดที่มีออกซิเจนไปกล้ามเนื้อให้ทันใช้", "ทำให้อาหารย่อยเร็วขึ้น", "ทำให้กระดูกแข็งแรงทันที", "หยุดการหายใจชั่วคราว"], 1, "กล้ามเนื้อที่ทำงานหนักใช้ออกซิเจนและสารอาหารมากขึ้น หัวใจจึงสูบฉีดเลือดเร็วขึ้น"),
+  yn("sci-body", "ข้อความเกี่ยวกับสารอาหารต่อไปนี้ ใช่หรือไม่ใช่", ["ข้าวและขนมปังให้คาร์โบไฮเดรตมาก", "ไข่และปลาให้โปรตีน", "น้ำมันพืชเป็นแหล่งโปรตีนที่สำคัญ"], "YYN", "น้ำมันพืชให้ไขมัน ไม่ใช่โปรตีน"),
+  f("heat-graph", c("sci-matter", "ให้ความร้อนแก่น้ำแข็งตลอดเวลา แต่ช่วง B–C อุณหภูมิไม่เพิ่ม เพราะเหตุใด", ["ปิดไฟชั่วคราว", "น้ำแข็งกำลังหลอมเหลวเป็นน้ำ", "น้ำกำลังเดือดเป็นไอ", "น้ำกำลังแข็งตัว"], 2, "ที่ 0 °C ความร้อนถูกใช้เปลี่ยนสถานะจากของแข็งเป็นของเหลว อุณหภูมิจึงคงที่")),
+  f("heat-graph", c("sci-matter", "ช่วงใดที่ในภาชนะเป็นของเหลวทั้งหมดและกำลังร้อนขึ้น", ["A–B", "B–C", "C–D", "D–E"], 3, "C–D น้ำแข็งละลายหมดแล้วและยังไม่เดือด อุณหภูมิเพิ่มจาก 0 เป็น 100 °C")),
+  f("cylinder", n("sci-matter", "ก้อนหินมีปริมาตรกี่ลูกบาศก์เซนติเมตร", 15, "ปริมาตรก้อนหิน = ระดับน้ำที่เพิ่มขึ้น = 65 − 50 = 15 ลูกบาศก์เซนติเมตร")),
+  c("sci-matter", "ผงตะไบเหล็กปนอยู่กับน้ำตาลทราย วิธีใดแยกออกจากกันได้ง่ายและเร็วที่สุด", ["ใช้แม่เหล็กดูด", "ทิ้งไว้ให้ตกตะกอน", "นำไปตากแดด", "เทใส่แก้วแล้วเขย่า"], 1, "แม่เหล็กดูดเหล็กได้ แต่ไม่ดูดน้ำตาล"),
+  f("forces", c("sci-force", "เดิมกล่องอยู่นิ่ง เมื่อออกแรงตามภาพพร้อมกัน กล่องจะเป็นอย่างไร", ["เคลื่อนที่ไปทางซ้าย", "เคลื่อนที่ไปทางขวา", "ลอยขึ้นจากพื้น", "อยู่นิ่งเหมือนเดิม"], 4, "แรงไปทางขวา 18 + 7 = 25 N เท่ากับแรงไปทางซ้าย 25 N แรงลัพธ์เป็นศูนย์ กล่องจึงอยู่นิ่ง")),
+  c("sci-force", "ถูไม้บรรทัดพลาสติกกับผ้าแห้ง แล้วนำไปใกล้เศษกระดาษเล็ก ๆ กระดาษลอยติดไม้บรรทัด เพราะแรงใด", ["แรงโน้มถ่วง", "แรงไฟฟ้า", "แรงเสียดทาน", "แรงแม่เหล็ก"], 2, "การถูทำให้เกิดประจุไฟฟ้าบนไม้บรรทัด จึงดึงดูดเศษกระดาษด้วยแรงไฟฟ้า"),
+  f("circuits", c("sci-energy", "หลอดทุกดวงสว่างอยู่ ถ้าถอดหลอด X ออกจากทั้งสองวงจร หลอด Y จะเป็นอย่างไร", ["ดับทั้งสองแบบ", "สว่างทั้งสองแบบ", "แบบที่ 1 ดับ แบบที่ 2 ยังสว่าง", "แบบที่ 1 ยังสว่าง แบบที่ 2 ดับ"], 3, "แบบที่ 1 ต่ออนุกรม มีทางเดินเดียว ถอดหลอดหนึ่งไฟขาดทั้งวงจร · แบบที่ 2 ต่อขนาน อีกทางยังครบวงจร")),
+  f("shadow", c("sci-energy", "เลื่อนลูกบอลเข้าใกล้ไฟฉายตามลูกศร โดยไฟฉายและฉากอยู่ที่เดิม เงาบนฉากจะเป็นอย่างไร", ["ใหญ่ขึ้น", "เล็กลง", "ขนาดเท่าเดิม", "กลายเป็นสีแดง"], 1, "ยิ่งใกล้แหล่งกำเนิดแสง ลูกบอลยิ่งบังแสงได้เป็นมุมกว้างขึ้น เงาจึงใหญ่ขึ้น")),
+  c("sci-energy", "วางนาฬิกาปลุกที่กำลังดังไว้ในครอบแก้ว แล้วสูบอากาศออกจนเกือบหมด ผลเป็นอย่างไร", ["เสียงดังขึ้นเรื่อย ๆ", "เสียงแหลมขึ้นแต่ดังเท่าเดิม", "มองไม่เห็นนาฬิกา", "ยังเห็นนาฬิกา แต่เสียงเบาลงมาก"], 4, "เสียงต้องอาศัยตัวกลางเช่นอากาศ ส่วนแสงเดินทางผ่านที่ว่างได้ จึงยังมองเห็น"),
+  f("moon", c("sci-space", "ดวงจันทร์อยู่ตำแหน่งใด คนบนโลกจึงเห็นดวงจันทร์เต็มดวง", ["A", "B", "C", "D"], 3, "ที่ C ด้านสว่างของดวงจันทร์หันมาทางโลกทั้งหมด")),
+  f("moon", c("sci-space", "สุริยุปราคาเกิดได้เมื่อดวงจันทร์อยู่ตำแหน่งใด", ["A", "B", "C", "D"], 1, "ดวงจันทร์ต้องอยู่ระหว่างดวงอาทิตย์กับโลก จึงบังแสงอาทิตย์ได้")),
+  f("strata", c("sci-earth", "ถ้าชั้นหินบริเวณนี้ไม่เคยพลิกกลับ ซากดึกดำบรรพ์ใดน่าจะเก่าแก่ที่สุด", ["ใบไม้", "ปลา", "หอย", "ไทรโลไบต์"], 4, "ตะกอนชั้นล่างทับถมก่อนชั้นบน ชั้น D อยู่ล่างสุดจึงเก่าที่สุด")),
+  c("sci-earth", "ถ้าแก๊สเรือนกระจกในบรรยากาศเพิ่มขึ้นมาก จะเกิดผลใด", ["โลกหมุนรอบตัวเองช้าลง", "อุณหภูมิเฉลี่ยของโลกสูงขึ้น", "น้ำทะเลหายเค็ม", "กลางวันยาวขึ้นทุกวัน"], 2, "แก๊สเรือนกระจกกักเก็บความร้อนไว้ในบรรยากาศได้มากขึ้น โลกจึงร้อนขึ้น"),
+  f("flow", n("sci-tech", "ทำตามผังงานนี้จนจบ จะแสดงค่า N เป็นเท่าใด", 24, "3 → 6 → 12 → 24 เมื่อได้ 24 ซึ่งมากกว่า 20 จึงหยุดและแสดงผล")),
+];
+const BEACH = "Last Saturday, Krit's class went to a beach in Rayong. They did not go there to swim. They went to pick up rubbish. The students worked in teams of four. Krit's team found plastic bottles, straws and even an old shoe. After two hours, the class had thirty full bags. A fisherman brought them cold coconuts and said, “Now the turtles can come back.” On the bus home, everyone was tired but proud. Krit thought about all the plastic bottles on the sand. From that day on, he carried his own water bottle to school.";
+const ENGLISH2: M1Item[] = [
+  c("eng-convo", "A: Can I borrow your ruler, please?\nB: ______ Here you are.", ["No, I can't.", "I'm fine.", "See you later.", "Sure."], 4, "Here you are = นี่ครับ/ค่ะ (ยื่นของให้) แปลว่ายอมให้ยืม จึงตอบ Sure."),
+  c("eng-convo", "A: ______\nB: I'm going to visit my aunt in Nan.", ["What are you going to do this weekend?", "Where did you go last weekend?", "What is your aunt like?", "How was your weekend?"], 1, "be going to พูดถึงแผนในอนาคต คำถามจึงต้องถามถึงอนาคตเหมือนกัน"),
+  c("eng-convo", "A: How was the film?\nB: ______ I laughed the whole time.", ["It was very sad.", "It started at seven.", "It was really funny.", "It was with Dan."], 3, "I laughed the whole time = หัวเราะตลอดเรื่อง แปลว่าหนังตลกมาก"),
+  c("eng-convo", "A: You don't look well. What's the matter?\nB: ______", ["I'm eleven years old.", "It's on the table.", "I like maths best.", "I have a stomachache."], 4, "What's the matter? = เป็นอะไรไป ตอบด้วยอาการป่วย"),
+  c("eng-convo", "(On the phone)\nA: Hello, may I speak to Jane, please?\nB: ______", ["I can speak English.", "Hold on, please. I'll get her.", "Jane is a good student.", "You may sit down."], 2, "Hold on = ถือสายรอสักครู่ ใช้ตอบเมื่อมีคนโทรมาขอสาย"),
+  f("map", c("eng-sign", "Look at the map. Which sentence is TRUE?", ["The bakery is between the school and the bank.", "The park is opposite the bank.", "The library is next to the school.", "The hospital is between the park and the library."], 1, "between A and B = อยู่ระหว่าง · opposite = ตรงข้าม · next to = ติดกับ")),
+  f("map", c("eng-sign", "You leave the library and go straight across Main Street. Where are you now?", ["At the bank", "At the bakery", "At the park", "At the school"], 2, "go straight across = ข้ามถนนตรงไป ตรงข้าม Library คือ Bakery")),
+  f("weather", c("eng-sign", "Which day is the best for a picnic in the park?", ["Monday", "Tuesday", "Wednesday", "Thursday"], 3, "วันพุธแดดออก (sunny) วันอื่นมีฝน พายุ หรือลมแรง")),
+  f("weather", c("eng-sign", "Which sentence is TRUE?", ["Monday is hotter than Wednesday.", "Tuesday is the coldest day.", "Thursday is the hottest day.", "It is sunny on Monday."], 2, "วันอังคาร 24 °C ต่ำที่สุด · the coldest = หนาวที่สุด")),
+  c("eng-sign", "Nid is seven years old. What must Nid do at this pool?", ["Run around the pool", "Swim before a shower", "Eat by the pool", "Come with an adult"], 4, "Children under 8 must come with an adult = เด็กอายุต่ำกว่า 8 ปีต้องมีผู้ใหญ่มาด้วย", "SWIMMING POOL RULES\n• No running\n• No food or drink\n• Take a shower before you swim\n• Children under 8 must come with an adult"),
+  c("eng-meaning", "Eve: Can you come to my party tonight?\nSam: I'd love to, but I have to look after my little brother.\nWhat does Sam mean?", ["Sam can't go to the party.", "Sam doesn't like parties.", "Sam will be late for the party.", "Sam's brother is having a party."], 1, "I'd love to, but … = อยากไปนะ แต่… เป็นการปฏิเสธอย่างสุภาพ"),
+  c("eng-meaning", "The film starts at 5:30. Beam arrives 15 minutes before it starts.\nWhat time does Beam arrive?", ["5:45", "5:30", "5:15", "5:00"], 3, "before = ก่อน · 5:30 ลบ 15 นาที = 5:15"),
+  c("eng-meaning", "Which word does NOT belong with the others?", ["carrot", "onion", "cabbage", "mango"], 4, "carrot, onion, cabbage เป็นผัก ส่วน mango เป็นผลไม้"),
+  c("eng-sound", "Which word begins with the same sound as “city”?", ["cake", "sun", "cat", "chair"], 2, "city ตัว c ออกเสียง /s/ เหมือน sun ส่วน cake และ cat ออกเสียง /k/"),
+  c("eng-sound", "Which word is stressed on the SECOND syllable?", ["table", "happy", "today", "teacher"], 3, "to-DAY เน้นพยางค์หลัง อีกสามคำเน้นพยางค์แรก"),
+  c("eng-grammar", "Ploy ______ her homework every evening.", ["do", "does", "doing", "are doing"], 2, "every evening = ทำเป็นประจำ ใช้ present simple ประธานเอกพจน์จึงใช้ does"),
+  c("eng-grammar", "Look! The children ______ football in the rain.", ["plays", "is playing", "was playing", "are playing"], 4, "Look! = กำลังเกิดตอนนี้ ใช้ be + V-ing และ children เป็นพหูพจน์จึงใช้ are"),
+  c("eng-passage", "Why did the class go to the beach?", ["To swim in the sea", "To clean it", "To catch fish", "To buy coconuts"], 2, "“They went to pick up rubbish.” = ไปเก็บขยะ", BEACH),
+  c("eng-passage", "What did the fisherman give the students?", ["Thirty bags", "Water bottles", "Cold coconuts", "Old shoes"], 3, "“A fisherman brought them cold coconuts …”", BEACH),
+  c("eng-passage", "Why did Krit start carrying his own water bottle?", ["He wanted to make less plastic rubbish.", "He was thirsty on the bus.", "The fisherman told him to.", "His team lost a bottle."], 1, "Krit คิดถึงขวดพลาสติกบนหาด แล้วจึงเริ่มพกขวดน้ำเอง เพื่อลดขยะพลาสติก", BEACH),
+];
+
 const run = (...parts: [M1TopicKey, number][]) => parts.flatMap(([t, k]) => Array<M1TopicKey>(k).fill(t));
 const paper = (topics: M1TopicKey[], answers: string): M1Item[] => {
   const list = answers.split(" ");
@@ -525,7 +576,9 @@ export const M1_PAGES: Record<string, [number, number]> = {
 export const M1_EXAMS: M1Exam[] = [
   { id: "mock-math-1", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 1", items: MATH },
   { id: "mock-science-1", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 1", items: SCIENCE },
+  { id: "mock-science-2", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 2 (มีภาพ)", items: SCIENCE2 },
   { id: "mock-english-1", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 1", items: ENGLISH },
+  { id: "mock-english-2", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 2 (มีภาพ)", items: ENGLISH2 },
   { id: "mock-thai-1", subject: "thai", type: "mock", title: "ข้อสอบจำลองไทย ชุด 1", items: THAI },
   { id: "mock-social-1", subject: "social", type: "mock", title: "ข้อสอบจำลองสังคม ชุด 1", items: SOCIAL },
   {

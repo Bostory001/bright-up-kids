@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type M1ReviewItem, ReviewList } from "@/components/M1";
+import { M1Figure } from "@/components/M1Figure";
+import type { M1FigureKey } from "@/lib/m1-figures";
 import { BIG, Dots, Ring, Segmented, TopicFocus, TopicTiles } from "@/components/M1Kit";
 import { canEmbed, M1Pdf } from "@/components/M1Pdf";
 import { ErrorText } from "@/components/ui";
@@ -24,7 +26,7 @@ interface Exam {
 interface Paper {
   me: string;
   exam: Exam;
-  items: { kind: "choice" | "number" | "yn3"; no?: number; prompt?: string; passage?: string; choices?: string[]; statements?: string[] }[];
+  items: { kind: "choice" | "number" | "yn3"; no?: number; prompt?: string; passage?: string; figure?: M1FigureKey; choices?: string[]; statements?: string[] }[];
 }
 interface Outcome {
   correct: number;
@@ -234,7 +236,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
       {/* จอกว้าง = โจทย์ซ้าย คำตอบขวา · จอตั้ง = โจทย์ค้างอยู่ครึ่งบน เลื่อนตอบด้านล่าง */}
       {pdf && embed && <div className="sticky top-0 z-10 h-[calc(48*var(--dvh))] min-w-0 rounded-b-3xl bg-[#f5f7fd] py-2 shadow-lg lg:h-[calc(100*var(--dvh))] lg:bg-transparent lg:shadow-none"><M1Pdf url={pdf} pages={paper.exam.pages} /></div>}
       {/* pr = เว้นที่ให้ปุ่มขยายตัวอักษรที่ลอยอยู่ขอบขวา */}
-      <div className={"grid min-w-0 gap-4 " + (embed ? "pr-14 lg:pr-16" : "")}>
+      <div className="grid min-w-0 gap-4 pr-14 lg:pr-16">
       {pdf && (
         <section className={CARD}>
           <FullScreen url={pdf} />
@@ -248,6 +250,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
             <fieldset>
               <legend className="font-bold text-sky-900">ข้อ {q.no ?? i + 1}</legend>
               {q.passage && <p className="my-2 whitespace-pre-line rounded-2xl bg-amber-50 p-3 text-lg">{q.passage}</p>}
+              {q.figure && <M1Figure name={q.figure} />}
               {q.prompt && <p className="my-2 whitespace-pre-line text-xl font-bold">{q.prompt}</p>}
               {q.kind === "choice" && (
                 <div className={q.choices ? "grid gap-2 sm:grid-cols-2" : "grid grid-cols-4 gap-2"}>
