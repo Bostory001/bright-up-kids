@@ -1,6 +1,7 @@
 // ภาษาอังกฤษ ป.1-6 แต่งเองทั้งหมด (ขอบเขตตามตัวชี้วัดหลักสูตรแกนกลาง) — รูปแบบบรรทัดดูที่ index.ts
 export const ENGLISH = `
 # 1 | 👋 | Hello! ทักทายและตัวอักษร
+~ {"kind":"art","params":{"id":"e1hello"}}
 - 👋 | Hello / Hi | สวัสดี
 - 🌅 | Good morning | สวัสดีตอนเช้า · Good night ใช้ตอนจะเข้านอน
 - 🙋 | My name is... | ฉันชื่อ...
@@ -14,6 +15,7 @@ export const ENGLISH = `
 ? 🎁 | มีคนให้ของขวัญ ควรพูดว่าอะไร | Thank you | Goodbye | Good night | Sorry | thank you แปลว่า ขอบคุณ
 ? 🐝 | bee ขึ้นต้นด้วยตัวใด | b | d | e | p | bee สะกด b-e-e แปลว่า ผึ้ง
 # 1 | 🌈 | Colours and Numbers สีและจำนวน
+~ {"kind":"art","params":{"id":"e1color"}}
 - 🔴 | red | สีแดง
 - 🟡 | yellow | สีเหลือง · 🔵 blue สีน้ำเงิน
 - 🟢 | green | สีเขียว
@@ -27,6 +29,7 @@ export const ENGLISH = `
 ? 2️⃣ | เลขนี้อ่านว่าอะไร | two | ten | three | one | 2 คือ two
 ? 🌹 | The rose in the picture is ___. | red | yellow | green | blue | กุหลาบในภาพสีแดง
 # 1 | 👨‍👩‍👧 | My Family and Body ครอบครัวและร่างกาย
+~ {"kind":"art","params":{"id":"e1body"}}
 - 👨 | father | พ่อ · mother แม่
 - 👦 | brother | พี่ชายหรือน้องชาย · sister พี่สาวหรือน้องสาว
 - 👀 | eyes | ตา · ears หู · nose จมูก
@@ -40,6 +43,7 @@ export const ENGLISH = `
 ? 👄 | I eat with my ___. | mouth | ears | feet | eyes | mouth แปลว่า ปาก
 ? 👧 | พี่สาวหรือน้องสาว ตรงกับคำใด | sister | brother | father | uncle | sister ใช้กับผู้หญิง
 # 1 | 🐘 | Animals สัตว์น่ารัก และ a / an
+~ {"kind":"art","params":{"id":"e1animal"}}
 - 🐱 | a cat | แมว · a dog สุนัข
 - 🐘 | an elephant | ช้าง ขึ้นต้นด้วยเสียงสระ ใช้ an
 - 🐜 | an ant | มด ใช้ an เหมือนกัน
@@ -54,6 +58,7 @@ export const ENGLISH = `
 ? 🥚 | This is ___ egg. | an | a | two | are | egg ขึ้นต้นด้วยเสียงสระ
 
 # 2 | 🏫 | In the Classroom ในห้องเรียน
+~ {"kind":"art","params":{"id":"e2class"}}
 - 🙋 | Stand up. | ยืนขึ้น · Sit down. นั่งลง
 - 📖 | Open your book. | เปิดหนังสือ
 - ✏️ | a pencil | ดินสอ · a ruler ไม้บรรทัด · an eraser ยางลบ
@@ -67,6 +72,7 @@ export const ENGLISH = `
 ? ✋ | "Raise your hand." หมายความว่าอะไร | ยกมือขึ้น | ล้างมือ | จับมือ | ปรบมือ | raise แปลว่า ยกขึ้น
 ? 🚪 | "Close the door." เราควรทำอะไร | ปิดประตู | เปิดประตู | ทาสีประตู | นับประตู | close แปลว่า ปิด
 # 2 | 🍎 | I like ... ฉันชอบ
+~ {"kind":"art","params":{"id":"e2like"}}
 - 👍 | I like mangoes. | ฉันชอบมะม่วง
 - 👎 | I don't like fish. | ฉันไม่ชอบปลา
 - ❓ | Do you like milk? | ชอบนมไหม · Yes, I do. / No, I don't.
@@ -80,6 +86,7 @@ export const ENGLISH = `
 ? 🍚 | We eat ___ with a spoon. | rice | milk tea | juice | water | rice แปลว่า ข้าว
 ? ❓👎 | Do you like fish? (ไม่ชอบ) ตอบว่าอย่างไร | No, I don't. | No, I'm not. | No, it isn't. | No, I can't. | ถามด้วย Do ตอบด้วย don't
 # 2 | 🐱🐱 | One and Many หนึ่งหรือหลาย
+~ {"kind":"art","params":{"id":"e2many"}}
 - 🐱 | one cat | แมว 1 ตัว
 - 🐱🐱 | two cats | มากกว่าหนึ่ง เติม s
 - 📦 | one box → two boxes | คำท้าย x s sh ch เติม es
@@ -93,6 +100,7 @@ export const ENGLISH = `
 ? 🦶🦶 | one foot, two ___ | feet | foots | footes | feets | เป็นคำพิเศษ
 ? 🌳🌳🌳🌳 | There are four ___. | trees | tree | treees | treies | หลายต้นเติม s
 # 2 | 📦 | Where is it? อยู่ที่ไหน
+~ {"kind":"art","params":{"id":"e2where"}}
 - 📦 | in | ข้างใน
 - 🛏️ | on | บน แตะผิวอยู่
 - 🪑 | under | ข้างใต้
@@ -107,6 +115,7 @@ export const ENGLISH = `
 ? 🐶🛏️ | สุนัขอยู่ใต้เตียง ข้อใดถูก | The dog is under the bed. | The dog is on the bed. | The dog is in the bed. | The bed is under the dog. | under แปลว่า ใต้
 
 # 3 | 📅 | Days and Months วันและเดือน
+~ {"kind":"art","params":{"id":"e3days"}}
 - 📅 | 7 days | Sunday Monday Tuesday Wednesday Thursday Friday Saturday
 - 🗓️ | 12 months | January ถึง December
 - 🎂 | on Monday | วันใช้ on
@@ -120,6 +129,7 @@ export const ENGLISH = `
 ? 🎉 | วันก่อนวัน Sunday คือวันใด | Saturday | Monday | Friday | Thursday | Saturday แล้วเป็น Sunday
 ? 👑🎂 | My birthday is ___ August. | in | on | at | to | หน้าเดือนใช้ in
 # 3 | 🐰 | have / has มี
+~ {"kind":"art","params":{"id":"e3have"}}
 - 🙋 | I have | ฉันมี · You, We, They ก็ใช้ have
 - 👧 | She has | เธอมี · He, It ก็ใช้ has
 - 🐰 | It has long ears. | มันมีหูยาว
@@ -133,6 +143,7 @@ export const ENGLISH = `
 ? 👧🚫 | She ___ have a pen. (ไม่มี) | doesn't | don't | isn't | hasn't to | she ใช้ doesn't
 ? ❓📏 | ___ you have a ruler? | Do | Does | Are | Is | you ใช้ Do
 # 3 | 🏊 | I can ... ความสามารถ
+~ {"kind":"art","params":{"id":"e3can"}}
 - 🏊 | I can swim. | ฉันว่ายน้ำได้
 - 🚫 | I can't fly. | ฉันบินไม่ได้
 - ❓ | Can you sing? | ร้องเพลงได้ไหม · Yes, I can. / No, I can't.
@@ -161,6 +172,7 @@ export const ENGLISH = `
 ? 🕛☀️ | twelve o'clock ตอนกลางวัน เรียกว่าอะไร | noon | midnight | morning | evening | noon คือ เที่ยงวัน
 
 # 4 | ☀️ | Every Day: Present Simple
+~ {"kind":"art","params":{"id":"e4simple"}}
 - 🔁 | ใช้เมื่อ | ทำเป็นประจำ หรือเรื่องจริงเสมอ
 - 👥 | I You We They | กริยาไม่เติม s เช่น They play.
 - 👤 | He She It | กริยาเติม s หรือ es เช่น She plays. He watches.
@@ -174,6 +186,7 @@ export const ENGLISH = `
 ? 🐄🌿 | Cows ___ grass. | eat | eats | eating | is eat | cows หลายตัวไม่เติม s
 ? 🏏 | study เมื่อใช้กับ he เขียนอย่างไร | studies | studys | studyes | study | เปลี่ยน y เป็น i เติม es
 # 4 | 🎬 | Right Now: Present Continuous
+~ {"kind":"art","params":{"id":"e4cont"}}
 - 🎬 | รูปประโยค | am / is / are + กริยาเติม ing
 - ⏰ | คำบอกเวลา | now, right now, Look!, Listen!
 - 🏃 | run → running | เพิ่ม n อีกตัว
@@ -187,6 +200,7 @@ export const ENGLISH = `
 ? 👨‍👩‍👧🍽️ | We ___ dinner right now. | are having | is having | have | has | we ใช้ are
 ? 🚫😴 | "เขาไม่ได้กำลังนอน" ตรงกับข้อใด | He isn't sleeping. | He doesn't sleeping. | He not sleeping. | He don't sleep. | ใส่ not หลัง is
 # 4 | ❓ | Asking Questions คำถาม Wh-
+~ {"kind":"art","params":{"id":"e4wh"}}
 - 👤 | Who | ใคร · What อะไร
 - 📍 | Where | ที่ไหน · When เมื่อไร
 - 🤔 | Why | ทำไม ตอบด้วย because
@@ -200,6 +214,7 @@ export const ENGLISH = `
 ? 🎂 | ___ are you? - I'm ten. | How old | How many | How much | How long | ถามอายุ
 ? 🍽️ | ___ do you have for lunch? - Fried rice. | What | Who | Where | When | ถามว่าอะไร
 # 4 | 🥛 | some, any, much, many
+~ {"kind":"art","params":{"id":"e4some"}}
 - 🍎 | นับได้ | apples, eggs ใช้ many
 - 🥛 | นับไม่ได้ | milk, water, rice ใช้ much
 - ✅ | some | ประโยคบอกเล่า
@@ -214,6 +229,7 @@ export const ENGLISH = `
 ? 👧👦 | How ___ students are in your class? | many | much | any | old | students นับได้
 
 # 5 | ⏪ | Yesterday: Past Simple
+~ {"kind":"art","params":{"id":"e5past"}}
 - ⏪ | ใช้เมื่อ | เหตุการณ์จบแล้ว เช่น yesterday, last week, ago
 - ➕ | กริยาปกติ | เติม ed เช่น play → played
 - 🔀 | กริยาไม่ปกติ | go → went, eat → ate, see → saw, buy → bought
@@ -227,6 +243,7 @@ export const ENGLISH = `
 ? 🛍️ | buy เป็นรูปอดีตคือคำใด | bought | buyed | brought | buys | brought เป็นอดีตของ bring
 ? 👦👦 | The boys ___ very tired yesterday. | were | was | are | is | หลายคนในอดีตใช้ were
 # 5 | 📏 | Comparing เปรียบเทียบ
+~ {"kind":"art","params":{"id":"e5compare"}}
 - 📏 | สองสิ่ง | adj + er + than เช่น taller than
 - 🏆 | สูงสุด | the + adj + est เช่น the tallest
 - 🔤 | คำยาว | more beautiful, the most beautiful
@@ -240,6 +257,7 @@ export const ENGLISH = `
 ? 😢 | bad ขั้นกว่าคือคำใด | worse | badder | worst | more bad | bad worse worst
 ? 📚 | This book is the ___ interesting of all. | most | more | much | very | คำยาวขั้นสูงสุดใช้ the most
 # 5 | 🗺️ | Directions บอกทาง
+~ {"kind":"art","params":{"id":"e5direct"}}
 - ⬆️ | Go straight | ตรงไป
 - ⬅️ | Turn left | เลี้ยวซ้าย · Turn right เลี้ยวขวา
 - 🏦 | between | อยู่ระหว่าง · opposite อยู่ตรงข้าม
@@ -268,6 +286,7 @@ export const ENGLISH = `
 ? 2️⃣ | twice a day แปลว่าอะไร | วันละสองครั้ง | สองวันครั้ง | ทุกสองชั่วโมง | สองสัปดาห์ | twice คือ สองครั้ง
 
 # 6 | 🔮 | The Future อนาคต
+~ {"kind":"art","params":{"id":"e6future"}}
 - 🔮 | will + กริยาเดิม | ตัดสินใจตอนนั้น หรือคาดคะเน
 - 🗓️ | be going to | วางแผนไว้แล้ว
 - 🌧️ | มีหลักฐาน | Look at the clouds! It is going to rain.
@@ -281,6 +300,7 @@ export const ENGLISH = `
 ? 🚫 | will not เขียนย่อว่าอะไร | won't | willn't | wouldn't | don't | will not = won't
 ? ⏰ | คำใดใช้กับอนาคต | next Monday | last Monday | yesterday | two days ago | next แปลว่า ถัดไป
 # 6 | 🔗 | Connecting Ideas คำเชื่อม
+~ {"kind":"art","params":{"id":"e6conj"}}
 - ➕ | and | และ
 - ↔️ | but | แต่
 - ➡️ | so | ดังนั้น ตามด้วยผล
@@ -294,6 +314,7 @@ export const ENGLISH = `
 ? 📚✅ | If you study hard, you ___ the test. | will pass | passed | passing | pass did | If + present, will + กริยาเดิม
 ? 🐶🐱 | I have a dog ___ a cat. | and | but | so | because | เพิ่มอีกอย่าง
 # 6 | 🪧 | Signs and Notices ป้ายต่าง ๆ
+~ {"kind":"art","params":{"id":"e6sign"}}
 - 🚭 | No smoking | ห้ามสูบบุหรี่
 - 🚪 | Exit | ทางออก · Entrance ทางเข้า
 - ⚠️ | Wet floor | พื้นเปียก ระวังลื่น
@@ -307,6 +328,7 @@ export const ENGLISH = `
 ? 🏷️ | BUY 1 GET 1 FREE หมายความว่าอะไร | You pay for one and get two. | Everything is free. | You must buy ten. | The shop is closed. | ซื้อหนึ่ง แถมหนึ่ง
 ? 🌱🚷 | KEEP OFF THE GRASS หมายความว่าอะไร | Don't walk on the grass. | Cut the grass. | Sit on the grass. | Buy some grass. | keep off คือ อย่าเข้าไป
 # 6 | 📖 | Reading for Meaning อ่านจับใจความ
+~ {"kind":"art","params":{"id":"e6read"}}
 - 🎯 | Main idea | เรื่องหลักของทั้งบท มักอยู่ประโยคแรกหรือท้าย
 - 🔎 | Detail | หาคำในคำถามแล้วกลับไปอ่านตรงนั้น
 - 👉 | Reference | it, they, he แทนคำที่อยู่ก่อนหน้า

@@ -30,7 +30,7 @@ const { passwordInput, hashSecret, verifySecret } = await import("../src/lib/ser
 const { getStore } = await import("../src/lib/server/store.ts");
 const { starterExercises } = await import("../src/lib/server/seed-exercises.ts");
 const { GRADE_UNITS, emojiList } = await import("../src/lib/grades/index.ts");
-const GRADE_ART_SOURCE = readFileSync(new URL("../src/components/GradeArt.tsx", import.meta.url), "utf8").replaceAll("\r", "");
+const GRADE_ART_SOURCE = ["GradeArt", "GradeArtBasic"].map((f) => readFileSync(new URL(`../src/components/${f}.tsx`, import.meta.url), "utf8")).join("").replaceAll("\r", "");
 const DIAGRAM_KINDS_USED = new Set([...readFileSync(new URL("../src/components/Diagrams.tsx", import.meta.url), "utf8").matchAll(/case "(\w+)": return/g)].map((m) => m[1]));
 const { summarizeMonth, summarizeRange, EXPENSE_CATEGORIES, payrollForMonth, courseHours, budgetStatus } = await import("../src/lib/finance.ts");
 const { overlaps, findConflicts, weeklyGrid } = await import("../src/lib/timetable.ts");
@@ -81,7 +81,8 @@ test("grade content covers every grade and subject with pictures", () => {
       const at = `${subject} ป.${u.grade} ${u.title}`;
       assert.ok(u.facts.length >= 3 && new Set(u.facts.map((f) => f.name)).size === u.facts.length, `${at}: สรุปขาดหรือหัวข้อซ้ำ`);
       for (const f of u.facts) assert.ok(emojiList(f.icon).length && f.name.length <= 60 && f.text && f.text.length <= 400, `${at}: ${f.name}`);
-      if (u.visual) assert.ok(DIAGRAM_KINDS_USED.has(u.visual.kind), `${at}: ภาพ ${u.visual.kind}`);
+      assert.ok(u.visual && u.visual.kind !== "table", `${at}: ต้องมีภาพทุกเรื่อง ตารางไม่นับ`);
+      assert.ok(DIAGRAM_KINDS_USED.has(u.visual.kind), `${at}: ภาพ ${u.visual.kind}`);
       if (u.visual?.kind === "art") assert.ok(GRADE_ART_SOURCE.includes(`\n  ${u.visual.params.id}: [`), `${at}: ไม่มีภาพ ${u.visual.params.id}`);
       assert.ok(subject === "math" ? !u.quiz.length : u.quiz.length >= 8, `${at}: จำนวนโจทย์`);
       for (const q of u.quiz) {
