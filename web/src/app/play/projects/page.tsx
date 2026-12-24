@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useState } from "react";
-import { AvatarSvg } from "@/components/AvatarSvg";
+import { AvatarPic } from "@/components/Avatar3D";
 import { HtmlFrame } from "@/components/HtmlFrame";
 import { ProjectCard, ShareBox } from "@/components/Portfolio";
 import { Badge, ErrorText, Field, Input } from "@/components/ui";
@@ -205,7 +205,7 @@ export default function MyProjectsPage() {
 
         <section className="grid gap-4 rounded-3xl bg-white p-4 shadow-md" aria-label="โปรไฟล์ของหนู">
           <div className="flex items-center gap-4">
-            <div className="shrink-0 overflow-hidden rounded-3xl"><AvatarSvg equipped={data.equipped} size={96} /></div>
+            <div className="shrink-0 overflow-hidden rounded-3xl"><AvatarPic equipped={data.equipped} size={96} view="bust" /></div>
             <div className="grid min-w-0 gap-1">
               <h1 className="text-2xl font-bold break-words">{current.name ?? "สร้างโปรไฟล์ของหนู"}</h1>
               {current.bio && <p className="whitespace-pre-line break-words text-gray-700">{current.bio}</p>}

@@ -32,7 +32,7 @@ description: สถาปัตยกรรม กฎการแก้โค้
 | `src/lib/server/settings.ts` | อ่านค่าจริงที่เจ้าของตั้งไว้ (collection `settings`) — **ใช้ตัวนี้ ไม่ใช่ค่าคงที่** |
 | `src/lib/server/seed-exercises.ts` | ชุดโจทย์เริ่มต้น 57 ชุด |
 | `src/lib/modules.ts` | ทะเบียนหน้าจอ — สร้างทั้งเมนูหลังบ้านและหน้าคู่มือ |
-| `src/components/AvatarSvg.tsx` | รูป avatar (id ต้องตรงกับ `AVATAR_ITEMS`) |
+| `src/lib/avatar/items.ts` | โมเดล 3D ของไอเทม ออร่า พลังฝังไอเทม ฉาก (three.js วาดด้วยโค้ด · id ต้องตรงกับ `AVATAR_ITEMS`) · แสดงผลผ่าน `components/Avatar3D.tsx` |
 | `scripts/smoke.mjs` | ทดสอบ API ทั้งระบบ |
 | `docs/GO_LIVE.md` | ขั้นตอนต่อ Firestore / Vercel / LINE / AI ของจริง |
 | `web/AGENTS.md` | กฎ Next.js 16 (อ่านก่อนใช้ API ที่ไม่แน่ใจ) |

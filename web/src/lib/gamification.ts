@@ -65,7 +65,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "level_5", name: "พลังระดับ 5", description: "เลเวลถึง 5", emoji: "⚡", coins: 25, check: (p) => levelFromXp(p.xp) >= 5 },
 ];
 
-// รูปจริงวาดใน components/AvatarSvg.tsx ตาม id — เพิ่มไอเทมต้องเพิ่มทั้งสองที่
+// โมเดล 3D วาดใน lib/avatar/items.ts ตาม id — เพิ่มไอเทมต้องเพิ่มทั้งสองที่
 export const AVATAR_ITEMS: AvatarItem[] = [
   { id: "bg_sky", slot: "background", name: "ท้องฟ้า", emoji: "🌤️", unlock: {} },
   { id: "outfit_uniform", slot: "outfit", name: "ชุดนักเรียน", emoji: "👕", unlock: {} },
@@ -117,11 +117,81 @@ export const AVATAR_ITEMS: AvatarItem[] = [
   { id: "outfit_chef", slot: "outfit", name: "ชุดเชฟ", emoji: "🧑‍🍳", unlock: { achievementId: "q_100" } },
   { id: "back_wings", slot: "back", name: "ปีกนางฟ้า", emoji: "🪽", unlock: { achievementId: "perfect_5" } },
   { id: "back_dragon", slot: "back", name: "ปีกมังกร", emoji: "🐉", unlock: { achievementId: "streak_7" } },
+  // แฟนตาซีสายเท่ + สายฟรุ้งฟริ้ง (โมเดล 3D ใน lib/avatar/items.ts)
+  { id: "hair_twin", slot: "hair", name: "ทวินเทลพาสเทล", emoji: "🎀", unlock: {} },
+  { id: "hair_long", slot: "hair", name: "ผมยาวเจ้าหญิง", emoji: "👸", unlock: {} },
+  { id: "hair_flame", slot: "hair", name: "ผมเพลิงนักสู้", emoji: "🔥", unlock: { level: 6 } },
+  { id: "hair_galaxy", slot: "hair", name: "ผมกาแล็กซี", emoji: "🌌", unlock: { level: 8 } },
+  { id: "face_sparkle", slot: "face", name: "ตาประกายวิบวับ", emoji: "✨", unlock: {} },
+  { id: "face_fierce", slot: "face", name: "ตานักสู้", emoji: "😤", unlock: {} },
+  { id: "face_heart", slot: "face", name: "ตาหัวใจ", emoji: "😍", unlock: { level: 4 } },
+  { id: "hat_bow", slot: "hat", name: "โบว์ยักษ์", emoji: "🎀", unlock: { level: 2 } },
+  { id: "hat_tiara", slot: "hat", name: "เทียร่าผลึกน้ำแข็ง", emoji: "💎", unlock: { level: 3 } },
+  { id: "hat_horns", slot: "hat", name: "เขามังกรเพลิง", emoji: "😈", unlock: { level: 4 } },
+  { id: "hat_unicorn", slot: "hat", name: "เขายูนิคอร์น", emoji: "🦄", unlock: { level: 4 } },
+  { id: "hat_dragonhelm", slot: "hat", name: "หมวกราชามังกร", emoji: "🐲", unlock: { level: 7 } },
+  { id: "hat_voidhood", slot: "hat", name: "ฮู้ดจอมเวทเงา", emoji: "🔮", unlock: { level: 10 } },
+  { id: "hat_halo", slot: "hat", name: "วงแหวนสุริยเทพ", emoji: "🌞", unlock: { achievementId: "streak_7" } },
+  { id: "outfit_fairy", slot: "outfit", name: "ชุดนางฟ้าดอกไม้", emoji: "🌷", unlock: { level: 3 } },
+  { id: "outfit_unicorn", slot: "outfit", name: "ชุดยูนิคอร์น", emoji: "🦄", unlock: { level: 4 } },
+  { id: "outfit_dragonknight", slot: "outfit", name: "เกราะอัศวินมังกร", emoji: "🐉", unlock: { level: 5 } },
+  { id: "outfit_mermaid", slot: "outfit", name: "ชุดเงือกมุก", emoji: "🧜", unlock: { level: 6 } },
+  { id: "outfit_frost", slot: "outfit", name: "เกราะผลึกน้ำแข็ง", emoji: "❄️", unlock: { level: 7 } },
+  { id: "outfit_idol", slot: "outfit", name: "ชุดไอดอลดวงดาว", emoji: "🎤", unlock: { level: 8 } },
+  { id: "outfit_void", slot: "outfit", name: "เกราะจอมเวทเงา", emoji: "🌑", unlock: { level: 10 } },
+  { id: "outfit_celestial", slot: "outfit", name: "ชุดสุริยเทพ", emoji: "☀️", unlock: { achievementId: "perfect_5" } },
+  { id: "back_fairy", slot: "back", name: "ปีกผีเสื้อแก้ว", emoji: "🦋", unlock: { level: 3 } },
+  { id: "back_foxtail", slot: "back", name: "หางจิ้งจอกเก้าหาง", emoji: "🦊", unlock: { level: 5 } },
+  { id: "back_phoenix", slot: "back", name: "ปีกฟีนิกซ์", emoji: "🔥", unlock: { level: 6 } },
+  { id: "back_crystal", slot: "back", name: "ปีกผลึก", emoji: "💠", unlock: { level: 7 } },
+  { id: "back_blades", slot: "back", name: "ดาบบินหกเล่ม", emoji: "⚔️", unlock: { level: 9 } },
+  { id: "back_void", slot: "back", name: "ปีกราชันเงา", emoji: "🦇", unlock: { level: 11 } },
+  { id: "hand_lollipop", slot: "hand", name: "อมยิ้มยักษ์", emoji: "🍭", unlock: { level: 2 } },
+  { id: "hand_moonwand", slot: "hand", name: "คทาจันทรา", emoji: "🌙", unlock: { level: 3 } },
+  { id: "hand_icestaff", slot: "hand", name: "ไม้เท้าน้ำแข็ง", emoji: "🧊", unlock: { level: 5 } },
+  { id: "hand_dragonblade", slot: "hand", name: "ดาบมังกรเพลิง", emoji: "🗡️", unlock: { level: 6 } },
+  { id: "hand_thorhammer", slot: "hand", name: "ค้อนสายฟ้า", emoji: "🔨", unlock: { level: 7 } },
+  { id: "hand_scythe", slot: "hand", name: "เคียวเงาจันทร์", emoji: "🌘", unlock: { level: 9 } },
+  { id: "pet_fox", slot: "pet", name: "จิ้งจอกสามหาง", emoji: "🦊", unlock: { level: 3 } },
+  { id: "pet_unicorn", slot: "pet", name: "ยูนิคอร์นน้อย", emoji: "🦄", unlock: { level: 4 } },
+  { id: "pet_ghost", slot: "pet", name: "ผีน้อยขี้อาย", emoji: "👻", unlock: { level: 5 } },
+  { id: "pet_phoenix", slot: "pet", name: "ลูกฟีนิกซ์", emoji: "🐦‍🔥", unlock: { level: 6 } },
+  { id: "pet_voiddragon", slot: "pet", name: "มังกรเงาน้อย", emoji: "🐉", unlock: { level: 9 } },
+  { id: "bg_sakura", slot: "background", name: "สวนซากุระ", emoji: "🌸", unlock: { level: 3 } },
+  { id: "bg_volcano", slot: "background", name: "ปากปล่องภูเขาไฟ", emoji: "🌋", unlock: { level: 5 } },
+  { id: "bg_crystal", slot: "background", name: "ถ้ำผลึกเวท", emoji: "💎", unlock: { level: 6 } },
+  { id: "bg_heaven", slot: "background", name: "วิหารลอยฟ้า", emoji: "🏛️", unlock: { level: 9 } },
+  { id: "aura_spark", slot: "aura", name: "ละอองดาว", emoji: "✨", unlock: {} },
+  { id: "aura_bubble", slot: "aura", name: "ฟองสบู่", emoji: "🫧", unlock: { level: 2 } },
+  { id: "aura_sakura", slot: "aura", name: "ซากุระโปรย", emoji: "🌸", unlock: { level: 3 } },
+  { id: "aura_fire", slot: "aura", name: "เพลิงนักสู้", emoji: "🔥", unlock: { level: 4 } },
+  { id: "aura_ice", slot: "aura", name: "ผลึกเหมันต์", emoji: "❄️", unlock: { level: 5 } },
+  { id: "aura_lightning", slot: "aura", name: "สายฟ้าฟาด", emoji: "⚡", unlock: { level: 6 } },
+  { id: "aura_galaxy", slot: "aura", name: "กาแล็กซี", emoji: "🪐", unlock: { level: 8 } },
+  { id: "aura_shadow", slot: "aura", name: "ราชันเงา", emoji: "🔮", unlock: { level: 11 } },
+  { id: "aura_heart", slot: "aura", name: "หัวใจฟรุ้งฟริ้ง", emoji: "💖", unlock: { achievementId: "streak_3" } },
+  { id: "aura_rainbow", slot: "aura", name: "สายรุ้งนำโชค", emoji: "🌈", unlock: { achievementId: "perfect" } },
+  { id: "aura_gold", slot: "aura", name: "เทพทองคำ", emoji: "👑", unlock: { achievementId: "perfect_5" } },
+  { id: "fx_star", slot: "fx", name: "พลังดาว", emoji: "⭐", unlock: {} },
+  { id: "fx_fire", slot: "fx", name: "พลังไฟ", emoji: "🔥", unlock: { level: 3 } },
+  { id: "fx_ice", slot: "fx", name: "พลังน้ำแข็ง", emoji: "❄️", unlock: { level: 3 } },
+  { id: "fx_sakura", slot: "fx", name: "พลังซากุระ", emoji: "🌸", unlock: { level: 4 } },
+  { id: "fx_bolt", slot: "fx", name: "พลังสายฟ้า", emoji: "⚡", unlock: { level: 5 } },
+  { id: "fx_rainbow", slot: "fx", name: "พลังสายรุ้ง", emoji: "🌈", unlock: { level: 7 } },
+  { id: "fx_void", slot: "fx", name: "พลังเงา", emoji: "🔮", unlock: { level: 9 } },
+  { id: "fx_heart", slot: "fx", name: "พลังหัวใจ", emoji: "💗", unlock: { achievementId: "streak_3" } },
 ];
 
 /** ของที่ไม่มีเงื่อนไขปลดล็อก ทุกคนใส่ได้เลย (โปรไฟล์เก่าไม่ต้องแก้ข้อมูล) */
 export function ownsItem(profile: Pick<PlayerProfile, "ownedItemIds">, item: AvatarItem): boolean {
   return Object.keys(item.unlock).length === 0 || profile.ownedItemIds.includes(item.id);
+}
+
+/** ระดับความหายากของไอเทม ใช้แต่งกรอบในตู้เสื้อผ้าเท่านั้น (0 ทั่วไป 1 หายาก 2 มหากาพย์ 3 ตำนาน) */
+export function rarity({ unlock }: Pick<AvatarItem, "unlock">): 0 | 1 | 2 | 3 {
+  if (unlock.achievementId) return ["perfect_5", "streak_7"].includes(unlock.achievementId) ? 3 : 2;
+  const level = unlock.level ?? 0;
+  return level >= 9 ? 3 : level >= 6 ? 2 : level >= 3 ? 1 : 0;
 }
 
 export function newProfile(studentId: string): PlayerProfile {

@@ -137,10 +137,12 @@ check("ตอบแล้วได้เฉลย + คำอธิบาย", r
 check("ตอบซ้ำข้อเดิม → 400", (await kid.call("play/answer", { attemptId: run.attemptId, index: 0, choice: 0 })).status === 400);
 r = await kid.call("play/finish", { attemptId: run.attemptId });
 check("จบชุด: 3/3 ได้ 50 XP, 20 เหรียญ, เลเวลอัป", r.data.correct === 3 && r.data.xpEarned === 50 && r.data.coinsEarned === 20 && r.data.leveledUp === true, JSON.stringify(r.data));
-check("ปลดล็อก achievement 2 อัน + ไอเทม 4 ชิ้น", r.data.newAchievements?.length === 2 && r.data.newItems?.length === 4, JSON.stringify(r.data));
+check("ปลดล็อก achievement 2 อัน + ไอเทม 8 ชิ้น", r.data.newAchievements?.length === 2 && r.data.newItems?.length === 8, JSON.stringify(r.data));
 check("กดจบซ้ำ → 400 (ไม่ได้คะแนนสองรอบ)", (await kid.call("play/finish", { attemptId: run.attemptId })).status === 400);
 check("ใส่ไอเทมที่มี", (await kid.call("play/equip", { slot: "hat", itemId: "hat_cap" })).status === 200);
 check("ใส่ผม/หน้าที่ทุกคนมีได้เลย", (await kid.call("play/equip", { slot: "hair", itemId: "hair_pony" })).status === 200);
+check("ใส่ออร่า + ฝังพลังที่ของถือ", (await kid.call("play/equip", { slot: "aura", itemId: "aura_spark" })).status === 200 && (await kid.call("play/equip", { slot: "fx_hand", itemId: "fx_star" })).status === 200);
+check("ฝังพลังในช่องที่ไม่ใช่พลัง → 400", (await kid.call("play/equip", { slot: "fx_hand", itemId: "aura_spark" })).status === 400);
 check("ใส่ของผิดช่อง → 400", (await kid.call("play/equip", { slot: "hat", itemId: "hair_pony" })).status === 400);
 check("ใส่ไอเทมที่ยังไม่ปลดล็อก → 400", (await kid.call("play/equip", { slot: "pet", itemId: "pet_dragon" })).status === 400);
 

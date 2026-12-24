@@ -161,11 +161,12 @@ body {
   .m1-mv { transition: none; }
 }
 
-/* ตัวละครบล็อก: หายใจ + กะพริบตา เฉพาะรูปใหญ่ (AvatarSvg alive) */
-@keyframes buk-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-.buk-avatar .buk-avatar-body, .buk-avatar .buk-blink { transform-box: fill-box; }
-.buk-avatar .buk-avatar-body { transform-origin: 50% 100%; animation: buk-breathe 3.4s ease-in-out infinite; }
-.buk-avatar .buk-blink { transform-origin: 50% 50%; animation: buk-blink 4s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .buk-avatar .buk-avatar-body, .buk-avatar .buk-blink { animation: none; }
-}
+/* ตู้เสื้อผ้า: กรอบไอเทมตามความหายาก แสงวิ่งผ่านเฉพาะระดับมหากาพย์ขึ้นไป */
+.buk-item { background: linear-gradient(160deg, var(--r1), var(--r2)); box-shadow: inset 0 0 0 2px var(--r3), 0 8px 18px -10px var(--r3); }
+.buk-item[data-rarity="0"] { --r1: #ffffff; --r2: #e8edf5; --r3: #c3cddd; }
+.buk-item[data-rarity="1"] { --r1: #e6f6ff; --r2: #a9dcff; --r3: #38a8f0; }
+.buk-item[data-rarity="2"] { --r1: #faeaff; --r2: #dcb2ff; --r3: #a855f7; }
+.buk-item[data-rarity="3"] { --r1: #fff8dc; --r2: #ffc861; --r3: #f08c00; }
+.buk-item[data-rarity="2"]::after, .buk-item[data-rarity="3"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.75) 50%, transparent 58%) 0 0 / 280% 100%; animation: buk-shine 3.6s ease-in-out infinite; }
+@keyframes buk-shine { 0%, 35% { background-position: 130% 0; } 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .buk-item::after { animation: none !important; } }

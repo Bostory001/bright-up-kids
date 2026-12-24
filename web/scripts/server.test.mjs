@@ -631,9 +631,10 @@ for (const [subject, { facts, papers }] of Object.entries(M1_FACTS)) test(`ช�
 
 const { AVATAR_ITEMS, ownsItem } = await import("../src/lib/gamification.ts");
 test("avatar items: unique ids, every item is drawn, free items need no unlock", async () => {
-  const art = await (await import("node:fs/promises")).readFile(new URL("../src/components/AvatarSvg.tsx", import.meta.url), "utf8");
+  const art = await (await import("node:fs/promises")).readFile(new URL("../src/lib/avatar/items.ts", import.meta.url), "utf8");
   assert.equal(new Set(AVATAR_ITEMS.map((i) => i.id)).size, AVATAR_ITEMS.length);
   for (const i of AVATAR_ITEMS) assert.ok(art.includes(`  ${i.id}: `), `${i.id}: ยังไม่ได้วาด`);
+  for (const slot of ["aura", "fx"]) assert.ok(AVATAR_ITEMS.some((i) => i.slot === slot && !Object.keys(i.unlock).length), `${slot}: ต้องมีของฟรีให้ลอง`);
   const fresh = { ownedItemIds: [] };
   assert.equal(ownsItem(fresh, AVATAR_ITEMS.find((i) => i.id === "hair_pony")), true);
   assert.equal(ownsItem(fresh, AVATAR_ITEMS.find((i) => i.id === "back_wings")), false);

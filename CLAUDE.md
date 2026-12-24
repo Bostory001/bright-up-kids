@@ -43,7 +43,7 @@
 | `src/lib/server/seed-exercises.ts` | ชุดโจทย์เริ่มต้น 57 ชุด (แต่งเอง นำเข้าเป็นร่าง) |
 | `src/lib/finance.ts` | สรุปการเงิน: รายรับ − รายจ่าย − royalty = กำไร (คิดฝั่ง server ที่เดียว) + ทะเบียน 13 หมวดค่าใช้จ่าย |
 | `src/lib/modules.ts` | ทะเบียนหน้าจอ — สร้างทั้งเมนูหลังบ้านและหน้าคู่มือ |
-| `src/components/AvatarSvg.tsx` | รูป avatar (id ต้องตรงกับ `AVATAR_ITEMS`) |
+| `src/lib/avatar/items.ts` | โมเดล 3D ของไอเทม ออร่า พลังฝังไอเทม ฉาก (three.js วาดด้วยโค้ด · id ต้องตรงกับ `AVATAR_ITEMS`) · แสดงผลผ่าน `components/Avatar3D.tsx` |
 | `scripts/smoke.mjs` | ทดสอบ API ทั้งระบบ (รันผ่าน `npm run smoke:isolated`) |
 | `docs/GO_LIVE.md` | ขั้นตอนต่อ Firestore / Vercel / LINE / AI ของจริง |
 

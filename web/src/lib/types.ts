@@ -24,7 +24,9 @@ export type ExpenseCategory =
   | "teaching"     // อุปกรณ์การสอน ปากกาไวท์บอร์ด
   | "repair"       // ซ่อมแซมเล็กน้อย หลอดไฟ ถ่าน
   | "other";       // อื่น ๆ
-export type AvatarSlot = "background" | "outfit" | "hair" | "face" | "hat" | "back" | "hand" | "pet";
+export type AvatarSlot = "background" | "outfit" | "hair" | "face" | "hat" | "back" | "hand" | "pet" | "aura" | "fx";
+/** ช่องที่ใส่ได้จริงบนตัวละคร: พลัง (fx) ฝังแยกได้ 3 จุด คือ หมวก หลัง ของถือ */
+export type EquipSlot = Exclude<AvatarSlot, "fx"> | "fx_hat" | "fx_back" | "fx_hand";
 
 /**
  * ผู้ใช้ระบบ (เจ้าของ ครู ผู้ปกครอง) — นักเรียนไม่อยู่ที่นี่ ใช้รหัสนักเรียน + PIN
@@ -415,7 +417,7 @@ export interface PlayerProfile {
   achievementIds: string[];
   ownedItemIds: string[];
   /** ของแต่งตัวที่ใส่อยู่ แยกตามช่อง */
-  equipped: Partial<Record<AvatarSlot, string>>;
+  equipped: Partial<Record<EquipSlot, string>>;
 }
 
 /**

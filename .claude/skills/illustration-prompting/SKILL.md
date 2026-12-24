@@ -80,7 +80,7 @@ extra limbs, deformed hands, adult content
 
 ## 5. avatar (R18/H1) — ข้อจำกัดทางเทคนิค
 
-ระบบใช้ SVG ซ้อนชั้น 4 ช่อง: `background` · `outfit` · `hat` · `pet` (ดู `web/src/components/AvatarSvg.tsx`)
+ระบบใช้โมเดล 3D ที่วาดด้วยโค้ด ไม่ใช้ไฟล์ภาพ (ดู `web/src/lib/avatar/items.ts`)
 
 - id ของภาพ **ต้องตรงกับ `AVATAR_ITEMS`** ใน `gamification.ts`
 - แต่ละชิ้นต้องซ้อนกับชิ้นอื่นได้โดยไม่ทับกันผิดที่ → ใช้ **กรอบและจุดกึ่งกลางเดียวกันทุกชิ้น**

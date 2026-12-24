@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { groupUnits, thaiDate, unitEmoji, visibleExercises, type ExerciseCard, type ExerciseFilter } from "@/lib/play-view";
-import { AvatarSvg } from "@/components/AvatarSvg";
+import { AvatarPic, AvatarStage } from "@/components/Avatar3D";
 import { Wardrobe } from "@/components/Wardrobe";
 import { LessonsView } from "@/components/LessonsView";
 import { api, go, useLoad } from "@/lib/client/api";
 import { Diagram } from "@/components/Diagrams";
 import { SkillTree, toBranches, unitDone, unitState } from "@/components/SkillTree";
-import type { AvatarSlot, PlayerProfile, Redemption, TeachCard, Visual } from "@/lib/types";
+import type { AvatarSlot, EquipSlot, PlayerProfile, Redemption, TeachCard, Visual } from "@/lib/types";
 import { SUBJECT_SHORT, gradeLabel } from "@/lib/grade";
 
 interface Home {
@@ -422,7 +422,7 @@ export default function PlayPage() {
     setExitRequested(true);
   };
 
-  const equip = (slot: AvatarSlot, itemId: string | null) =>
+  const equip = (slot: EquipSlot, itemId: string | null) =>
     act(async () => {
       await api("play/equip", { slot, itemId });
       home.reload();
@@ -762,7 +762,7 @@ export default function PlayPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-3 sm:p-4">
       <header className="sticky top-0 z-10 -mx-3 flex flex-col gap-2 bg-amber-50/95 px-3 pt-1 pb-2 backdrop-blur sm:-mx-4 sm:px-4">
         <div className="flex items-center gap-3">
-          <AvatarSvg equipped={h.profile.equipped} size={44} />
+          <AvatarPic equipped={h.profile.equipped} size={44} view="bust" keep />
           <div className="min-w-0 flex-1 leading-tight">
             <b className="block truncate">น้อง{h.student.nickname}</b>
             <span className="text-xs font-bold text-amber-700">Lv.{h.level.level} {h.level.title}</span>
@@ -976,11 +976,12 @@ export default function PlayPage() {
                   ))}
                 </div>
                 <section className={card + " flex items-center gap-4"}>
-                  <button onClick={() => setMeTab("wardrobe")} aria-label="ไปแต่งตัว" className="shrink-0 active:scale-95"><AvatarSvg equipped={h.profile.equipped} size={128} alive /></button>
-                  <div className="flex-1">
+                  <AvatarStage equipped={h.profile.equipped} className="h-60 w-44 shrink-0" />
+                  <div className="min-w-0 flex-1">
                     <b className="text-lg">Lv.{h.level.level} {h.level.title}</b>
                     <div role="progressbar" aria-label="พลังเลเวล" aria-valuemin={0} aria-valuemax={h.level.needed} aria-valuenow={h.level.current} className="mt-2 h-3 overflow-hidden rounded-full bg-gray-200"><div className="h-full bg-amber-400" style={{ width: `${h.level.percent}%` }} /></div>
                     <p className="mt-1 text-sm text-gray-600">พลัง {h.level.current}/{h.level.needed} XP · 🪙 {h.profile.coins}</p>
+                    <button onClick={() => setMeTab("wardrobe")} className="mt-3 min-h-16 w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-violet-600 px-3 font-bold text-white active:scale-95">✨ แต่งตัว ใส่ออร่า</button>
                   </div>
                 </section>
                 <section className={card} aria-label="ประวัติการฝึก">
