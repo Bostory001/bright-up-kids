@@ -14,7 +14,7 @@ export const Row = ({ y = 10, items, arrows }: { y?: number; items: [emoji: stri
   return <>{items.map(([e, a, b], i) => <g key={a + i}>
     <rect x={i * w + (arrows ? 10 : 5)} y={y} width={w - (arrows ? 20 : 10)} height="112" rx="18" fill={F[i % F.length]} stroke={INK} strokeWidth="2.5" />
     <Float d={i * 0.25}><Em x={(i + 0.5) * w} y={y + 50} s={[...e].length > 2 ? 24 : 34}>{e}</Em></Float>
-    <T x={(i + 0.5) * w} y={y + 76} s={14}>{a}</T>{b && <T x={(i + 0.5) * w} y={y + 98} s={13} c="#a3432a">{b}</T>}
+    <T x={(i + 0.5) * w} y={y + 76} s={[...a].length > 15 ? 12 : 14}>{a}</T>{b && <T x={(i + 0.5) * w} y={y + 98} s={13} c="#a3432a">{b}</T>}
     {arrows && i > 0 && <A d={`M${i * w - 9} ${y + 56}H${i * w + 5}`} w={3} />}
   </g>)}</>;
 };

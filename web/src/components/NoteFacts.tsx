@@ -11,8 +11,8 @@ export function NoteFacts({ index, emoji, title, rows, children }: { index: numb
   return (
     <article className="m1-box mb-4 p-4" style={{ "--pen": pen, "--box": box } as CSSProperties}>
       <h3 className="text-xl font-bold leading-relaxed"><span className="m1-pen">{emoji} {title}</span></h3>
-      <div className={children ? "mt-3 grid items-center gap-3 md:grid-cols-[2fr_3fr] print:grid-cols-[2fr_3fr]" : "mt-3"}>
-        {children && <div className="break-inside-avoid rounded-3xl bg-white p-2">{children}</div>}
+      <div className={children ? "mt-3 grid items-start gap-3 md:grid-cols-[2fr_3fr] print:grid-cols-[2fr_3fr]" : "mt-3"}>
+        {children && <div className="break-inside-avoid md:sticky md:top-4 print:static rounded-3xl bg-white p-2">{children}</div>}
         <ul className={"grid gap-3 leading-relaxed " + (children ? "" : "sm:grid-cols-2 print:grid-cols-2")}>
           {rows.map((r) => (
             <li key={r.name} className="flex break-inside-avoid items-start gap-3 rounded-2xl bg-white p-3">

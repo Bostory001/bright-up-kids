@@ -4,6 +4,7 @@ import { Mali } from "next/font/google";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { hasDoodle, M1Doodle } from "@/components/M1Doodle";
+import { hasFactArt, M1FactArt } from "@/components/M1FactArt";
 import { NoteFacts, PENS } from "@/components/NoteFacts";
 import { ErrorText } from "@/components/ui";
 import { M1Scene } from "@/components/M1Scenes";
@@ -41,12 +42,12 @@ function FactBank({ subject }: { subject: M1Subject }) {
   return (
     <section id={`${subject}-facts`} className="scroll-mt-4">
       <h3 className="mb-1 text-center text-2xl font-bold"><span className="m1-pen">🔎 เรื่องที่ข้อสอบจริงถาม</span></h3>
-      <p className="mb-4 text-center text-sm">อ่านจากข้อสอบ{M1_SUBJECT_TH[subject]} {ranges.length} ชุด {ranges.reduce((n, [from, to]) => n + to - from + 1, 0)} ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบในชุดเหล่านี้</p>
+      <p className="mb-4 text-center text-sm">อ่านจากข้อสอบ{M1_SUBJECT_TH[subject]} {ranges.length} ชุด {ranges.reduce((n, [from, to]) => n + to - from + 1, 0)} ข้อ · 📌 บอกชื่อข้อสอบ ปี และเลขข้อ เปิดเทียบได้ (สามเสน69-1 = ปี 69 รอบแรก 69-2 = รอบสอง) · “เสริม” คือเรื่องในหลักสูตรที่ยังไม่พบเป็นคำตอบในชุดเหล่านี้</p>
       {facts.map(([emoji, title, rows], i) => (
         <NoteFacts key={title} index={i} emoji={emoji} title={title} rows={rows.trim().split("\n").map((row) => {
           const [icon, name, text, from] = row.split("|").map((x) => x.trim());
           return { icon, name, text, from: from ?? "" };
-        })} />
+        })}>{hasFactArt(title) && <M1FactArt title={title} />}</NoteFacts>
       ))}
     </section>
   );
