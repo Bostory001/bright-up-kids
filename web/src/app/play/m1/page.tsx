@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type M1ReviewItem, ReviewList } from "@/components/M1";
 import { M1Figure } from "@/components/M1Figure";
+import { OnetFigure } from "@/components/OnetFigure";
 import type { M1FigureKey } from "@/lib/m1-figures";
 import { BIG, Dots, Ring, Segmented, TopicFocus, TopicTiles } from "@/components/M1Kit";
 import { canEmbed, M1Pdf } from "@/components/M1Pdf";
 import { ErrorText } from "@/components/ui";
 import { api, useLoad } from "@/lib/client/api";
 import { M1_EMOJI, M1_SUBJECT_SHORT, M1_SUBJECT_TH, M1_SUBJECTS, type M1Stat, type M1Subject, type M1TopicKey, topicsOf } from "@/lib/m1";
+import type { OnetDraw } from "@/lib/onet-math";
 import { M1_LINKS } from "@/lib/m1-links";
 
 interface Exam {
@@ -21,12 +23,13 @@ interface Exam {
   pdf: string | null;
   pages: [number, number] | null;
   count: number;
+  minutes: number | null;
   last?: { correct: number; total: number; finishedAt: string } | null;
 }
 interface Paper {
   me: string;
   exam: Exam;
-  items: { kind: "choice" | "number" | "yn3"; no?: number; prompt?: string; passage?: string; figure?: M1FigureKey; choices?: string[]; statements?: string[] }[];
+  items: { kind: "choice" | "number" | "yn3"; no?: number; prompt?: string; passage?: string; figure?: M1FigureKey; draw?: OnetDraw; points?: number; choices?: string[]; statements?: string[] }[];
 }
 interface Outcome {
   correct: number;
@@ -110,6 +113,7 @@ export default function M1Page() {
                 <p className="text-center font-bold">{M1_SUBJECT_TH[subject]}<span className="block text-sm font-normal text-gray-600">ทำแล้ว {all.filter((e) => e.last).length}/{all.length} ชุด{!!home.data?.drilled[subject] && <> · ตะลุยโจทย์ {home.data.drilled[subject]} ข้อ</>}</span></p>
                 <Link href="/play/m1/sheet" className={BIG + " flex w-full items-center justify-center bg-amber-300 text-gray-950"}>📒 ชีทสรุป</Link>
                 <Link href="/play/m1/drill" className={BIG + " flex w-full items-center justify-center bg-rose-200 text-gray-950"}>🎬 ตะลุยโจทย์</Link>
+                {subject === "math" && <Link href="/play/m1/onet" className={BIG + " flex w-full items-center justify-center bg-teal-200 text-gray-950"}>✏️ แบบฝึก O-NET</Link>}
                 {subject === "science" && <Link href="/play/m1/show" className={BIG + " flex w-full items-center justify-center bg-teal-200 text-gray-950"}>🧪 ทดลองเล่น</Link>}
               </section>
               <section className={CARD}>
@@ -129,7 +133,7 @@ export default function M1Page() {
                 {exams.map((e) => (
                   <button key={e.id} disabled={busy} onClick={() => open(e.id)} className="flex min-h-24 flex-col justify-between gap-2 rounded-3xl bg-white/80 p-4 text-left shadow-sm ring-1 ring-white m1-press disabled:opacity-50 focus-visible:outline-4 focus-visible:outline-sky-600">
                     <span className="text-lg font-bold leading-snug">{e.type === "mock" ? "✏️" : "📄"} {e.title}</span>
-                    <span className="text-sm text-gray-600">{e.count} ข้อ{topic && <b className="text-sky-800"> · เรื่องนี้ {e.topics[topic]} ข้อ</b>}{e.type === "mock" && " · มีเฉลยละเอียด"}</span>
+                    <span className="text-sm text-gray-600">{e.count} ข้อ{e.minutes && ` · ${e.minutes} นาที`}{topic && <b className="text-sky-800"> · เรื่องนี้ {e.topics[topic]} ข้อ</b>}{e.type === "mock" && " · มีเฉลยละเอียด"}</span>
                     <span className="w-full text-sm font-bold text-sky-800">
                       {e.last ? `ครั้งล่าสุด ${e.last.correct}/${e.last.total}` : "✨ ยังไม่เคยทำ"}
                       <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-sky-900/10"><span className="m1-bar block h-full rounded-full bg-sky-600" style={{ width: `${e.last ? (e.last.correct / e.last.total) * 100 : 0}%` }} /></span>
@@ -171,6 +175,8 @@ function Result({ outcome, onBack }: { outcome: Outcome; onBack: () => void }) {
   const items = outcome.items.map((q, i) => ({ ...q, no: q.no ?? i + 1 }));
   const visible = (q: M1ReviewItem) => (!topic || q.topic === topic) && (show === "all" || !q.correct);
   const shown = items.filter(visible);
+  const sum = (list: M1ReviewItem[]) => list.reduce((n, q) => n + (q.points ?? 0), 0);
+  const full = sum(items), got = sum(items.filter((q) => q.correct));
   return (
     <>
       <div className="grid items-start gap-4 md:grid-cols-[15rem_1fr]">
@@ -178,6 +184,7 @@ function Result({ outcome, onBack }: { outcome: Outcome; onBack: () => void }) {
           <p className="text-lg font-bold">ได้คะแนน</p>
           <Ring value={outcome.correct} total={outcome.total}><span className="text-4xl font-bold text-sky-900">{outcome.correct}</span><span className="text-lg text-gray-600">/{outcome.total}</span></Ring>
           <Dots label={`ถูก ${outcome.correct} ข้อ ผิด ${outcome.total - outcome.correct} ข้อ`} colors={items.map((q) => (q.correct ? "bg-green-600" : "bg-red-500") + (visible(q) ? "" : " opacity-20"))} />
+          {!!full && <p className="rounded-2xl bg-amber-100 px-4 py-2 text-center font-bold">คิดแบบ O-NET<span className="block text-2xl">{got.toFixed(2)} / {full}</span></p>}
           <p className="text-sm text-gray-600"><span className="text-green-700">■</span> ถูก · <span className="text-red-600">■</span> ผิด</p>
         </section>
         <section className={CARD}>
@@ -201,6 +208,20 @@ function FullScreen({ url }: { url: string }) {
 }
 
 const blank = (a: string) => !a || a.includes("-");
+
+/** จับเวลาแบบข้อสอบจริง ปิดหน้าแล้วกลับมายังนับต่อ · หมดเวลาแค่เตือน ไม่ตัดส่งเอง */
+function Clock({ storageKey, minutes }: { storageKey: string; minutes: number }) {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    let start = Date.now();
+    try { start = Number(localStorage.getItem(storageKey)) || start; localStorage.setItem(storageKey, String(start)); } catch { /* นับจากตอนนี้ */ }
+    const tick = () => setLeft(Math.max(0, Math.ceil(minutes * 60 - (Date.now() - start) / 1000)));
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [storageKey, minutes]);
+  if (left === null) return null;
+  return left ? <p className={"text-center text-lg font-bold " + (left < 300 ? "text-red-700" : "text-sky-900")}>⏱️ เหลือ {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p> : <p role="alert" className="rounded-2xl bg-red-100 p-3 text-center font-bold text-red-900">⏰ ครบเวลาแล้ว ส่งคำตอบได้เลย</p>;
+}
 
 function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }) {
   // เก็บคำตอบค้างไว้ในเครื่อง แยกตามเด็ก (แท็บเล็ตใช้ร่วมกัน) กันหน้าเว็บปิดกลางคัน
@@ -230,7 +251,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
     setError("");
     try {
       const outcome = await api<Outcome>(`play/m1/${paper.exam.id}`, { answers });
-      try { localStorage.removeItem(key); } catch { /* ข้าม */ }
+      try { localStorage.removeItem(key); localStorage.removeItem(key + "-t"); } catch { /* ข้าม */ }
       onDone(outcome);
     } catch (err) {
       setError((err as Error).message);
@@ -258,9 +279,10 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
         {paper.items.map((q, i) => (
           <li key={i} id={`q-${i}`} className="scroll-mb-44 rounded-3xl bg-white/85 p-4 shadow-sm ring-1 ring-white">
             <fieldset>
-              <legend className="font-bold text-sky-900">ข้อ {q.no ?? i + 1}</legend>
+              <legend className="font-bold text-sky-900">ข้อ {q.no ?? i + 1}{q.points && <span className="font-normal text-gray-600"> · {q.points} คะแนน</span>}</legend>
               {q.passage && <p className="my-2 whitespace-pre-line rounded-2xl bg-amber-50 p-3 text-lg">{q.passage}</p>}
               {q.figure && <M1Figure name={q.figure} />}
+              {q.draw && <OnetFigure draw={q.draw} />}
               {q.prompt && <p className="my-2 whitespace-pre-line text-xl font-bold">{q.prompt}</p>}
               {q.kind === "choice" && (
                 <div className={q.choices ? "grid gap-2 sm:grid-cols-2" : "grid grid-cols-4 gap-2"}>
@@ -290,6 +312,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
       {/* แถบล่างค้างไว้: จุด = ข้อ ติดสีตามที่ตอบ */}
       <div className="m1-glass sticky bottom-2 z-10 grid gap-2 rounded-3xl p-3">
       <ErrorText>{error}</ErrorText>
+      {paper.exam.minutes && <Clock storageKey={key + "-t"} minutes={paper.exam.minutes} />}
       {asking && <p role="alert" className="rounded-2xl bg-amber-100 p-3 font-bold">ยังเหลืออีก {left} ข้อที่ยังไม่ได้ตอบ กดอีกครั้งถ้าจะส่งเลย</p>}
       <Dots label={`ตอบแล้ว ${answers.length - left} จาก ${answers.length} ข้อ`} colors={answers.map((a) => (blank(a) ? "bg-sky-900/15" : "bg-sky-600"))} />
       <div className="grid grid-cols-2 gap-2">

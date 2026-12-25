@@ -1,6 +1,7 @@
 import "server-only";
 import type { M1Subject, M1TopicKey } from "../m1";
 import type { M1FigureKey } from "../m1-figures";
+import { ONET_POINTS, ONET_UNITS, onetExam, type OnetDraw } from "../onet-math";
 
 // ข้อสอบเข้า ม.1 (เฉลยอยู่ฝั่ง server เท่านั้น)
 // mock = โจทย์แต่งเองทั้งหมด อิงแค่ "หัวข้อที่ออก" ของ O-NET ป.6 · onet/school = เก็บเฉพาะเลขเฉลย+หัวข้อ ไม่คัดลอกโจทย์ เด็กเปิด PDF ที่เว็บต้นทาง
@@ -17,6 +18,10 @@ export interface M1Item {
   passage?: string;
   /** ภาพประกอบที่วาดเอง */
   figure?: M1FigureKey;
+  /** ภาพที่วาดจากตัวเลขในโจทย์ (แนว O-NET) */
+  draw?: OnetDraw;
+  /** น้ำหนักคะแนนตามผังข้อสอบ */
+  points?: number;
   choices?: string[];
   statements?: string[];
   explain?: string;
@@ -26,6 +31,8 @@ export interface M1Exam {
   subject: M1Subject;
   type: "mock" | "onet" | "school";
   title: string;
+  /** จับเวลา (นาที) */
+  minutes?: number;
   note?: string;
   pdf?: string;
   /** ไฟล์เฉลยแยก ส่งให้เด็กหลังส่งคำตอบแล้วเท่านั้น */
@@ -1719,7 +1726,14 @@ export const M1_PAGES: Record<string, [number, number]> = {
   "bodin69sp-science": [2, 19], "samsen70-english": [21, 26],
 };
 
+const ONET_MATH: M1Exam[] = [1, 2, 3, 4, 5].map((set) => ({
+  id: `mock-onet-math-${set}`, subject: "math", type: "mock", title: `แนว O-NET คณิต ป.6 ชุด ${set}`, minutes: 60,
+  items: onetExam(set).map((q) => ({
+    kind: q.choices ? "choice" : "number", topic: ONET_UNITS[q.unit].topic, answer: q.answer, prompt: q.q, draw: q.draw, choices: q.choices, explain: q.steps.join("\n"), points: q.choices ? ONET_POINTS.mc : ONET_POINTS.fill,
+  })),
+}));
 export const M1_EXAMS: M1Exam[] = [
+  ...ONET_MATH,
   { id: "mock-math-1", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 1", items: MATH },
   { id: "mock-math-2", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 2 (มีภาพ)", items: MATH2 },
   { id: "mock-science-1", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 1", items: SCIENCE },

@@ -44,6 +44,7 @@ export default function AdminM1Page() {
         <h1 className="text-2xl font-bold">สอบเข้า ม.1</h1>
         <Link href="/play/m1/sheet" className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold">📒 ชีทสรุป (เปิดอ่าน/พิมพ์)</Link>
         <Link href="/play/m1/show" className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold">🧪 สื่อหน้าห้อง: ลอยหรือจม</Link>
+        <Link href="/admin/m1/onet" className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold">🖨️ แนว O-NET คณิต ป.6 (พิมพ์ข้อสอบ/แบบฝึก)</Link>
       </div>
       <ErrorText>{error || actionError}</ErrorText>
 

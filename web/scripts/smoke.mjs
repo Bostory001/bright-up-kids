@@ -789,6 +789,17 @@ for (const id of ["mock-science-2", "mock-english-2", "mock-math-2", "mock-thai-
   const sheet = await kid.call("play/m1/" + id), keys = (await teacher.call("admin/m1/" + id)).data.items.map((q) => q.answer);
   check(`ม.1: ${id} มีภาพประกอบ เฉลยไม่หลุดก่อนส่ง ตอบตามเฉลยได้เต็ม`, sheet.data.items.some((q) => q.figure) && !/"(answer|explain|topic)"/.test(JSON.stringify(sheet.data)) && (await kid.call("play/m1/" + id, { answers: keys })).data.correct === 20);
 }
+const onet = "play/m1/mock-onet-math-1";
+check("O-NET: ข้อสอบปิดไว้จนครูเปิด", (await kid.call(onet)).status === 403);
+await teacher.call("admin/m1/mock-onet-math-1", { published: true });
+const onetSheet = await kid.call(onet), onetKey = (await teacher.call("admin/m1/mock-onet-math-1")).data.items.map((q) => q.answer);
+check("O-NET: 15 ข้อ 60 นาที มีภาพทุกข้อ เฉลยไม่หลุดก่อนส่ง", onetSheet.data.items.length === 15 && onetSheet.data.exam.minutes === 60 && onetSheet.data.items.every((q) => q.draw) && !/"(answer|explain|topic)"/.test(JSON.stringify(onetSheet.data)));
+const onetDone = await kid.call(onet, { answers: onetKey });
+check("O-NET: ตอบตามเฉลยได้ 100 คะแนนตามน้ำหนักจริง", onetDone.data.correct === 15 && onetDone.data.items.reduce((n, q) => n + (q.correct ? q.points : 0), 0) === 100);
+const onetTotal = async () => (await kid.call("play/m1")).data.overall.math.reduce((n, s) => n + s.total, 0);
+const onetBefore = await onetTotal();
+check("O-NET: แบบฝึกบันทึกผลเข้าหน้าวิเคราะห์", (await kid.call("play/m1-onet", { unit: 3, round: 0, no: 0, picked: 1 })).status === 200 && (await onetTotal()) === onetBefore + 1 && (await teacher.call("admin/m1")).data.rows.some((x) => x.drills.some((d) => d.total === 1 && d.title.includes("O-NET"))));
+check("O-NET: แบบฝึกส่งค่ามั่ว → 400", (await kid.call("play/m1-onet", { unit: 99, round: 0, no: 0, picked: 1 })).status === 400 && (await kid.call("play/m1-onet", { unit: 1, round: 0, no: 0, picked: 0 })).status === 400);
 const social = "play/m1/mock-social-1";
 check("ม.1: สังคมปิดไว้จนครูเปิด", (await kid.call(social)).status === 403);
 await teacher.call("admin/m1/mock-social-1", { published: true });

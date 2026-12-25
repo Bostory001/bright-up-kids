@@ -561,6 +561,66 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
   }
 });
+const { ONET_POINTS, ONET_UNITS, fmt, onetDrill, onetExam } = await import("../src/lib/onet-math.ts");
+// คิดเลขซ้ำจากข้อความเฉลยเอง ไม่ใช้ตัวแปรของตัวสร้างโจทย์ · คืนจำนวนสมการที่ตรวจ
+function recheck(q, at) {
+  let n = 0;
+  for (const s of q.steps) {
+    const m = s.match(/((?:\(|[\d.,])[\d.,\s()×÷+−]*[×÷+−][\d.,\s()×÷+−]*) = ([\d.,]*\d)/);
+    if (!m) continue;
+    const js = m[1].replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+    assert.match(js, /^[\d.\s()*/+-]+$/, at);
+    assert.equal(fmt(Function(`return ${js}`)()), m[2], `${at}: ${s}`);
+    n++;
+  }
+  return n;
+}
+const CALC = new Set(ONET_UNITS.map((_, i) => i).filter((i) => ![2, 6, 12].includes(i)));
+function checkOnet(q, at) {
+  if (CALC.has(q.unit)) {
+    assert.ok(recheck(q, at), `${at}: ไม่มีสมการให้ตรวจ`);
+    const last = q.steps.at(-1), num = q.answerText.match(/^[\d,.]+/)?.[0];
+    if (num) assert.ok(last.includes(`= ${num}`), `${at}: คำตอบไม่ตรงบรรทัดสุดท้าย ${last} / ${q.answerText}`);
+  }
+  if (q.unit === 2 && q.choices[0].includes("/")) { // เทียบเศษส่วนด้วยทศนิยมตรง ๆ
+    const v = q.choices.map((c) => { const [a, b] = c.split("/"); return a / b; }), best = q.q.includes("มากที่สุด") ? Math.max(...v) : Math.min(...v);
+    assert.equal(v.indexOf(best) + 1, Number(q.answer), at);
+  }
+  if (q.unit === 2 && !q.choices[0].includes("/")) {
+    const v = [...q.q.matchAll(/(\S+) (\d) (\d+)\/(\d+) กม\./g)].map((m) => [m[1], +m[2] + m[3] / m[4]]).sort((a, b) => b[1] - a[1]);
+    assert.equal(v.length, 4, at);
+    assert.equal(q.answerText, v[1][0], at);
+  }
+  if (q.unit === 6) {
+    const mins = (t) => t.match(/(\d+) ชั่วโมง(?: (\d+) นาที)?/).slice(1).reduce((h, m) => h * 60 + Number(m ?? 0), 0);
+    if (q.q.includes("ซ้อม ")) assert.equal(mins(q.answerText), mins(q.q) * Number(q.q.match(/ซ้อม (\d+) วัน/)[1]), at);
+    else { const c = (t) => { const [h, m] = t.match(/(\d+):(\d+)/).slice(1); return h * 60 + +m; }; assert.equal(c(q.answerText), c(q.q) + mins(q.q) + Number(q.q.match(/พัก (\d+) นาที/)[1]), at); }
+  }
+  if (q.unit === 13 && !q.unitWord) { const v = q.draw.data.map((x) => x[1]), i = q.draw.data.findIndex((x) => q.answerText.startsWith(`วัน${x[0]}ถึง`)); assert.equal(v[i] - v[i + 1], Math.max(...v.slice(1).map((x, j) => v[j] - x)), at); }
+  if (q.draw.k === "pie") assert.equal(q.draw.data.reduce((n, x) => n + x[1], 0), 100, at);
+  if (q.choices) { assert.equal(new Set(q.choices).size, 4, `${at}: ตัวเลือกซ้ำ`); assert.equal(q.choices[q.answer - 1], q.answerText, at); assert.ok(!q.choices.some((c) => /^0( |$)|NaN|-/.test(c)), `${at}: ${q.choices}`); }
+  else assert.match(q.answer, /^[1-9]\d{0,2}$/, `${at}: คำตอบระบายต้องเป็นจำนวนเต็มไม่เกิน 3 หลัก`);
+  assert.ok(q.draw.k !== "row" || q.draw.at.length > 2, `${at}: ไม่มีภาพ`);
+}
+test("O-NET math: five papers follow the 2569 blueprint, sum to 100 and never repeat", () => {
+  const want = { "ค 1.1": [4, 2], "ค 1.2": [1, 0], "ค 2.1": [4, 1], "ค 2.2": [1, 0], "ค 3.1": [1, 1] };
+  const seen = new Set();
+  for (const set of [1, 2, 3, 4, 5]) {
+    const items = onetExam(set), got = {};
+    items.forEach((q, i) => {
+      checkOnet(q, `ชุด ${set} ข้อ ${i + 1}`);
+      const std = ONET_UNITS[q.unit].ind.slice(0, 5);
+      (got[std] ??= [0, 0])[q.choices ? 0 : 1]++;
+      seen.add(q.q + JSON.stringify(q.draw));
+    });
+    assert.deepEqual(got, want);
+    assert.equal(items.reduce((n, q) => n + (q.choices ? ONET_POINTS.mc : ONET_POINTS.fill), 0), 100);
+  }
+  assert.equal(seen.size, 75, "โจทย์ซ้ำข้ามชุด");
+});
+test("O-NET drills: answers recomputed independently for every indicator", () => {
+  ONET_UNITS.forEach((u, unit) => { for (let r = 0; r < 60; r++) for (const base of [0, 5000]) { const items = onetDrill(unit, r + base); assert.equal(new Set(items.map((q) => q.q + JSON.stringify(q.draw))).size, 4, `${u.ind} ใบ ${r + base}: โจทย์ซ้ำในใบ`); items.forEach((q, i) => checkOnet(q, `${u.ind} ใบ ${r + base} ข้อ ${i + 1}`)); } });
+});
 test("M1 pages: ranges belong to a real PDF exam", () => {
   for (const [id, [from, to]] of Object.entries(M1_PAGES)) assert.ok(M1_EXAMS.find((e) => e.id === id)?.pdf && from >= 1 && from <= to, id);
 });

@@ -1,6 +1,7 @@
 import "server-only";
 import { analyzeM1, M1_SUBJECTS, type M1Subject, type M1TopicKey } from "../../m1";
 import { drillTopic, itemsOf, LESSONS } from "../../m1-lessons";
+import { ONET_DRILL, ONET_UNITS, onetDrill } from "../../onet-math";
 import type { M1DrillResult, M1ExamSetting, M1Result, Student } from "../../types";
 import { cleanAnswer, M1_EXAMS, M1_PAGES, type M1Exam } from "../m1-exams";
 import { route, STAFF, staffUser, studentOf } from "../router";
@@ -24,7 +25,7 @@ async function openIds(store: Store): Promise<Set<string>> {
   return new Set(M1_EXAMS.filter((e) => settings.get(e.id) ?? openByDefault(e)).map((e) => e.id));
 }
 
-const meta = (e: M1Exam) => ({ id: e.id, subject: e.subject, type: e.type, title: e.title, note: e.note ?? null, pdf: e.pdf ?? null, pages: M1_PAGES[e.id] ?? null, count: e.items.length });
+const meta = (e: M1Exam) => ({ id: e.id, subject: e.subject, type: e.type, title: e.title, note: e.note ?? null, pdf: e.pdf ?? null, pages: M1_PAGES[e.id] ?? null, minutes: e.minutes ?? null, count: e.items.length });
 
 /** จำนวนข้อต่อหัวข้อทั้งชุด (ไม่บอกว่าข้อไหน) ใช้แนะนำชุดที่ฝึกจุดอ่อน */
 const topicCounts = (e: M1Exam) => {
@@ -53,15 +54,16 @@ function latest(results: M1Result[]): M1Result[] {
 }
 
 /** ผลตะลุยโจทย์รายข้อ (ข้อที่ถูกถอดออกจากบทแล้วไม่นับ) */
-const drillMarks = (drills: M1DrillResult[]) => drills.flatMap((r) => {
+const drillMarks = (drills: M1DrillResult[]): { subject: M1Subject; q: string; topic: M1TopicKey; correct: boolean }[] => drills.flatMap((r) => {
+  if (r.lessonId === ONET_DRILL) return Object.entries(r.marks).map(([key, correct]) => { const u = ONET_UNITS[parseInt(key)]; return { subject: "math" as const, q: u.title, topic: u.topic, correct }; });
   const lesson = LESSONS.find((l) => l.id === r.lessonId);
-  return lesson ? itemsOf(lesson).filter((d) => d.id in r.marks).map((d) => ({ lesson, item: d, topic: drillTopic(lesson, d.id), correct: r.marks[d.id] })) : [];
+  return lesson ? itemsOf(lesson).filter((d) => d.id in r.marks).map((d) => ({ subject: lesson.subject, q: d.q, topic: drillTopic(lesson, d.id), correct: r.marks[d.id] })) : [];
 });
 
 function overall(results: M1Result[], drills: M1DrillResult[]) {
   const last = latest(results);
   const practice = drillMarks(drills);
-  return Object.fromEntries(M1_SUBJECTS.map((s) => [s, analyzeM1([...marksOf(last.filter((r) => M1_EXAMS.find((e) => e.id === r.examId)?.subject === s)), ...practice.filter((m) => m.lesson.subject === s)])])) as Record<M1Subject, ReturnType<typeof analyzeM1>>;
+  return Object.fromEntries(M1_SUBJECTS.map((s) => [s, analyzeM1([...marksOf(last.filter((r) => M1_EXAMS.find((e) => e.id === r.examId)?.subject === s)), ...practice.filter((m) => m.subject === s)])])) as Record<M1Subject, ReturnType<typeof analyzeM1>>;
 }
 
 route("GET", "play/m1", STUDENT, async (ctx) => {
@@ -74,7 +76,7 @@ route("GET", "play/m1", STUDENT, async (ctx) => {
       return { ...meta(e), topics: topicCounts(e), last: r ? { correct: r.correct, total: r.total, finishedAt: r.finishedAt } : null };
     }),
     overall: overall(results, drills),
-    drilled: Object.fromEntries(M1_SUBJECTS.map((s) => [s, drillMarks(drills).filter((m) => m.lesson.subject === s).length])),
+    drilled: Object.fromEntries(M1_SUBJECTS.map((s) => [s, drillMarks(drills).filter((m) => m.subject === s).length])),
   };
 });
 
@@ -98,13 +100,26 @@ route("POST", "play/m1-drill/:id", STUDENT, async (ctx) => {
   return { correct };
 });
 
+// แบบฝึกแนว O-NET: server สร้างข้อเดิมจากเลขชุดแล้วตรวจเอง ไม่เชื่อผลจากเครื่องเด็ก
+route("POST", "play/m1-onet", STUDENT, async (ctx) => {
+  const student = studentOf(ctx);
+  rateLimit(ctx.req, `m1-drill:${student.id}`, 200, 10 * 60_000);
+  const { unit, round, no, picked } = ctx.body as Record<string, unknown>;
+  const whole = (x: unknown, max: number): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= max;
+  if (!whole(unit, ONET_UNITS.length - 1) || !whole(round, 9999) || !whole(no, 3) || !whole(picked, 4) || !picked) throw new HttpError(400, "คำตอบไม่ถูกต้อง");
+  const correct = onetDrill(unit, round)[no].answer === String(picked);
+  const id = `${student.id}_${ONET_DRILL}`;
+  await ctx.store.update<M1DrillResult>("m1_drills", id, (cur) => ({ id, studentId: student.id, lessonId: ONET_DRILL, marks: { ...cur?.marks, [`${unit}-${no}`]: correct }, updatedAt: nowIso() }));
+  return { correct };
+});
+
 route("GET", "play/m1/:id", STUDENT, async (ctx) => {
   const exam = examOf(ctx.params.id);
   if (!(await openIds(ctx.store)).has(exam.id)) throw new HttpError(403, "ครูยังไม่เปิดชุดนี้");
   return {
     me: studentOf(ctx).id,
     exam: meta(exam),
-    items: exam.items.map((q) => ({ kind: q.kind, no: q.no, prompt: q.prompt, passage: q.passage, figure: q.figure, choices: q.choices, statements: q.statements })),
+    items: exam.items.map((q) => ({ kind: q.kind, no: q.no, prompt: q.prompt, passage: q.passage, figure: q.figure, draw: q.draw, points: q.points, choices: q.choices, statements: q.statements })),
   };
 });
 
@@ -145,7 +160,7 @@ route("GET", "admin/m1", STAFF, async ({ store }) => {
         lastAt: [mine[0]?.finishedAt ?? "", practice[0]?.updatedAt ?? ""].sort()[1],
         drills: practice.map((p) => {
           const marks = drillMarks([p]);
-          return { id: p.id, title: LESSONS.find((l) => l.id === p.lessonId)?.title ?? p.lessonId, correct: marks.filter((m) => m.correct).length, total: marks.length, at: p.updatedAt, wrong: marks.filter((m) => !m.correct).map((m) => m.item.q) };
+          return { id: p.id, title: LESSONS.find((l) => l.id === p.lessonId)?.title ?? "แบบฝึกแนว O-NET คณิต ป.6", correct: marks.filter((m) => m.correct).length, total: marks.length, at: p.updatedAt, wrong: marks.filter((m) => !m.correct).map((m) => m.q) };
         }),
         results: mine.map((r) => ({
           id: r.id, title: M1_EXAMS.find((e) => e.id === r.examId)?.title ?? r.examId, correct: r.correct, total: r.total, finishedAt: r.finishedAt,
