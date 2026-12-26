@@ -11,7 +11,13 @@ export type OnetDraw =
   | { k: "quad"; shape: number }
   | { k: "line"; unit: string; data: [string, number][] }
   | { k: "pie"; data: [string, number][] }
-  | { k: "row"; at: readonly (readonly [string, string])[] };
+  | { k: "row"; at: readonly (readonly [string, string])[] }
+  | { k: "chain"; at: [string, string][] }
+  | { k: "table"; rows: string[][] }
+  | { k: "bars"; unit: string; data: [string, number][] }
+  | { k: "force"; left: number[]; right: number[] }
+  | { k: "circuit"; parallel: boolean }
+  | { k: "layers"; at: string[] };
 
 interface Raw { q: string; ans: number | string; wrong: (number | string)[]; unit: string; steps: string[]; draw?: OnetDraw }
 export interface OnetItem { unit: number; q: string; unitWord: string; steps: string[]; draw: OnetDraw; /** มีค่า = ปรนัย */ choices?: string[]; /** ปรนัย = เลขตัวเลือก 1-4 · เติม = ตัวเลข */ answer: string; answerText: string }

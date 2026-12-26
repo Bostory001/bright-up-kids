@@ -309,6 +309,7 @@ function Sheet({ paper, onDone }: { paper: Paper; onDone: (o: Outcome) => void }
           </li>
         ))}
       </ol>
+      {!pdf && paper.exam.note && <p className={CARD + " text-lg"}>✍️ {paper.exam.note}</p>}
       {/* แถบล่างค้างไว้: จุด = ข้อ ติดสีตามที่ตอบ */}
       <div className="m1-glass sticky bottom-2 z-10 grid gap-2 rounded-3xl p-3">
       <ErrorText>{error}</ErrorText>

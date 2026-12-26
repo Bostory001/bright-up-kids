@@ -559,9 +559,18 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
     if (e.draft) assert.ok(e.items.every((q) => q.explain), `${e.id}: ชุดที่ AI เฉลยต้องมีวิธีคิดให้ครูตรวจ`);
     if (e.type !== "mock") continue;
     if (["mock-math-2", "mock-thai-2", "mock-social-2"].includes(e.id)) assert.ok(e.items.every((q) => q.figure), `${e.id}: ต้องมีภาพทุกข้อ`);
+    if (/^mock-onet-(science|thai|english)/.test(e.id)) {
+      assert.ok(e.items.every((q) => q.draw), `${e.id}: ต้องมีภาพทุกข้อ`);
+      const [count, full] = { science: [20, 100], thai: [21, 85], english: [32, 100] }[e.subject];
+      assert.deepEqual([e.items.length, e.items.reduce((n, q) => n + q.points, 0)], [count, full], `${e.id}: จำนวนข้อหรือคะแนนไม่ตรงผัง`);
+    }
     const keys = e.items.filter((q) => q.kind === "choice").map((q) => q.answer);
     for (const k of "1234") assert.ok(keys.filter((x) => x === k).length <= keys.length * 0.4, `${e.id}: คำตอบกระจุกที่ข้อ ${k}`);
   }
+});
+test("M1 exams: mock prompts are not repeated across sets", () => {
+  const seen = M1_EXAMS.filter((e) => e.type === "mock").flatMap((e) => e.items.map((q) => [q.passage, JSON.stringify(q.draw), q.prompt, q.kind === "choice" ? [...q.choices].sort() : q.statements].join("|")));
+  assert.equal(new Set(seen).size, seen.length);
 });
 const { ONET_POINTS, ONET_UNITS, fmt, onetDrill, onetExam } = await import("../src/lib/onet-math.ts");
 // คิดเลขซ้ำจากข้อความเฉลยเอง ไม่ใช้ตัวแปรของตัวสร้างโจทย์ · คืนจำนวนสมการที่ตรวจ
@@ -645,6 +654,7 @@ test("M1 grading: answers are normalised and one question never decides a level"
 
 const { M1_FACTS } = await import("../src/lib/m1-facts.ts");
 const { LESSONS, drillTopic, itemsOf } = await import("../src/lib/m1-lessons.ts");
+
 test("ตะลุยโจทย์ ม.1: เฉลยอยู่ในตัวเลือก ตัวเลือกไม่ซ้ำ และมี 4 จังหวะตรงกับภาพ", () => {
   const all = LESSONS.flatMap(itemsOf);
   assert.equal(new Set(all.map((d) => d.id)).size, all.length);

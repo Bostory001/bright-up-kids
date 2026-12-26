@@ -40,7 +40,8 @@ const review = (e: M1Exam, answers: (string | null)[]) =>
 
 const marksOf = (results: M1Result[]) => results.flatMap((r) => {
   const exam = M1_EXAMS.find((e) => e.id === r.examId);
-  return exam ? exam.items.map((q, i) => ({ topic: q.topic, correct: r.answers[i] === q.answer })) : [];
+  // ชุดที่เพิ่มข้อภายหลัง: ผลเก่านับเฉพาะข้อที่มีตอนสอบ
+  return exam ? exam.items.slice(0, r.answers.length).map((q, i) => ({ topic: q.topic, correct: r.answers[i] === q.answer })) : [];
 });
 
 /** รอบล่าสุดของแต่ละชุด (ทำชุดเดิมซ้ำไม่นับซ้อน) */
@@ -164,7 +165,7 @@ route("GET", "admin/m1", STAFF, async ({ store }) => {
         }),
         results: mine.map((r) => ({
           id: r.id, title: M1_EXAMS.find((e) => e.id === r.examId)?.title ?? r.examId, correct: r.correct, total: r.total, finishedAt: r.finishedAt,
-          wrong: (M1_EXAMS.find((e) => e.id === r.examId)?.items ?? []).flatMap((q, i) => (r.answers[i] === q.answer ? [] : [{ no: q.no ?? i + 1, picked: r.answers[i], answer: q.answer, topic: q.topic }])),
+          wrong: (M1_EXAMS.find((e) => e.id === r.examId)?.items ?? []).slice(0, r.answers.length).flatMap((q, i) => (r.answers[i] === q.answer ? [] : [{ no: q.no ?? i + 1, picked: r.answers[i], answer: q.answer, topic: q.topic }])),
         })),
       };
     }).sort((a, b) => b.lastAt.localeCompare(a.lastAt)),

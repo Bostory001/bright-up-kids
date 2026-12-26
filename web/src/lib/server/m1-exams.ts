@@ -1,6 +1,10 @@
 import "server-only";
 import type { M1Subject, M1TopicKey } from "../m1";
 import type { M1FigureKey } from "../m1-figures";
+import { ENGLISH_MORE, ENGLISH_SETS } from "./m1-onet-english";
+import { SCIENCE_SETS } from "./m1-onet-science";
+import { onetSet } from "./m1-onet-sets";
+import { THAI_SETS } from "./m1-onet-thai";
 import { ONET_POINTS, ONET_UNITS, onetExam, type OnetDraw } from "../onet-math";
 
 // ข้อสอบเข้า ม.1 (เฉลยอยู่ฝั่ง server เท่านั้น)
@@ -1732,14 +1736,22 @@ const ONET_MATH: M1Exam[] = [1, 2, 3, 4, 5].map((set) => ({
     kind: q.choices ? "choice" : "number", topic: ONET_UNITS[q.unit].topic, answer: q.answer, prompt: q.q, draw: q.draw, choices: q.choices, explain: q.steps.join("\n"), points: q.choices ? ONET_POINTS.mc : ONET_POINTS.fill,
   })),
 }));
+const ESSAY = ["ผึ้ง", "ถุงพลาสติก", "การนอน"];
+// คะแนนและเวลาตามผัง สทศ. 2569 · ข้อเขียน 15 คะแนนของไทย ระบบตรวจไม่ได้ ให้ครูตรวจ
+const ONET_SETS: M1Exam[] = [
+  ...SCIENCE_SETS.map((s, i): M1Exam => ({ id: `mock-onet-science-${i + 1}`, subject: "science", type: "mock", title: `แนว O-NET วิทย์ ป.6 ชุด ${i + 1}`, minutes: 60, items: onetSet(s, 5) })),
+  ...THAI_SETS.map((s, i): M1Exam => ({ id: `mock-onet-thai-${i + 1}`, subject: "thai", type: "mock", title: `แนว O-NET ไทย ป.6 ชุด ${i + 1}`, minutes: 90, note: `ข้อ 22 (15 คะแนน) เขียนลงกระดาษส่งครู: ย่อเรื่อง “${ESSAY[i]}” ที่อ่านในชุดนี้ด้วยภาษาของตัวเอง 3–4 บรรทัด`, items: onetSet(s, (k) => (k === "number" ? 5 : 4)) })),
+  ...ENGLISH_SETS.map((s, i): M1Exam => ({ id: `mock-onet-english-${i + 1}`, subject: "english", type: "mock", title: `แนว O-NET อังกฤษ ป.6 ชุด ${i + 1}`, minutes: 60, items: onetSet(s, 3.125) })),
+];
 export const M1_EXAMS: M1Exam[] = [
   ...ONET_MATH,
+  ...ONET_SETS,
   { id: "mock-math-1", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 1", items: MATH },
   { id: "mock-math-2", subject: "math", type: "mock", title: "ข้อสอบจำลองคณิต ชุด 2 (มีภาพ)", items: MATH2 },
   { id: "mock-science-1", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 1", items: SCIENCE },
   { id: "mock-science-2", subject: "science", type: "mock", title: "ข้อสอบจำลองวิทย์ ชุด 2 (มีภาพ)", items: SCIENCE2 },
-  { id: "mock-english-1", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 1", items: ENGLISH },
-  { id: "mock-english-2", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 2 (มีภาพ)", items: ENGLISH2 },
+  { id: "mock-english-1", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 1", items: [...ENGLISH, ...onetSet(ENGLISH_MORE[0])] },
+  { id: "mock-english-2", subject: "english", type: "mock", title: "ข้อสอบจำลองอังกฤษ ชุด 2 (มีภาพ)", items: [...ENGLISH2, ...onetSet(ENGLISH_MORE[1])] },
   { id: "mock-thai-1", subject: "thai", type: "mock", title: "ข้อสอบจำลองไทย ชุด 1", items: THAI },
   { id: "mock-thai-2", subject: "thai", type: "mock", title: "ข้อสอบจำลองไทย ชุด 2 (มีภาพ)", items: THAI2 },
   { id: "mock-social-1", subject: "social", type: "mock", title: "ข้อสอบจำลองสังคม ชุด 1", items: SOCIAL },

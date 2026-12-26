@@ -35,9 +35,35 @@ function art(d: OnetDraw, line: boolean): [height: number, node: ReactNode, alt:
   const c = (x: string) => (line ? "#fff" : x);
   switch (d.k) {
     case "row": {
+      // ป้ายยาวย่อให้พอดีช่อง (ไม่นับสระบน-ล่างและวรรณยุกต์)
+      const fit = (s: string, room: number, max: number) => Math.min(max, room / (s.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, "").length * 0.62));
+      const alt = d.at.map((x) => x[1]).join(" · ");
+      if (d.at.length === 4) return [136, d.at.map(([e, n], i) => { const x = (i % 2) * 200, y = i < 2 ? 0 : 68; return <g key={i}><rect x={x + 5} y={y + 4} width="190" height="60" rx="14" fill={c("#fff7e6")} stroke={INK} strokeWidth="2" /><text x={x + 34} y={y + 46} fontSize="34" textAnchor="middle">{e}</text><T x={x + 60} y={y + 42} size={fit(n, 130, 22)} anchor="start">{n}</T></g>; }), alt];
       const w = 400 / d.at.length;
-      return [100, d.at.map(([e, n], i) => <g key={i}><rect x={i * w + 5} y="6" width={w - 10} height="88" rx="14" fill={c("#fff7e6")} stroke={INK} strokeWidth="2" /><text x={(i + 0.5) * w} y="52" fontSize="34" textAnchor="middle">{e}</text><T x={(i + 0.5) * w} y={82} size={d.at.length > 4 ? 13 : 15}>{n}</T></g>), d.at.map((x) => x[1]).join(" · ")];
+      return [100, d.at.map(([e, n], i) => <g key={i}><rect x={i * w + 5} y="6" width={w - 10} height="88" rx="14" fill={c("#fff7e6")} stroke={INK} strokeWidth="2" /><text x={(i + 0.5) * w} y="52" fontSize="34" textAnchor="middle">{e}</text><T x={(i + 0.5) * w} y={82} size={fit(n, w - 16, 20)}>{n}</T></g>), alt];
     }
+    case "chain": {
+      const w = 400 / d.at.length;
+      return [92, d.at.map(([e, n], i) => <g key={i}><text x={(i + 0.5) * w} y="46" fontSize="36" textAnchor="middle">{e}</text><T x={(i + 0.5) * w} y={80} size={20}>{n}</T>{i > 0 && <path d={`M${i * w - 13} 36h24m-8-7l8 7l-8 7`} fill="none" stroke={INK} strokeWidth="3" />}</g>), d.at.map((x) => x[1]).join(" → ")];
+    }
+    case "table": {
+      const n = d.rows[0].length, w = 380 / n;
+      return [d.rows.length * 40 + 8, d.rows.map((r, y) => r.map((x, i) => <g key={`${y}${i}`}><rect x={10 + i * w} y={4 + y * 40} width={w} height="40" fill={y ? "#fff" : c("#fde68a")} stroke={INK} strokeWidth="1.5" /><T x={10 + (i + 0.5) * w} y={31 + y * 40} size={21}>{x}</T></g>)), "ตาราง " + d.rows.map((r) => r.join(" ")).join(" / ")];
+    }
+    case "bars": {
+      const top = Math.max(...d.data.map((x) => x[1])), w = 360 / d.data.length;
+      return [226, <>{d.data.map(([n, v], i) => { const h = (v / top) * 130, x = 20 + (i + 0.5) * w; return <g key={n}><rect x={x - 26} y={192 - h} width="52" height={h} fill={c(["#fca5a5", "#fde68a", "#bae6fd", "#bbf7d0"][i % 4])} stroke={INK} strokeWidth="2.5" /><T x={x} y={186 - h} size={20}>{v}</T><T x={x} y={215} size={20}>{n}</T></g>; })}<path d="M20 192H380" stroke={INK} strokeWidth="3" /><T x={20} y={17} size={17} anchor="start">({d.unit})</T></>, `กราฟแท่ง หน่วยเป็น${d.unit} ${d.data.map(([n, v]) => `${n} ${v}`).join(", ")}`];
+    }
+    case "force": {
+      const side = (list: number[], s: 1 | -1) => list.map((v, i) => { const y = 70 + (i - (list.length - 1) / 2) * 42, len = 40 + v * 1.6; return <g key={`${s}${v}`}><path d={`M${200 + s * 45} ${y}h${s * len}m${-s * 12} -9l${s * 12} 9l${-s * 12} 9`} fill="none" stroke={line ? INK : s > 0 ? "#dc2626" : "#0369a1"} strokeWidth="5" /><T x={200 + s * (50 + len / 2)} y={y - 8} size={18}>{v} นิวตัน</T></g>; });
+      return [134, <><path d="M10 116H390" stroke={INK} strokeWidth="3" /><rect x="155" y="26" width="90" height="90" rx="6" fill={c("#fed7aa")} stroke={INK} strokeWidth="3" /><T x={200} y={78} size={22}>กล่อง</T>{side(d.left, -1)}{side(d.right, 1)}</>, `กล่องถูกดึงไปทางซ้าย ${d.left.join(" และ ")} นิวตัน ไปทางขวา ${d.right.join(" และ ")} นิวตัน`];
+    }
+    case "circuit": {
+      const bulb = (x: number, y: number, n: string) => <g key={n}><circle cx={x} cy={y} r="19" fill={c("#fef08a")} stroke={INK} strokeWidth="3" /><T x={x} y={y + 6}>{n}</T></g>;
+      return [180, <><path d={d.parallel ? "M80 150V40H320V150H80M80 95H320" : "M80 150V40H320V150H80"} fill="none" stroke={INK} strokeWidth="3" />{d.parallel ? [bulb(200, 40, "X"), bulb(200, 95, "Y")] : [bulb(145, 40, "X"), bulb(255, 40, "Y")]}<rect x="165" y="137" width="70" height="26" rx="4" fill={c("#86efac")} stroke={INK} strokeWidth="3" /><T x={200} y={156} size={15}>− ถ่าน +</T></>, d.parallel ? "ถ่านต่อกับหลอด X และหลอด Y แยกทางเดินกัน" : "ถ่าน หลอด X และหลอด Y ต่อกันเป็นทางเดินเดียว"];
+    }
+    case "layers":
+      return [d.at.length * 48 + 12, <>{d.at.map((n, i) => <g key={n}><rect x="60" y={6 + i * 48} width="280" height="48" fill={c(["#a3e635", "#fcd34d", "#d6b48a", "#cbd5e1"][i % 4])} stroke={INK} strokeWidth="2.5" /><T x={200} y={37 + i * 48} size={22}>{n}</T></g>)}</>, "ชั้นหินจากบนลงล่าง " + d.at.join(", ")];
     case "solid": {
       const s = Math.min(210 / d.l, 125 / (d.h1 + d.h2)), z = d.w * s * 0.55, x = 200 - (d.l * s + z) / 2, y2 = z * 0.6 + 26, y1 = y2 + d.h2 * s, b = y1 + d.h1 * s;
       return [b + 30, <>
@@ -62,10 +88,10 @@ function art(d: OnetDraw, line: boolean): [height: number, node: ReactNode, alt:
     case "line": {
       const X = (i: number) => 78 + i * 72, Y = (v: number) => 210 - v * 1.8;
       return [250, <>
-        {Array.from({ length: 11 }, (_, i) => <g key={i}><path d={`M50 ${Y(i * 10)}H384`} stroke="#cbd5e1" strokeWidth="1" />{i % 2 === 0 && <T x={44} y={Y(i * 10) + 5} size={13} anchor="end">{i * 10}</T>}</g>)}
+        {Array.from({ length: 11 }, (_, i) => <g key={i}><path d={`M50 ${Y(i * 10)}H384`} stroke="#cbd5e1" strokeWidth="1" />{i % 2 === 0 && <T x={44} y={Y(i * 10) + 5} size={15} anchor="end">{i * 10}</T>}</g>)}
         <path d="M50 24V210H384" fill="none" stroke={INK} strokeWidth="3" /><T x={50} y={16} size={14}>{d.unit}</T>
         <polyline points={pts(d.data.map(([, v], i) => [X(i), Y(v)]))} fill="none" stroke={line ? INK : "#0369a1"} strokeWidth="4" strokeLinejoin="round" />
-        {d.data.map(([n, v], i) => <g key={n}><path d={`M${X(i)} ${Y(v)}V210`} stroke="#94a3b8" strokeDasharray="3 4" /><circle cx={X(i)} cy={Y(v)} r="6" fill={line ? "#fff" : "#f97316"} stroke={INK} strokeWidth="2.5" /><T x={X(i)} y={232} size={14}>{n}</T></g>)}
+        {d.data.map(([n, v], i) => <g key={n}><path d={`M${X(i)} ${Y(v)}V210`} stroke="#94a3b8" strokeDasharray="3 4" /><circle cx={X(i)} cy={Y(v)} r="6" fill={line ? "#fff" : "#f97316"} stroke={INK} strokeWidth="2.5" /><T x={X(i)} y={233} size={17}>{n}</T></g>)}
       </>, `กราฟเส้น หน่วยเป็น${d.unit} ${d.data.map(([n, v]) => `${n} ${v}`).join(", ")}`];
     }
     case "pie": {
