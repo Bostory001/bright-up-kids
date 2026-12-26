@@ -173,6 +173,15 @@ route("POST", "admin/portfolios/:id/review", STAFF, async ({ store, params, body
   if (!saved) throw new HttpError(409, "นักเรียนแก้โปรไฟล์ไปแล้ว กรุณาโหลดหน้าใหม่");
 });
 
+// ครูแก้นามแฝงแทนเด็ก (เช่น สะกดผิด) · ไม่แตะฉบับร่างที่เด็กรอตรวจอยู่
+route("POST", "admin/portfolios/:id/name", STAFF, async ({ store, params, body }) => {
+  const student = await store.get<Student>("students", params.id);
+  if (!student?.active) throw new HttpError(404, "ไม่พบนักเรียน");
+  const name = str(body.name, "นามแฝง", 30);
+  if (hasRealName(name, student.fullName)) throw new HttpError(400, "ใช้นามแฝงแทนชื่อจริง");
+  await store.update<Portfolio>("portfolios", student.id, (cur) => ({ ...(cur ?? { id: student.id }), name }));
+});
+
 // ครูบันทึกแทนเมื่อได้รับความยินยอมจากผู้ปกครองมาแล้ว (ใบเซ็น/LINE)
 route("POST", "admin/portfolios/:id/share", STAFF, async (ctx) => {
   const student = await ctx.store.get<Student>("students", ctx.params.id);

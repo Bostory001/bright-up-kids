@@ -770,6 +770,9 @@ check("เด็ก/คนนอกส่งผลงานผ่านทาง
 check("ครูส่งแทน: ไม่มีนักเรียน → 404, ไม่ใช่หน้าเว็บ → 400", (await teacher.call("admin/projects", { ...proxy, studentId: "nope" })).status === 404 && (await teacher.call("admin/projects", { ...proxy, html: "hello" })).status === 400);
 r = await teacher.call("admin/projects", proxy);
 check("ครูส่งแทน → ขึ้นหน้าแชร์เลย และเด็กลบเองได้", r.data.project?.status === "approved" && !("reviewedBy" in r.data.project) && (await anon.call("portfolio/" + share2)).data.projects.some((x) => x.id === r.data.project.id) && (await artist.call("play/projects/" + r.data.project.id, {}, "DELETE")).status === 200);
+const rename = "admin/portfolios/" + artistId + "/name";
+check("แก้นามแฝงแทน: เด็กทำไม่ได้ → 403, ชื่อจริง → 400", (await artist.call(rename, { name: "x" })).status === 403 && (await teacher.call(rename, { name: "วาดเก่ง" })).status === 400);
+check("ครูแก้นามแฝงแทน → หน้าแชร์เปลี่ยน", (await teacher.call(rename, { name: "นักวาด" })).status === 200 && (await anon.call("portfolio/" + share2)).data.name === "นักวาด");
 check("เด็กลบผลงานตัวเองได้", (await artist.call("play/projects/" + workId, {}, "DELETE")).status === 200 && (await artist.call("play/projects")).data.projects.length === 0);
 
 // ---------- สอบเข้า ม.1 ----------
