@@ -1499,6 +1499,10 @@
     </div>
   </div>
 
+  <!-- ไฟล์เสียงจริง (ใช้ได้แม้เครื่องไม่มีเสียงภาษาไทย) -->
+  <audio id="beep-audio" src="beep.wav" preload="auto"></audio>
+  <audio id="thankyou-audio" src="thankyou.mp3" preload="auto"></audio>
+
   <script>
     // ฐานข้อมูลสินค้า (เก็บใน localStorage)
     const PRODUCTS_STORAGE_KEY = "mfc_store_products";
@@ -1695,6 +1699,7 @@
 
       showShelfMessage("");
       cart[productId] = currentQty + 1;
+      playBeep();
       renderShelf(products);
       renderCart();
       return true;
@@ -2059,37 +2064,59 @@
       ];
     }
 
-    function unlockAudio() {
+    const beepAudioEl = document.getElementById("beep-audio");
+    const thankYouAudioEl = document.getElementById("thankyou-audio");
+
+    async function unlockAudio() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
+        if (!AudioContextClass) return null;
         if (!audioCtx) {
           audioCtx = new AudioContextClass();
         }
         if (audioCtx.state === "suspended") {
-          audioCtx.resume();
+          await audioCtx.resume();
         }
+        return audioCtx;
       } catch (err) {
-        // ข้ามหากเบราว์เซอร์ไม่รองรับเสียง
+        console.warn("unlockAudio failed:", err);
+        return null;
       }
     }
 
-    function playBeep() {
+    async function playBeep() {
+      // เล่นจากไฟล์ beep.wav ก่อน (เสถียรทุกเบราว์เซอร์)
+      if (beepAudioEl) {
+        try {
+          beepAudioEl.currentTime = 0;
+          beepAudioEl.volume = 1;
+          await beepAudioEl.play();
+          return;
+        } catch (err) {
+          console.warn("beepAudio play failed, trying Web Audio:", err);
+        }
+      }
+
+      // สำรองด้วย Web Audio API
       try {
-        unlockAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(1100, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        const ctx = await unlockAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(1480, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.01);
+        gain.gain.setValueAtTime(0.32, now + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.12);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
       } catch (err) {
-        // ข้ามหากเล่นเสียงไม่ได้
+        console.warn("playBeep failed:", err);
       }
     }
 
@@ -2147,7 +2174,6 @@
       hideUnknownCodePrompt();
       const added = addToCart(product.id);
       if (added) {
-        playBeep();
         flashScannerBox(salesScannerBox, false);
         showSalesScannerStatus(`✅ ใส่ "${product.name}" ลงตะกร้าแล้ว`, "ok");
       } else {
@@ -2634,7 +2660,72 @@
       renderRegisteredList();
       renderSalesReport();
       showCheckoutMessage(`✅ จ่ายเงินสำเร็จ! ทอน ${change} บาท`, "success");
+      speakThankYou();
       openReceiptModal();
+    }
+
+    let cachedThaiVoice = null;
+
+    function loadThaiVoice() {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        cachedThaiVoice =
+          voices.find((voice) => voice.lang && voice.lang.toLowerCase() === "th-th") ||
+          voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith("th")) ||
+          null;
+      } catch (err) {
+        // ข้ามหากอ่านรายการเสียงไม่ได้
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadThaiVoice();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.addEventListener("voiceschanged", loadThaiVoice);
+      }
+    }
+
+    async function speakThankYou() {
+      // เล่นไฟล์เสียงภาษาไทยจริงก่อน (ไม่ต้องพึ่งเสียง TTS ใน Windows)
+      if (thankYouAudioEl) {
+        try {
+          thankYouAudioEl.currentTime = 0;
+          thankYouAudioEl.volume = 1;
+          await thankYouAudioEl.play();
+          return;
+        } catch (err) {
+          console.warn("thankYouAudio play failed, trying speechSynthesis:", err);
+        }
+      }
+
+      // สำรองด้วย speechSynthesis หากมีเสียงภาษาไทยในเครื่อง
+      try {
+        if (!("speechSynthesis" in window)) return;
+        const synth = window.speechSynthesis;
+        loadThaiVoice();
+        if (!cachedThaiVoice) return;
+
+        const runSpeak = () => {
+          const utterance = new SpeechSynthesisUtterance("ขอบคุณที่ใช้บริการค่ะ");
+          utterance.lang = "th-TH";
+          utterance.rate = 0.95;
+          utterance.pitch = 1.05;
+          utterance.volume = 1;
+          utterance.voice = cachedThaiVoice;
+          synth.resume();
+          synth.speak(utterance);
+        };
+
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(runSpeak, 80);
+        } else {
+          runSpeak();
+        }
+      } catch (err) {
+        console.warn("speakThankYou failed:", err);
+      }
     }
 
     payButtonEl.addEventListener("click", handleCheckout);
