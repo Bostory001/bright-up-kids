@@ -1506,13 +1506,16 @@
   <script>
     // ฐานข้อมูลสินค้า (เก็บใน localStorage)
     const PRODUCTS_STORAGE_KEY = "mfc_store_products";
+    const FULL_STOCK = 1000;
+    // เครื่องที่เคยเปิดร้านแล้วจำสต๊อกเก่าไว้ จึงเติมให้เต็มหนึ่งครั้ง
+    const REFILL_KEY = "mfc_store_refill_1000";
 
     const DEFAULT_PRODUCTS = [
-      { id: "pen", name: "ปากกา", price: 25, stock: 10, emoji: "🖊️" },
-      { id: "water", name: "น้ำ", price: 20, stock: 10, emoji: "💧" },
-      { id: "puthai", name: "ปูไทย", price: 35, stock: 10, emoji: "🦀" },
-      { id: "euro", name: "ยูโร", price: 10, stock: 10, emoji: "🧁" },
-      { id: "notebook", name: "สมุด", price: 30, stock: 10, emoji: "📓" }
+      { id: "pen", name: "ปากกา", price: 25, stock: FULL_STOCK, emoji: "🖊️" },
+      { id: "water", name: "น้ำ", price: 20, stock: FULL_STOCK, emoji: "💧" },
+      { id: "puthai", name: "ปูไทย", price: 35, stock: FULL_STOCK, emoji: "🦀" },
+      { id: "euro", name: "ยูโร", price: 10, stock: FULL_STOCK, emoji: "🧁" },
+      { id: "notebook", name: "สมุด", price: 30, stock: FULL_STOCK, emoji: "📓" }
     ];
 
     function loadProducts() {
@@ -1521,6 +1524,11 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
+            if (!localStorage.getItem(REFILL_KEY)) {
+              parsed.forEach((item) => { item.stock = FULL_STOCK; });
+              saveProducts(parsed);
+              localStorage.setItem(REFILL_KEY, "1");
+            }
             return parsed;
           }
         }
@@ -1530,6 +1538,7 @@
 
       const initialProducts = DEFAULT_PRODUCTS.map((item) => ({ ...item }));
       saveProducts(initialProducts);
+      localStorage.setItem(REFILL_KEY, "1");
       return initialProducts;
     }
 
@@ -1996,7 +2005,7 @@
           name,
           barcode: code,
           price,
-          stock: 10,
+          stock: FULL_STOCK,
           emoji: "📦"
         });
         saveProducts(products);
