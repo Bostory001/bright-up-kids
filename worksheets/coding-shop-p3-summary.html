@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ใบความรู้ · ร้านสะดวกซื้อของฉัน (ป.3)</title>
+<!-- ใบความรู้สรุปคอร์ส V2 (docs/coding/courses/V2-convenience-store.md) · ภาพ SVG วาดเองทุกหัวข้อ · ตัวละคร Emma Zil จาก worksheets/img/*-color.png -->
+<style>
+@page{size:A4;margin:8mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Sarabun","Leelawadee UI",Tahoma,sans-serif;color:#1f2937;margin:0;background:#eee}
+.page{width:194mm;height:279mm;overflow:hidden;margin:8mm auto;padding:5mm;justify-content:space-between;border:3px double #f59e0b;border-radius:6mm;background:linear-gradient(#fff7e0,#fff 25%);display:flex;flex-direction:column;gap:3mm}
+@media print{body{background:#fff}.page{margin:0;break-after:page}.noprint{display:none}}
+h1,h2,h3,p{margin:0}
+.head{display:grid;grid-template-columns:30mm 1fr 30mm;align-items:center;gap:2mm;height:42mm}
+.head img{width:100%;height:42mm;object-fit:contain}
+.title{background:#fff;border:2.5px solid #f59e0b;border-radius:10mm;box-shadow:0 2mm 0 #fcd34d;text-align:center;padding:2mm}
+.title h1{font-size:24pt;color:#ea580c;line-height:1.15}
+.title p{font-weight:700;font-size:12pt}
+.bubble{background:#fff;border:2px solid #ec4899;border-radius:5mm;padding:1.5mm;font-size:9.5pt;font-weight:700;text-align:center;position:relative;margin-bottom:2mm}
+.bubble:after{content:"";position:absolute;bottom:-3mm;left:45%;border:3mm solid transparent;border-top-color:#ec4899;border-bottom:0}
+.side{display:flex;flex-direction:column;justify-content:flex-end;height:42mm}
+.side img{height:24mm;object-fit:contain}
+.sec{font-size:15pt;font-weight:800;color:#fff;background:#ea580c;border-radius:6mm;padding:1mm 5mm;align-self:flex-start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm;flex:1}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.step{background:var(--bg);border:2px dashed var(--c);border-radius:5mm;padding:2.5mm;display:flex;flex-direction:column;gap:1.5mm}
+.step svg{width:100%;height:35mm;background:#fff;border-radius:3mm;border:1.5px solid var(--c)}
+.step h3{font-size:13pt;color:var(--c);line-height:1.25}
+.step h3 .n{display:inline-flex;width:7mm;height:7mm;border-radius:50%;background:var(--c);color:#fff;align-items:center;justify-content:center;font-size:11pt;margin-right:1mm}
+.step p{font-size:10.5pt;line-height:1.45;margin-top:1mm}
+.step b{color:var(--c)}
+.en{font-family:Tahoma,sans-serif;font-weight:800}
+.s1{--c:#ea580c;--bg:#fff7ed}.s2{--c:#2563eb;--bg:#eff6ff}.s3{--c:#16a34a;--bg:#f0fdf4}
+.s4{--c:#db2777;--bg:#fdf2f8}.s5{--c:#7c3aed;--bg:#f5f3ff}.s6{--c:#0891b2;--bg:#ecfeff}
+.vocab{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}
+.word{background:#fff;border:2px solid var(--c);border-radius:4mm;text-align:center;padding:1.5mm 1mm}
+.word svg{width:100%;height:16mm}
+.word .en{font-size:12pt;color:var(--c);display:block}
+.word small{font-size:9.5pt;display:block;line-height:1.3}
+.box{background:var(--bg);border:2px dashed var(--c);border-radius:5mm;padding:3mm}
+.box h2{font-size:14pt;color:var(--c);margin-bottom:1.5mm}
+.flow{display:flex;align-items:stretch;gap:1.5mm}
+.flow>div{flex:1;background:#fff;border:2px solid var(--c);border-radius:4mm;text-align:center;padding:1.5mm;font-size:10pt;line-height:1.35}
+.flow svg{width:100%;height:18mm}
+.flow .ar{flex:0 0 5mm;border:0;background:none;font-size:16pt;color:var(--c);display:flex;align-items:center;justify-content:center;padding:0}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:2mm;font-size:10.5pt;line-height:1.45}
+.tips div{background:#fff;border-radius:3mm;padding:2mm;border:1.5px solid var(--c);display:flex;gap:2mm;align-items:center}
+.tips svg{flex:0 0 14mm;height:14mm}
+.foot{background:linear-gradient(90deg,#fde68a,#fbcfe8,#bfdbfe);border:2.5px solid #f59e0b;border-radius:10mm;text-align:center;font-weight:800;font-size:13pt;padding:2mm;color:#7c2d12}
+</style>
+</head>
+<body>
+<p class="noprint" style="text-align:center;margin:8px">🖨️ Ctrl+P → A4 → ปิด "หัวกระดาษและท้ายกระดาษ" · คู่กับ <a href="coding-shop-p3.html">ใบงานประจำคลาส</a></p>
+
+<!-- ===== หน้า 1: 6 ขั้นสร้างร้าน ===== -->
+<section class="page">
+  <div class="head">
+    <img src="img/emma-zil-chibi-color.png" alt="เอ็มม่า ซิล">
+    <div class="title">
+      <h1>ใบความรู้ 🏪 ร้านสะดวกซื้อของฉัน</h1>
+      <p>โค้ดดิ้ง ชั้น ป.3 · สร้างเว็บขายของด้วย AI ทีละขั้น</p>
+    </div>
+    <div class="side"><p class="bubble">6 ขั้น<br>ร้านเปิดได้จริง!</p><img src="img/emma-zil-happy-color.png" alt=""></div>
+  </div>
+  <p class="sec">🛠️ 6 ขั้น สร้างร้านของฉัน</p>
+
+  <div class="grid">
+    <!-- 1 หน้าร้าน -->
+    <div class="step s1">
+      <svg viewBox="0 0 160 110"><rect x="45" y="4" width="70" height="102" rx="10" fill="#fff" stroke="#1f2937" stroke-width="3"/>
+        <rect x="52" y="14" width="56" height="12" rx="3" fill="#fdba74"/><text x="80" y="23.5" font-size="8" text-anchor="middle" font-weight="700">ร้านของฉัน</text>
+        <rect x="52" y="31" width="25" height="22" rx="4" fill="#fed7aa"/><rect x="83" y="31" width="25" height="22" rx="4" fill="#fed7aa"/>
+        <text x="64.5" y="47" font-size="13" text-anchor="middle">🥛</text><text x="95.5" y="47" font-size="13" text-anchor="middle">🍞</text>
+        <rect x="52" y="58" width="56" height="24" rx="4" fill="#fff7ed" stroke="#ea580c"/><text x="80" y="73" font-size="8" text-anchor="middle">🧺 ตะกร้า</text>
+        <rect x="52" y="86" width="56" height="12" rx="6" fill="#16a34a"/><text x="80" y="95" font-size="7.5" text-anchor="middle" fill="#fff" font-weight="700">💰 จ่ายเงิน</text>
+        <text x="20" y="40" font-size="22">✏️</text><path d="M30 50 Q38 60 44 58" stroke="#ea580c" stroke-width="2" fill="none" stroke-dasharray="3 2"/></svg>
+      <div><h3><span class="n">1</span>หน้าร้าน</h3><p>วาดหน้าจอบนกระดาษก่อน มี <b>ชั้นวางของ ตะกร้า ปุ่มจ่ายเงิน</b> แล้วค่อยให้ AI สร้าง</p></div>
+    </div>
+    <!-- 2 Database -->
+    <div class="step s2">
+      <svg viewBox="0 0 160 110"><rect x="10" y="16" width="62" height="80" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+        <line x1="20" y1="16" x2="20" y2="96" stroke="#ef4444" stroke-width="2"/>
+        <text x="26" y="34" font-size="8">1001 นม 12</text><text x="26" y="50" font-size="8">1002 ขนมปัง 15</text><text x="26" y="66" font-size="8">1003 ช็อกฯ 20</text><text x="26" y="82" font-size="8">1004 น้ำ 7</text>
+        <path d="M78 56 h22" stroke="#2563eb" stroke-width="3" marker-end="url(#a2)"/><defs><marker id="a2" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6z" fill="#2563eb"/></marker></defs>
+        <rect x="106" y="20" width="44" height="74" rx="8" fill="#fff" stroke="#1f2937" stroke-width="3"/><text x="128" y="52" font-size="18" text-anchor="middle">💾</text>
+        <text x="128" y="72" font-size="7" text-anchor="middle">ปิดแล้วเปิดใหม่</text><text x="128" y="82" font-size="7" text-anchor="middle" font-weight="700" fill="#16a34a">ยังอยู่ ✓</text></svg>
+      <div><h3><span class="n">2</span><span class="en">Database</span> ฐานข้อมูล</h3><p>เหมือน <b>สมุดจดของร้าน</b> จด รหัส ชื่อ ราคา ไว้ ปิดเว็บแล้วเปิดใหม่ ข้อมูลยังอยู่</p></div>
+    </div>
+    <!-- 3 ตะกร้า -->
+    <div class="step s3">
+      <svg viewBox="0 0 160 110"><path d="M20 45 h70 l-8 45 h-54z" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/><path d="M35 45 q20 -30 40 0" stroke="#16a34a" stroke-width="3" fill="none"/>
+        <text x="34" y="72" font-size="15">🥛</text><text x="52" y="76" font-size="15">🥛</text><text x="68" y="70" font-size="15">🍞</text>
+        <rect x="98" y="22" width="56" height="70" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+        <text x="126" y="38" font-size="9" text-anchor="middle">12 + 12 + 15</text><line x1="104" y1="44" x2="148" y2="44" stroke="#16a34a"/>
+        <text x="126" y="58" font-size="12" text-anchor="middle" font-weight="800">= 39</text><text x="126" y="74" font-size="8" text-anchor="middle">จ่าย 50</text><text x="126" y="86" font-size="9" text-anchor="middle" font-weight="800" fill="#16a34a">ทอน 11</text></svg>
+      <div><h3><span class="n">3</span>ตะกร้า + คิดเงิน</h3><p>แตะสินค้า = ใส่ตะกร้า เว็บ <b>รวมเงินและทอนเงิน</b> ให้เอง ต้องตรงกับที่เราคิดในกระดาษ</p></div>
+    </div>
+    <!-- 4 ลงทะเบียน -->
+    <div class="step s4">
+      <svg viewBox="0 0 160 110"><rect x="14" y="8" width="90" height="94" rx="6" fill="#fff" stroke="#db2777" stroke-width="3"/>
+        <text x="59" y="22" font-size="8" text-anchor="middle" font-weight="800" fill="#db2777">📝 ลงทะเบียน</text>
+        <text x="22" y="36" font-size="7">1. ชื่อ</text><rect x="22" y="39" width="74" height="10" rx="2" fill="#fce7f3"/><text x="25" y="46.5" font-size="7">มาม่า</text>
+        <text x="22" y="59" font-size="7">2. Barcode</text><rect x="22" y="62" width="74" height="10" rx="2" fill="#fce7f3"/><text x="25" y="69.5" font-size="7">8850987101021</text>
+        <text x="22" y="82" font-size="7">3. ราคา</text><rect x="22" y="85" width="74" height="10" rx="2" fill="#fce7f3"/><text x="25" y="92.5" font-size="7">6</text>
+        <text x="130" y="60" font-size="34" text-anchor="middle">🍜</text><path d="M110 64 h-6" stroke="#db2777" stroke-width="3"/></svg>
+      <div><h3><span class="n">4</span>ลงทะเบียนสินค้า</h3><p>สินค้าใหม่กรอกแค่ <b>3 ช่อง</b>: ชื่อ · Barcode/QR · ราคา แล้วกดบันทึก</p></div>
+    </div>
+    <!-- 5 สแกน -->
+    <div class="step s5">
+      <svg viewBox="0 0 160 110"><rect x="18" y="10" width="54" height="90" rx="9" fill="#fff" stroke="#1f2937" stroke-width="3"/>
+        <rect x="25" y="22" width="40" height="44" rx="3" fill="#ede9fe"/><rect x="31" y="34" width="28" height="18" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="31" y1="43" x2="59" y2="43" stroke="#ef4444" stroke-width="2"/><text x="45" y="84" font-size="16" text-anchor="middle">📷</text>
+        <path d="M74 34 L104 28 L104 74 L74 60z" fill="#ddd6fe" opacity=".8"/>
+        <rect x="104" y="18" width="46" height="70" rx="6" fill="#fde68a" stroke="#b45309" stroke-width="2"/><text x="127" y="40" font-size="8" text-anchor="middle" font-weight="700">ขนม</text>
+        <g transform="translate(110 50)" fill="#111"><rect x="0" width="2" height="18"/><rect x="4" width="1" height="18"/><rect x="7" width="3" height="18"/><rect x="12" width="1" height="18"/><rect x="15" width="2" height="18"/><rect x="19" width="1" height="18"/><rect x="22" width="3" height="18"/><rect x="27" width="2" height="18"/><rect x="31" width="1" height="18"/></g>
+        <text x="80" y="104" font-size="8" fill="#7c3aed" font-weight="800">บี๊บ! ✓</text></svg>
+      <div><h3><span class="n">5</span>สแกน <span class="en">Barcode / QR</span></h3><p>เปิดกล้องค้างไว้ ส่องสินค้าผ่านกล้อง <b>บี๊บ! ของเข้าตะกร้า</b> ชิ้นเดิมอีกชิ้น เอาออกแล้วส่องใหม่</p></div>
+    </div>
+    <!-- 6 สลิป -->
+    <div class="step s6">
+      <svg viewBox="0 0 160 110"><rect x="40" y="58" width="80" height="34" rx="6" fill="#67e8f9" stroke="#0891b2" stroke-width="3"/><rect x="52" y="54" width="56" height="8" rx="2" fill="#1f2937"/>
+        <path d="M56 56 V8 H104 V56" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+        <text x="80" y="18" font-size="6.5" text-anchor="middle" font-weight="800">ร้านของฉัน</text><text x="60" y="28" font-size="6">นม x2</text><text x="100" y="28" font-size="6" text-anchor="end">24</text>
+        <text x="60" y="36" font-size="6">ขนมปัง x1</text><text x="100" y="36" font-size="6" text-anchor="end">15</text><line x1="60" y1="40" x2="100" y2="40" stroke="#111" stroke-dasharray="2 1"/>
+        <text x="60" y="48" font-size="6.5" font-weight="800">รวม</text><text x="100" y="48" font-size="6.5" text-anchor="end" font-weight="800">39</text>
+        <text x="80" y="80" font-size="8" text-anchor="middle" font-weight="700">🖨️ 58 มม.</text><text x="140" y="40" font-size="18">😊</text></svg>
+      <div><h3><span class="n">6</span>จ่ายเงิน + สลิป</h3><p>จ่ายแล้ว ร้าน <b>ตัดของในสต๊อก จดยอดขาย และพิมพ์สลิป</b> ให้ลูกค้า</p></div>
+    </div>
+  </div>
+  <p class="foot">♡ ทำทีละขั้น ลองทุกขั้น ร้านของฉันเปิดได้จริง! ♡</p>
+</section>
+
+<!-- ===== หน้า 2: คำศัพท์ + สั่ง AI + แก้ Bug ===== -->
+<section class="page">
+  <p class="sec" style="background:#2563eb">🔤 คำศัพท์ต้องรู้</p>
+  <div class="vocab">
+    <div class="word" style="--c:#2563eb"><svg viewBox="0 0 60 40"><rect x="14" y="4" width="32" height="32" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><line x1="20" y1="14" x2="40" y2="14" stroke="#2563eb"/><line x1="20" y1="21" x2="40" y2="21" stroke="#2563eb"/><line x1="20" y1="28" x2="34" y2="28" stroke="#2563eb"/></svg><span class="en">Database</span><small>ฐานข้อมูล<br>สมุดจดของร้าน</small></div>
+    <div class="word" style="--c:#7c3aed"><svg viewBox="0 0 60 40"><g fill="#111"><rect x="12" y="6" width="2" height="24"/><rect x="16" y="6" width="1" height="24"/><rect x="19" y="6" width="3" height="24"/><rect x="24" y="6" width="1" height="24"/><rect x="27" y="6" width="2" height="24"/><rect x="31" y="6" width="1" height="24"/><rect x="34" y="6" width="3" height="24"/><rect x="39" y="6" width="2" height="24"/><rect x="43" y="6" width="1" height="24"/><rect x="46" y="6" width="2" height="24"/></g><text x="30" y="38" font-size="6" text-anchor="middle">8 850123</text></svg><span class="en">Barcode</span><small>บาร์โค้ด<br>แท่งดำ = รหัสสินค้า</small></div>
+    <div class="word" style="--c:#7c3aed"><svg viewBox="0 0 60 40"><g fill="#111"><rect x="17" y="5" width="10" height="10"/><rect x="33" y="5" width="10" height="10"/><rect x="17" y="21" width="10" height="10"/><rect x="33" y="21" width="4" height="4"/><rect x="39" y="27" width="4" height="4"/><rect x="29" y="15" width="4" height="4"/></g></svg><span class="en">QR code</span><small>คิวอาร์โค้ด<br>สี่เหลี่ยมที่กล้องอ่านได้</small></div>
+    <div class="word" style="--c:#dc2626"><svg viewBox="0 0 60 40"><ellipse cx="30" cy="22" rx="12" ry="14" fill="#ef4444"/><line x1="30" y1="8" x2="30" y2="36" stroke="#111" stroke-width="1.5"/><circle cx="25" cy="18" r="2.5" fill="#111"/><circle cx="35" cy="26" r="2.5" fill="#111"/><circle cx="30" cy="8" r="5" fill="#111"/></svg><span class="en">Bug</span><small>บั๊ก<br>ทำงานไม่ตรงที่ควร</small></div>
+    <div class="word" style="--c:#16a34a"><svg viewBox="0 0 60 40"><rect x="8" y="8" width="26" height="18" rx="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/><text x="21" y="20" font-size="6" text-anchor="middle">ขอ 1 อย่าง</text><text x="46" y="28" font-size="18" text-anchor="middle">🤖</text></svg><span class="en">Prompt</span><small>คำสั่งที่บอก AI<br>ทีละ 1 อย่าง</small></div>
+  </div>
+
+  <div class="box" style="--c:#16a34a;--bg:#f0fdf4">
+    <h2>🤖 สั่ง AI แบบนักสร้าง</h2>
+    <div class="flow">
+      <div><svg viewBox="0 0 60 40"><rect x="10" y="6" width="40" height="28" rx="3" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/><text x="30" y="18" font-size="6" text-anchor="middle">ฉันอยากให้ร้าน</text><text x="30" y="27" font-size="6" text-anchor="middle">มีปุ่มสแกน</text></svg>เขียน<b>การ์ดคำสั่ง</b><br>1 ใบ = 1 อย่าง</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><text x="16" y="30" font-size="20" text-anchor="middle">🧒</text><rect x="26" y="16" width="18" height="14" rx="2" fill="#e5e7eb" stroke="#374151"/><text x="35" y="26" font-size="6" text-anchor="middle">⌨️</text><text x="52" y="22" font-size="13" text-anchor="middle">👩‍🏫</text></svg><b>ฉันพิมพ์</b> ครูดูอยู่ด้วย<br>ไม่ใส่ชื่อจริง</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><text x="30" y="30" font-size="24" text-anchor="middle">🤖</text></svg>AI สร้าง<br>เวอร์ชันใหม่</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><rect x="14" y="4" width="32" height="32" rx="3" fill="#fff" stroke="#16a34a" stroke-width="2"/><path d="M20 14 l3 3 l6 -6 M20 25 l3 3 l6 -6" stroke="#16a34a" stroke-width="2.5" fill="none"/><line x1="32" y1="14" x2="42" y2="14" stroke="#16a34a"/><line x1="32" y1="25" x2="42" y2="25" stroke="#16a34a"/></svg><b>ลอง</b>ตามเกณฑ์ผ่าน<br>+ เซฟ v1 v2 v3</div>
+    </div>
+  </div>
+
+  <div class="box" style="--c:#dc2626;--bg:#fef2f2">
+    <h2>🐞 เจอ <span class="en">Bug</span> ไม่ต้องกลัว! แก้ 4 ขั้น</h2>
+    <div class="flow">
+      <div><svg viewBox="0 0 60 40"><path d="M18 20 a12 12 0 1 1 4 9" stroke="#dc2626" stroke-width="3" fill="none"/><path d="M14 28 l8 2 l-1 -8" fill="#dc2626"/><text x="30" y="24" font-size="9" text-anchor="middle">🔁</text></svg><b>1 ทำซ้ำ</b><br>เกิดอีกไหม?</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><rect x="6" y="8" width="48" height="24" rx="2" fill="#fff" stroke="#dc2626" stroke-width="2"/><line x1="22" y1="8" x2="22" y2="32" stroke="#dc2626"/><line x1="38" y1="8" x2="38" y2="32" stroke="#dc2626"/><text x="14" y="23" font-size="8" text-anchor="middle">1</text><text x="30" y="23" font-size="8" text-anchor="middle">2</text><text x="46" y="23" font-size="8" text-anchor="middle">3</text></svg><b>2 จดการ์ดบั๊ก</b><br>ทำอะไร·เกิดอะไร·ควรเป็น</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><text x="18" y="30" font-size="20" text-anchor="middle">👩‍🏫</text><text x="44" y="30" font-size="20" text-anchor="middle">🤖</text></svg><b>3 พิมพ์บอก AI</b><br>ครูดูด้วย ทีละ 1 บั๊ก</div>
+      <div class="ar">➜</div>
+      <div><svg viewBox="0 0 60 40"><circle cx="30" cy="20" r="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><path d="M22 20 l6 6 l10 -12" stroke="#16a34a" stroke-width="3.5" fill="none"/></svg><b>4 ตรวจซ้ำ</b><br>ของเก่าไม่พังด้วย</div>
+    </div>
+  </div>
+
+  <div class="box" style="--c:#0891b2;--bg:#ecfeff">
+    <h2>💡 รู้ไว้ จะได้ไม่งง</h2>
+    <div class="tips">
+      <div><svg viewBox="0 0 40 40"><rect x="8" y="16" width="24" height="18" rx="3" fill="#0891b2"/><path d="M13 16 v-5 a7 7 0 0 1 14 0 v5" stroke="#0891b2" stroke-width="3" fill="none"/><circle cx="20" cy="25" r="3" fill="#fff"/></svg><span>กล้องเปิดได้เมื่อเว็บขึ้นต้น <b>https://</b> และต้องกด <b>อนุญาตกล้อง</b></span></div>
+      <div><svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="4" fill="#fff" stroke="#0891b2" stroke-width="2.5"/><text x="20" y="25" font-size="12" text-anchor="middle">💾</text></svg><span>Database เก็บใน <b>เครื่องนี้เครื่องเดียว</b> มือถือกับคอมเป็นคนละร้านกัน</span></div>
+      <div><svg viewBox="0 0 40 40"><text x="20" y="28" font-size="24" text-anchor="middle">💡</text></svg><span>สแกนไม่ติด? <b>เปิดไฟ</b> ถือห่าง <b>15–20 ซม.</b> หรือพิมพ์ตัวเลขใต้บาร์โค้ดแทน</span></div>
+      <div><svg viewBox="0 0 40 40"><rect x="6" y="10" width="12" height="20" rx="2" fill="#fde68a" stroke="#b45309"/><rect x="22" y="10" width="12" height="20" rx="2" fill="#fde68a" stroke="#b45309"/><text x="20" y="24" font-size="8" text-anchor="middle">=</text></svg><span>ของชิ้นเดิมค้างหน้ากล้อง = <b>นับ 1 ชิ้น</b> อยากได้ 2 ชิ้น เอาออกแล้วส่องใหม่</span></div>
+    </div>
+  </div>
+
+  <div class="foot" style="display:flex;align-items:center;justify-content:center;gap:3mm">
+    <img src="img/emma-zil-wow-color.png" alt="" style="height:16mm">♡ Bug คือเพื่อนที่บอกว่าเราต้องแก้ตรงไหน ♡
+  </div>
+</section>
+</body>
+</html>

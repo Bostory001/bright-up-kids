@@ -106,6 +106,9 @@ export default function CodingPage() {
         <a href="/coding/units/index.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
           📏 เกม AR แปลงหน่วย ม. ซม. มม. →
         </a>
+        <a href="/coding/shop/index.html" className="mt-3 block min-h-16 rounded-2xl bg-teal-600 p-4 text-xl font-bold text-white active:scale-95 focus-visible:outline-4 focus-visible:outline-sky-600">
+          🏪 ร้านสะดวกซื้อ สแกนบาร์โค้ด →
+        </a>
       </section>
 
       <section aria-label="ตัวอย่างพอร์ต" className="rounded-3xl bg-white p-5 text-center shadow-md">

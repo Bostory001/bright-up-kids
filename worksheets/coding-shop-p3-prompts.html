@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สคริปต์ Prompt สำหรับครู · ร้านสะดวกซื้อของฉัน (ป.3)</title>
+<!-- ข้อความ prompt ต้องตรงกับ docs/coding/courses/V2-convenience-store.md (แก้ที่หนึ่ง แก้อีกที่ด้วย) -->
+<style>
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Sarabun","Leelawadee UI",Tahoma,sans-serif;color:#1f2937;margin:0 auto;max-width:190mm;padding:6mm;font-size:11pt;line-height:1.5}
+h1{font-size:22pt;color:#ea580c;margin:0}
+.sub{margin:1mm 0 3mm;font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-bottom:4mm}
+.rules div{background:#fff7ed;border:2px solid #f59e0b;border-radius:3mm;padding:2mm;font-size:10pt;text-align:center}
+.rules b{display:block;font-size:11pt}
+.card{border:2.5px solid var(--c);border-radius:4mm;margin-bottom:4mm;break-inside:avoid;overflow:hidden}
+.card h2{margin:0;background:var(--c);color:#fff;font-size:13.5pt;padding:1.5mm 3mm;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-weight:400;font-size:10pt}
+.card .body{padding:2mm 3mm;background:var(--bg)}
+.kid{font-size:10pt;margin-bottom:1.5mm}
+pre{white-space:pre-wrap;font-family:"Sarabun","Leelawadee UI",Tahoma,sans-serif;font-size:10.5pt;line-height:1.45;background:#fff;border:1.5px dashed var(--c);border-radius:3mm;padding:2mm 3mm;margin:0}
+.pass{margin-top:1.5mm;font-size:10pt}
+.pass span{display:inline-block;margin-right:3mm}
+.copy{background:#fff;color:var(--c);border:0;border-radius:3mm;font:inherit;font-size:10pt;font-weight:700;padding:1mm 3mm;cursor:pointer}
+.s1{--c:#ea580c;--bg:#fff7ed}.s2{--c:#2563eb;--bg:#eff6ff}.s3{--c:#16a34a;--bg:#f0fdf4}.s4{--c:#db2777;--bg:#fdf2f8}
+.s5{--c:#7c3aed;--bg:#f5f3ff}.s6{--c:#0891b2;--bg:#ecfeff}.sb{--c:#dc2626;--bg:#fef2f2}
+mark{background:#fde68a}
+.blank{display:inline-block;min-width:32mm;border-bottom:1.5px dotted #111;height:1.1em;vertical-align:bottom}
+.only-student{display:none}
+body.student .only-student{display:block}
+body.student .rules.only-student{display:grid!important}
+.blank.wide{min-width:95mm}
+body.student .teacher{display:none}
+@media print{.copy,.noprint{display:none}}
+</style>
+</head>
+<body>
+<p class="noprint">📄 <a href="?student">ฉบับนักเรียน</a> · 🖨️ Ctrl+P → A4 · บนจอกด <b>📋 ก๊อป</b> แล้ววางใน AI ได้เลย · <mark>[ ]</mark> = แทนด้วยไอเดียของเด็ก</p>
+<h1>🤖 สคริปต์ Prompt สำหรับครู</h1>
+<p class="sub teacher">โค้ดดิ้ง ป.3 · ร้านสะดวกซื้อของฉัน · เด็กพิมพ์เองได้ ครูกำกับข้าง ๆ ทุกครั้ง (ดูการ์ดก่อนพิมพ์ · อ่านคำตอบ AI ก่อนใช้ · บัญชีครู) · ห้ามใส่ชื่อจริง/โรงเรียน/ข้อมูลเด็ก</p>
+<p class="sub only-student">โค้ดดิ้ง ป.3 · ร้านสะดวกซื้อของฉัน · ✏️ เติมไอเดียของฉันในช่องว่าง ให้ครูดู แล้ว<b>พิมพ์ใส่ AI เอง</b> โดยมีครูอยู่ด้วย · ห้ามพิมพ์ชื่อจริง ชื่อโรงเรียน หรือเบอร์โทร</p>
+<p class="sub only-student" style="border:2px solid #f59e0b;border-radius:6mm;padding:1.5mm 4mm">ชื่อ-สกุล ...................................................... ชั้น ........ เลขที่ ...... กลุ่ม ..........</p>
+<div class="rules teacher">
+  <div><b>1️⃣ สั่งทีละ 1 อย่าง</b>ทุก prompt ขึ้นต้น "แก้ไฟล์เดิม เพิ่มแค่…"</div>
+  <div><b>✅ เกณฑ์ผ่านก่อน</b>อ่านให้เด็กฟังก่อนกดส่ง</div>
+  <div><b>💾 เซฟทุกขั้น</b>ร้าน-v1.html, v2… พังแล้วย้อนได้</div>
+  <div><b>👩‍🏫 เด็กพิมพ์ ครูกำกับ</b>ดูการ์ดก่อนพิมพ์ อ่านคำตอบ AI ก่อนใช้</div>
+</div>
+<div class="rules only-student" style="display:none">
+  <div><b>1️⃣ 1 ครั้ง = 1 อย่าง</b>ขออะไรใหม่ ทีละอย่างเท่านั้น</div>
+  <div><b>✅ เสร็จ = ผ่านทุกข้อ</b>ติ๊กเกณฑ์ผ่านใต้คำสั่งเอง</div>
+  <div><b>👩‍🏫 พิมพ์เมื่อครูอยู่ด้วย</b>ไม่พิมพ์ชื่อจริง โรงเรียน เบอร์โทร</div>
+  <div><b>🐞 เจอ Bug เก่งมาก!</b>จดการ์ดบั๊ก แล้วบอกครู</div>
+</div>
+
+<div class="card s1"><h2>ขั้น 1 · หน้าร้าน <small>คาบ 1</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: ตั้งชื่อร้าน เลือกสี วาดหน้าจอบนกระดาษ</p>
+<pre>ช่วยสร้างเว็บ HTML ไฟล์เดียว เป็นหน้าร้านสะดวกซื้อสำหรับเด็ก ป.3
+- ชื่อร้าน "[ชื่อร้าน]" สีหลัก [สี]
+- มี 3 ส่วน: ชั้นวางสินค้า, ตะกร้า, ปุ่มจ่ายเงิน (ยังไม่ต้องทำงาน)
+- ตัวหนังสือใหญ่ ปุ่มใหญ่กดง่ายบนมือถือ ใช้อีโมจิ ภาษาไทย
+- ยังไม่ต้องมีสินค้า ยังไม่ต้องคำนวณอะไร
+ส่งโค้ดทั้งไฟล์มา</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ เห็นชื่อร้าน</span><span>☐ เห็น 3 ส่วน</span><span>☐ เปิดบนมือถือไม่ล้นจอ</span></p></div></div>
+
+<div class="card s2"><h2>ขั้น 2 · Database ฐานข้อมูลสินค้า <small>คาบ 2</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: เขียนตารางสินค้า 5 อย่าง (รหัส · ชื่อ · อีโมจิ · ราคา · จำนวน)</p>
+<pre>แก้ไฟล์เดิม เพิ่มแค่ฐานข้อมูลสินค้า:
+- เก็บสินค้าใน localStorage ปิดแล้วเปิดเว็บใหม่ข้อมูลต้องยังอยู่
+- สินค้าเริ่มต้น 5 อย่าง:
+  [1001 นมจืด 🥛 12 บาท มี 10 ชิ้น]
+  [1002 ขนมปัง 🍞 15 บาท มี 8 ชิ้น]
+  [1003 ช็อกโกแลต 🍫 20 บาท มี 5 ชิ้น]
+  [1004 น้ำเปล่า 💧 7 บาท มี 20 ชิ้น]
+  [1005 แอปเปิล 🍎 10 บาท มี 6 ชิ้น]
+- แสดงสินค้าเป็นปุ่มบนชั้นวาง: อีโมจิใหญ่ ชื่อ ราคา จำนวนที่เหลือ
+อย่าแก้ส่วนอื่น</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ เห็นสินค้า 5 ปุ่ม ราคาถูก</span><span>☐ ปิดแท็บแล้วเปิดใหม่ ยังเห็นครบ</span></p></div></div>
+
+<div class="card s3"><h2>ขั้น 3 · ตะกร้า + คิดเงิน + ทอนเงิน <small>คาบ 3</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: เล่นขายของด้วยกระดาษ คิดบนกระดาน "นม 2 + ขนมปัง 1 = ?" "จ่าย 50 ทอนเท่าไร?"</p>
+<pre>แก้ไฟล์เดิม เพิ่มแค่ตะกร้า:
+- แตะปุ่มสินค้า = ใส่ตะกร้า 1 ชิ้น
+- ตะกร้าแสดง ชื่อ × จำนวน และราคารวมของแต่ละอย่าง มีปุ่ม ➖ ลดทีละชิ้น
+- แสดง "รวม ... บาท" ตัวใหญ่
+- มีช่องใส่ "ลูกค้าจ่าย" แล้วแสดง "ทอน ... บาท" ทันที
+- ใส่ตะกร้าเกินจำนวนที่เหลือไม่ได้ ให้ขึ้นข้อความ "หมดแล้ว"
+- มีปุ่มล้างตะกร้า
+อย่าแก้ส่วนอื่น</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ นม 2 + ขนมปัง 1 = 39</span><span>☐ จ่าย 50 ทอน 11</span><span>☐ ช็อกโกแลตชิ้นที่ 6 ขึ้น "หมดแล้ว"</span></p></div></div>
+
+<div class="card s4"><h2>ขั้น 4 · ลงทะเบียนสินค้า <small>คาบ 4</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: เลือกซองขนมจริง 2 อย่าง กรอกการ์ด 3 ช่อง: ชื่อ · ตัวเลขใต้บาร์โค้ด · ราคา (ข้อ D ในใบงานประจำคลาส)</p>
+<pre>แก้ไฟล์เดิม เพิ่มแค่หน้าลงทะเบียนสินค้า:
+- มีแท็บ "🛒 ขายของ" กับ "📝 ลงทะเบียน" สลับกันได้
+- ฟอร์มลงทะเบียนมีแค่ 3 ช่อง เรียงตามนี้: 1. ชื่อสินค้า 2. บาร์โค้ด/QR code 3. ราคา + ปุ่ม "💾 บันทึกสินค้า"
+- ทุกช่องต้องกรอก ราคาติดลบไม่ได้
+- สินค้าที่ลงทะเบียนใหม่ใช้รูป 📦 และไม่จำกัดจำนวน
+- รายการสินค้ามีปุ่ม ✏️ แก้ และ 🗑️ ลบ (ถามยืนยันก่อนลบ)
+- รหัสซ้ำกับของเดิมไม่ได้
+- บันทึกลงฐานข้อมูลเดิม (localStorage)
+อย่าแก้ส่วนอื่น</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ ลงทะเบียนซองขนมจริงแล้วขึ้นชั้นวาง</span><span>☐ แก้ราคาแล้วตะกร้าคิดใหม่</span><span>☐ รหัส 1001 ซ้ำไม่ได้</span></p></div></div>
+
+<div class="card s5"><h2>ขั้น 5 · สแกน Barcode / QR (เปิดกล้องค้างไว้) <small>คาบ 5</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: ดูบาร์โค้ดบนซองขนม สังเกตตัวเลขใต้แท่ง = รหัสสินค้า</p>
+<pre>แก้ไฟล์เดิม เพิ่มแค่การสแกนด้วยกล้อง:
+- ใช้ไลบรารี html5-qrcode จาก unpkg (เวอร์ชัน 2.3.8) อ่านได้ทั้ง QR และบาร์โค้ด
+- ปุ่ม "📷 เปิดกล้องค้างไว้" เปิดกล้องทิ้งไว้ (กดอีกครั้ง = ปิด) ใช้กล้องหลังบนมือถือ ถ้าเป็นคอมใช้กล้องที่มี
+- กล้องเปิดอยู่ = ส่องสินค้าผ่านกล้องได้เรื่อย ๆ อ่านเจอรหัส = ใส่ตะกร้า + เสียงบี๊บ + กรอบกล้องกะพริบเขียว
+- ของชิ้นเดิมค้างหน้ากล้อง ให้นับแค่ครั้งเดียว จนกว่าจะเอาออกจากกล้องเกิน 1 วินาทีแล้วส่องใหม่
+- ถ้าไม่รู้จักรหัส ให้ถามว่า "เพิ่มเป็นสินค้าใหม่ไหม" แล้วพาไปฟอร์มพร้อมใส่รหัสให้
+- มีช่องพิมพ์รหัสแล้วกด Enter สำรองไว้ เผื่อกล้องใช้ไม่ได้
+- ในฟอร์มเพิ่มสินค้า มีปุ่ม 📷 สแกนเพื่อกรอกรหัสด้วย
+อย่าแก้ส่วนอื่น</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ สแกน QR 1001 นมเข้าตะกร้า</span><span>☐ ซองขนมใหม่ → ถามเพิ่มสินค้า</span><span>☐ ส่องนม→เอาออก→ส่องใหม่ ได้ 2 ชิ้น</span></p></div></div>
+
+<div class="card s6"><h2>ขั้น 6 · จ่ายเงิน + สลิป + ยอดขาย <small>คาบ 6</small></h2><div class="body">
+<p class="kid">👧 เด็กทำก่อน: ดูสลิปร้านจริง วงว่ามี ชื่อร้าน วันเวลา รายการ รวม รับเงิน ทอน</p>
+<pre>แก้ไฟล์เดิม เพิ่มแค่การจ่ายเงิน:
+- ปุ่ม "💰 จ่ายเงิน" : ถ้าเงินไม่พอให้บอกว่าขาดอีกเท่าไร
+- จ่ายสำเร็จ = ตัดจำนวนสินค้าในฐานข้อมูล + บันทึกการขาย (เวลา รายการ ยอดรวม) + ล้างตะกร้า
+- พิมพ์สลิปด้วย window.print() ตอนพิมพ์ให้เหลือแค่สลิปกว้าง 58 มม.
+  มี ชื่อร้าน วันเวลา รายการ รวม รับเงิน ทอน และ "ขอบคุณค่ะ"
+- เพิ่มแท็บ "🧾 ยอดขาย" แสดงยอดขายวันนี้และรายการขายย้อนหลัง
+อย่าแก้ส่วนอื่น</pre>
+<p class="pass">✅ เกณฑ์ผ่าน: <span>☐ ขายนม 2 นมลด 10 → 8</span><span>☐ สลิปมีครบ 6 อย่าง</span><span>☐ ยอดขายวันนี้ตรง</span></p></div></div>
+
+<div class="card sb"><h2>🐞 Prompt แก้ Bug (ใช้ได้ทุกคาบ) <small>กรอกจากการ์ดบั๊ก ทีละ 1 บั๊ก</small></h2><div class="body">
+<pre>แก้ไฟล์เดิม มีบั๊ก 1 อย่าง:
+- ฉันทำ: [ช่อง 1]
+- สิ่งที่เกิด: [ช่อง 2]
+- สิ่งที่ควรเป็น: [ช่อง 3]
+ช่วยบอกสาเหตุสั้น ๆ เป็นภาษาง่าย ๆ ที่เด็ก ป.3 เข้าใจ แล้วแก้เฉพาะจุดนั้น อย่าแก้ส่วนอื่น</pre>
+<p class="pass teacher">👩‍🏫 ให้เด็กอ่าน "สาเหตุ" ที่ AI ตอบออกเสียง ครูช่วยอธิบาย · แก้แล้วตรวจเกณฑ์ผ่านของขั้นก่อน ๆ ด้วย ถ้าพังให้ย้อนเวอร์ชัน</p>
+<p class="pass teacher">⚠️ AI ลบของเดิมทิ้ง → ย้อนเวอร์ชันแล้วสั่งซ้ำ ย้ำ "อย่าแก้ส่วนอื่น ส่งโค้ดทั้งไฟล์" · กล้องไม่เปิด → เปิดผ่าน https และกดอนุญาตกล้อง</p></div></div>
+
+<script>
+// ฉบับนักเรียน (?student): ช่อง [ ] กลายเป็นเส้นให้เติม · ซ่อนโน้ตครู
+if (/student/.test(location.search)) {
+  document.body.classList.add("student");
+  document.title = "คำสั่ง Prompt ของฉัน · ร้านสะดวกซื้อ (ป.3)";
+  document.querySelector("h1").textContent = "🤖 คำสั่ง Prompt ของฉัน";
+  document.querySelectorAll("pre").forEach(function (p) { p.innerHTML = p.innerHTML.replace(/(^|\n)( *)\[[^\]]*\]/g, '$1$2<span class="blank wide"></span>').replace(/\[[^\]]*\]/g, '<span class="blank"></span>'); }); // ช่องที่อยู่ทั้งบรรทัด = เส้นยาว
+  document.querySelectorAll(".kid").forEach(function (k) { k.textContent = k.textContent.replace("👧 เด็กทำก่อน:", "✏️ ฉันทำก่อน:"); });
+}
+// ปุ่มก๊อป prompt บนจอ (ตอนพิมพ์ซ่อน)
+document.querySelectorAll(".card").forEach(function (c) {
+  var b = document.createElement("button"); b.className = "copy"; b.textContent = "📋 ก๊อป";
+  b.onclick = function () { navigator.clipboard.writeText(c.querySelector("pre").textContent).then(function () { b.textContent = "✅ ก๊อปแล้ว"; setTimeout(function () { b.textContent = "📋 ก๊อป"; }, 1500); }); };
+  c.querySelector("h2").appendChild(b);
+});
+</script>
+</body>
+</html>

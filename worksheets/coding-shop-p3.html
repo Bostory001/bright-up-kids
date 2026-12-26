@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ใบงานประจำคลาส · ร้านสะดวกซื้อของฉัน (ป.3)</title>
+<!-- ใบงานสี · ตัวละคร Emma Zil จาก char sheet (worksheets/img/*-color.png) · มีลายเส้นขาวดำสำรองที่ img/emma-zil-*.png · คู่กับ docs/coding/courses/V2-convenience-store.md -->
+<style>
+@page{size:A4;margin:8mm}
+*{box-sizing:border-box}
+body{font-family:"Sarabun","Leelawadee UI",Tahoma,sans-serif;color:#111;margin:0;background:#eee}
+.page{width:194mm;height:279mm;overflow:hidden;margin:8mm auto;background:#fff;padding:5mm;border:3px double #111;border-radius:6mm;position:relative;display:flex;flex-direction:column;gap:3mm}
+body.student .teacher{display:none}
+@media print{body{background:#fff}.page{margin:0;break-after:page}.noprint{display:none}}
+h1,h2,h3,p{margin:0}
+
+
+/* หัวกระดาษ */
+.head{display:grid;grid-template-columns:34mm 1fr 34mm;align-items:end;gap:2mm;height:54mm}
+.head img{width:100%;height:54mm;object-fit:contain}
+.title{border:2.5px solid #111;border-radius:12mm;padding:3mm 4mm;text-align:center;align-self:center}
+.title h1{font-size:30pt;line-height:1.1}
+.title .topic{font-size:13pt;font-weight:700;border-top:2px dashed #111;margin-top:2mm;padding-top:1.5mm}
+.title .grade{font-size:13pt;font-weight:700;margin-top:1mm}
+.side{position:relative;height:54mm;display:flex;flex-direction:column;justify-content:flex-end}
+.side img{height:30mm}
+.bubble{border:2px solid #111;border-radius:6mm;padding:2mm;font-size:10.5pt;font-weight:700;text-align:center;margin-bottom:2mm;position:relative;background:#fff}
+.bubble:after{content:"";position:absolute;bottom:-3mm;left:45%;border:3mm solid transparent;border-top-color:#111;border-bottom:0}
+.name{border:2px solid #111;border-radius:8mm;padding:2mm 5mm;font-size:13pt;font-weight:700}
+
+/* กล่อง A–D */
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:4mm;flex:1;margin-top:3mm}
+.box{border:2px dashed #111;border-radius:5mm;padding:3mm;font-size:11.5pt;line-height:1.55;position:relative}
+.tab{display:inline-flex;align-items:center;gap:2mm;border:2.5px solid #111;border-radius:6mm;padding:.5mm 4mm;font-size:15pt;font-weight:800;margin:-7mm 0 2mm -1mm;background:#fff}
+.tab .ic{font-size:16pt}
+.how{font-size:10.5pt}
+.how b{font-weight:800}
+ul{margin:1mm 0 0;padding-left:5mm}
+li{margin-bottom:1mm}
+.bank{border:2px solid #111;border-radius:3mm;text-align:center;font-weight:800;font-size:12pt;padding:1mm;margin:1.5mm 0}
+ol{margin:0;padding-left:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:flex;gap:2mm;align-items:flex-start;margin-bottom:1.6mm}
+ol li:before{content:counter(n);flex:0 0 6mm;height:6mm;border:2px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10pt}
+.dot{display:inline-block;border-bottom:1.5px dotted #111;min-width:18mm;height:1em}
+.c .dot{min-width:13mm}
+.barcode{height:13mm;width:34mm;background:repeating-linear-gradient(90deg,#111 0 1.2px,#fff 1.2px 3px,#111 3px 5px,#fff 5px 6px,#111 6px 6.8px,#fff 6.8px 9px);border:2mm solid #fff;outline:1.5px solid #111;margin:1mm auto 0}
+.barnum{text-align:center;font:9pt monospace;letter-spacing:2px}
+.qr{width:13mm;height:13mm;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/4.33mm 4.33mm;outline:1.5px solid #111;border:1.5mm solid #fff}
+.codes{display:flex;gap:4mm;align-items:center;justify-content:center;margin-top:1mm}
+.price{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:1mm 0 2mm;text-align:center;font-size:10pt;font-weight:700}
+.price div{border:2px solid #111;border-radius:3mm;padding:1mm 0}
+.price span{display:block;font-size:17pt}
+table{width:100%;border-collapse:collapse;font-size:10.5pt}
+th,td{border:1.5px solid #111;padding:1mm 1.5mm;height:10mm}
+th{font-weight:800}
+.dwrap{display:grid;grid-template-columns:1fr 24mm;gap:2mm;align-items:end}
+.dwrap img{width:24mm}
+.foot{border:2.5px solid #111;border-radius:10mm;text-align:center;font-weight:800;font-size:14pt;padding:2mm}
+
+/* หน้า 2 */
+.card{border:2.5px dashed #111;border-radius:5mm;padding:3mm;break-inside:avoid}
+.card table td{height:20mm;vertical-align:top}
+.key{font-size:11pt;line-height:1.6;border:2px solid #111;border-radius:4mm;padding:3mm}
+/* ===== ธีมสี (อยู่ท้ายเพื่อทับค่าขาวดำด้านบน) ===== */
+.ink{} /* อีโมจิสี */
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.page{background:linear-gradient(#fff7e0,#fff 30%);border-color:#f59e0b}
+.title{background:#fff;border-color:#f59e0b;box-shadow:0 2mm 0 #fcd34d}
+.title h1{color:#ea580c}
+.name{background:#fff;border-color:#f59e0b}
+.box{background:var(--bg);border-color:var(--c)}
+.box .tab{background:var(--c);border-color:var(--c);color:#fff}
+.box .bank,.box ol li:before{border-color:var(--c)}
+.box ol li:before{background:#fff;color:var(--c)}
+.a{--c:#f59e0b;--bg:#fffbeb}.b{--c:#3b82f6;--bg:#eff6ff}.c{--c:#16a34a;--bg:#f0fdf4}.d{--c:#ec4899;--bg:#fdf2f8}
+.price div{background:#fff;border-color:#16a34a}
+.box table{background:#fff}.box th{background:#fce7f3}
+.bubble{border-color:#ec4899}.bubble:after{border-top-color:#ec4899}
+.foot{background:linear-gradient(90deg,#fde68a,#fbcfe8,#bfdbfe);border-color:#f59e0b;color:#7c2d12}
+.card{background:#fff7ed;border-color:#f97316}.card th{background:#ffedd5}
+.key{background:#f0f9ff;border-color:#0ea5e9}
+</style>
+</head>
+<body>
+<p class="noprint" style="text-align:center;margin:8px">🖨️ กด Ctrl+P → ขนาด A4 → ปิด "หัวกระดาษและท้ายกระดาษ" · หน้า 2 = การ์ดบั๊ก + เฉลยครู · <a href="?student">ฉบับนักเรียน (ไม่มีเฉลย)</a></p>
+<script>if (/student/.test(location.search)) document.body.classList.add("student");</script>
+
+<!-- ===== หน้า 1: ใบงาน ===== -->
+<section class="page">
+  <div class="head">
+    <img src="img/emma-zil-chibi-color.png" alt="เอ็มม่า ซิล">
+    <div class="title">
+      <h1>ใบงานประจำคลาส</h1>
+      <p class="topic">โค้ดดิ้ง เรื่อง ร้านสะดวกซื้อของฉัน: สร้างเว็บขายของ</p>
+      <p class="grade">🛒 ชั้นประถมศึกษาปีที่ 3 🛒</p>
+    </div>
+    <div class="side">
+      <p class="bubble">สแกนปุ๊บ<br>ของเข้าตะกร้าปั๊บ!</p>
+      <img src="img/emma-zil-happy-color.png" alt="">
+    </div>
+  </div>
+
+  <p class="name">ชื่อ-สกุล ............................................................ ชั้น .............. เลขที่ ..........</p>
+
+  <div class="grid">
+    <div class="box a">
+      <h2 class="tab"><span class="ic">📖</span> A) สรุปความรู้</h2>
+      <ul>
+        <li><b>Database</b> (ฐานข้อมูล) คือ สมุดจดของร้าน เก็บชื่อสินค้า รหัส และราคา ปิดเว็บแล้วข้อมูลยังอยู่</li>
+        <li><b>Barcode</b> (บาร์โค้ด) และ <b>QR code</b> คือ รหัสสินค้าที่กล้องอ่านได้</li>
+        <li>สั่ง AI <b>ทีละ 1 อย่าง</b> แล้วลองทุกครั้ง</li>
+        <li><b>Bug</b> (บั๊ก) คือ สิ่งที่ทำงานไม่ตรงกับที่ควรเป็น เจอแล้วจดไว้ แล้วแก้ทีละอย่าง</li>
+      </ul>
+      <div class="codes">
+        <div><div class="barcode"></div><p class="barnum">8 850123 456789</p></div>
+        <div class="qr"></div>
+      </div>
+    </div>
+
+    <div class="box b">
+      <h2 class="tab"><span class="ic ink">✏️</span> B) เติมคำจากคลังคำ</h2>
+      <p class="how"><b>คำชี้แจง</b> นำคำในคลังคำเติมลงในช่องว่างให้ถูกต้อง</p>
+      <p class="bank">Barcode / Database / ตะกร้า / สลิป / Bug</p>
+      <ol>
+        <li><span>กล้องอ่าน <span class="dot"></span> เพื่อรู้ว่าเป็นสินค้าอะไร</span></li>
+        <li><span>ร้านจดชื่อสินค้าและราคาไว้ใน <span class="dot"></span></span></li>
+        <li><span>แตะปุ่มสินค้าแล้ว สินค้าจะเข้าไปใน <span class="dot"></span></span></li>
+        <li><span>จ่ายเงินเสร็จ ร้านพิมพ์ <span class="dot"></span> ให้ลูกค้า</span></li>
+        <li><span>เว็บคิดเงินผิด แปลว่าเราเจอ <span class="dot"></span></span></li>
+      </ol>
+    </div>
+
+    <div class="box c">
+      <h2 class="tab"><span class="ic ink">💰</span> C) คิดเงินเหมือนแคชเชียร์</h2>
+      <p class="how"><b>คำชี้แจง</b> ดูราคาแล้วคิดเงินและเงินทอน</p>
+      <div class="price">
+        <div><span class="ink">🥛</span>นม 12</div><div><span class="ink">🍞</span>ขนมปัง 15</div><div><span class="ink">🍫</span>ช็อกโกแลต 20</div><div><span class="ink">💧</span>น้ำ 7</div><div><span class="ink">🍎</span>แอปเปิล 10</div>
+      </div>
+      <ol>
+        <li><span>นม 2 + ขนมปัง 1 = <span class="dot"></span> บาท</span></li>
+        <li><span>ข้อ 1 ลูกค้าจ่าย 50 บาท ทอน <span class="dot"></span> บาท</span></li>
+        <li><span>น้ำ 3 + แอปเปิล 1 = <span class="dot"></span> บาท</span></li>
+        <li><span>ข้อ 3 ลูกค้าจ่าย 50 บาท ทอน <span class="dot"></span> บาท</span></li>
+      </ol>
+    </div>
+
+    <div class="box d">
+      <h2 class="tab"><span class="ic ink">📝</span> D) ลงทะเบียนสินค้าของฉัน</h2>
+      <p class="how"><b>คำชี้แจง</b> ดูซองขนมหรือขวดน้ำจริง แล้วกรอกให้ครบ 3 ช่อง</p>
+      <div class="dwrap">
+        <table>
+          <tr><th>ชื่อสินค้า</th><th>ตัวเลข<br>ใต้บาร์โค้ด</th><th style="width:15mm">ราคา</th></tr>
+          <tr><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td></tr>
+          </table>
+        <div><p class="bubble" style="font-size:9pt">ตัวเลขใต้<br>แท่งดำ คือ<br>รหัสสินค้า!</p><img src="img/emma-zil-wow-color.png" alt=""></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">♡ สแกนได้ คิดเงินถูก ไม่กลัวบั๊ก ร้านของฉันเปิดแล้ว! ♡</p>
+</section>
+
+<!-- ===== หน้า 2: การ์ดบั๊ก (ตัดแจก) + เฉลยครู ===== -->
+<section class="page">
+  <h2 style="font-size:20pt;text-align:center"><span class="ink">🐞</span> การ์ดบั๊ก <span style="font-size:12pt">(ตัดแจก เจอบั๊ก 1 ตัว = 1 การ์ด)</span></h2>
+  <div class="card">
+    <table><tr><th>1. ฉันทำอะไร</th><th>2. มันเกิดอะไรขึ้น</th><th>3. มันควรเป็นแบบไหน</th></tr><tr><td></td><td></td><td></td></tr></table>
+    <p class="how">ตัวอย่าง: กดสแกนขนมปัง → ตะกร้าไม่เพิ่ม → ขนมปังเข้าตะกร้า 1 ชิ้น</p>
+  </div>
+  <div class="card"><table><tr><th>1. ฉันทำอะไร</th><th>2. มันเกิดอะไรขึ้น</th><th>3. มันควรเป็นแบบไหน</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+  <div class="card"><table><tr><th>1. ฉันทำอะไร</th><th>2. มันเกิดอะไรขึ้น</th><th>3. มันควรเป็นแบบไหน</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+  <div class="card"><table><tr><th>1. ฉันทำอะไร</th><th>2. มันเกิดอะไรขึ้น</th><th>3. มันควรเป็นแบบไหน</th></tr><tr><td></td><td></td><td></td></tr></table></div>
+  <div class="key teacher">
+    <b>เฉลยสำหรับครู</b><br>
+    B) 1 Barcode · 2 Database · 3 ตะกร้า · 4 สลิป · 5 Bug<br>
+    C) 1 = 12×2 + 15 = <b>39</b> · 2 = 50 − 39 = <b>11</b> · 3 = 7×3 + 10 = <b>31</b> · 4 = 50 − 31 = <b>19</b><br>
+    D) ไม่มีเฉลยตายตัว ตรวจว่ากรอกครบ 3 ช่อง ตัวเลขตรงกับใต้บาร์โค้ดจริง แล้วให้เด็กเอาไปลงทะเบียนในเว็บร้านคาบที่ 4<br>
+    ตัวเลข C) ใช้เป็น "เกณฑ์ผ่าน" ตอนตรวจเว็บคาบที่ 3 ได้เลย (นม 2 + ขนมปัง 1 ต้องขึ้น 39 · จ่าย 50 ทอน 11)
+  </div>
+</section>
+</body>
+</html>
