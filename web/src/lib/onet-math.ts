@@ -9,6 +9,8 @@ export type OnetDraw =
   | { k: "trap"; a: number; b: number; h: number }
   | { k: "circle"; r: number }
   | { k: "quad"; shape: number }
+  | { k: "field"; w: number; l: number }
+  | { k: "tri"; area: number; base: number }
   | { k: "line"; unit: string; data: [string, number][] }
   | { k: "pie"; data: [string, number][] }
   | { k: "row"; at: readonly (readonly [string, string])[] }

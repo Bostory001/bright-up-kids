@@ -83,6 +83,12 @@ function art(d: OnetDraw, line: boolean): [height: number, node: ReactNode, alt:
     }
     case "circle":
       return [190, <><rect x="125" y="10" width="150" height="150" fill={line ? "#d4d4d4" : "#fbcfe8"} stroke={INK} strokeWidth="3" /><circle cx="200" cy="85" r="75" fill="#fff" stroke={INK} strokeWidth="3" /><T x={200} y={182}>{d.r * 2} ซม.</T></>, `สี่เหลี่ยมจัตุรัสด้านละ ${d.r * 2} ซม. มีวงกลมใหญ่ที่สุดอยู่ข้างใน ส่วนที่ระบายสีคือนอกวงกลม`];
+    case "field": {
+      const s = 200 / d.l, h = d.w * s, y = 14;
+      return [h + 46, <><path d={`M60 ${y}H260A${h / 2} ${h / 2} 0 0 1 260 ${y + h}H60Z`} fill={c("#bbf7d0")} stroke={INK} strokeWidth="3" /><path d={`M260 ${y}V${y + h}`} stroke={INK} strokeWidth="2" strokeDasharray="5 4" /><T x={160} y={y + h + 24}>{d.l} ม.</T><T x={52} y={y + h / 2 + 6} anchor="end">{d.w} ม.</T></>, `สนามสี่เหลี่ยมผืนผ้ากว้าง ${d.w} เมตร ยาว ${d.l} เมตร มีครึ่งวงกลมต่อออกไปทางขวา`];
+    }
+    case "tri":
+      return [186, <><polygon points="90,152 310,152 230,16" fill={c("#fde68a")} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M230 16V152M230 142h-10v10" fill="none" stroke={INK} strokeWidth="2" strokeDasharray="5 4" /><T x={242} y={100} anchor="start">?</T><T x={166} y={140} size={17}>{d.area} ตร.ซม.</T><T x={200} y={176}>{d.base} ซม.</T></>, `สามเหลี่ยมฐาน ${d.base} ซม. พื้นที่ ${d.area} ตร.ซม. ไม่ทราบความสูง`];
     case "quad":
       return [180, <Quad key="q" shape={d.shape} fill={c("#ddd6fe")} />, "รูปสี่เหลี่ยมที่มีเครื่องหมายบอกด้านเท่า มุมฉาก หรือด้านขนาน"];
     case "line": {

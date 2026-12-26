@@ -558,7 +558,7 @@ test("M1 exams: every item is answerable and tagged with a topic of its subject"
     if (e.type === "school") assert.ok(e.items.every((q, i) => q.no && (!i || q.no > e.items[i - 1].no)), `${e.id}: เลขข้อไม่เรียง`);
     if (e.draft) assert.ok(e.items.every((q) => q.explain), `${e.id}: ชุดที่ AI เฉลยต้องมีวิธีคิดให้ครูตรวจ`);
     if (e.type !== "mock") continue;
-    if (["mock-math-2", "mock-thai-2", "mock-social-2"].includes(e.id)) assert.ok(e.items.every((q) => q.figure), `${e.id}: ต้องมีภาพทุกข้อ`);
+    assert.ok(e.items.every((q) => q.figure || q.draw), `${e.id}: ต้องมีภาพทุกข้อ`);
     if (/^mock-onet-(science|thai|english)/.test(e.id)) {
       assert.ok(e.items.every((q) => q.draw), `${e.id}: ต้องมีภาพทุกข้อ`);
       const [count, full] = { science: [20, 100], thai: [21, 85], english: [32, 100] }[e.subject];
