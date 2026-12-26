@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านสะดวกซื้อของฉัน · Bright Up Kids</title>
+<!-- ไลบรารีอ่าน QR + บาร์โค้ดจากกล้อง (ใช้ได้ทั้งกล้องมือถือและกล้องคอม) -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+/* ===== ขั้น 1: หน้าตาร้าน ===== */
+:root{--ink:#3b2f1e;--bg:#fff8e7;--line:#f0dfb8;--green:#16a34a;--red:#dc2626;--blue:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Sarabun",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:720px;margin:auto;padding:12px}
+h1{text-align:center;margin:6px 0 10px;font-size:28px}
+button,input{font:inherit}
+button{min-height:52px;border:0;border-radius:16px;padding:8px 14px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:4px solid #0284c7;outline-offset:2px}
+label{display:block;font-weight:700;margin-top:8px}
+label input{font-weight:400;margin-top:4px}
+input{min-height:52px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;width:100%;background:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tabs button[aria-selected=true]{background:#facc15}
+.card{background:#fff;border-radius:20px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.big{font-size:22px}
+.go{background:var(--green);color:#fff}
+.scan{background:var(--blue);color:#fff}
+.del{background:#fee2e2;color:var(--red);flex:0 0 auto}
+#cam.hit,#fCam.hit{outline:6px solid var(--green)}
+.snap{display:block;width:100%;max-width:420px;margin:4px auto 8px}
+.snap[hidden]{display:none}
+#cam{width:100%;max-width:420px;margin:8px auto;border-radius:16px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.prod{display:flex;flex-direction:column;align-items:center;min-height:110px;font-size:15px}
+.prod .e{font-size:38px}
+.prod small{color:#a16207}
+.prod:disabled{opacity:.4}
+.line{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:2px dashed var(--line)}
+.line .n{flex:1}
+.line button{min-height:44px;min-width:44px;padding:0}
+.total{font-size:30px;font-weight:800;text-align:right;margin:8px 0}
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;display:none;z-index:9}
+.muted{color:#8a7a55;font-size:14px}
+[hidden]{display:none!important}
+/* มือถือจอแคบ: ปุ่มใหญ่เรียงลงมาแทนเบียดกัน */
+@media(max-width:480px){.stack{flex-direction:column;align-items:stretch}.stack>*{width:100%}.stack .go{order:-1}}
+
+/* ===== ขั้น 6: สลิป (ตอนพิมพ์ ซ่อนทุกอย่าง เหลือแค่สลิปกว้าง 58 มม.) ===== */
+#slip{display:none}
+@media print{
+  @page{size:58mm auto;margin:2mm}
+  body{background:#fff}
+  body>*:not(#slip){display:none!important}
+  #slip{display:block;width:54mm;font:12px/1.4 monospace;color:#000}
+  #slip .c{text-align:center}
+  #slip table{width:100%;border-collapse:collapse}
+  #slip td:last-child{text-align:right}
+  #slip hr{border:0;border-top:1px dashed #000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏪 ร้านสะดวกซื้อของฉัน <small style="font-size:12px;color:#999">v7 📸</small></h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="sell" aria-selected="true">🛒<br>ขายของ</button>
+    <button role="tab" data-tab="stock" aria-selected="false">📝<br>ลงทะเบียน</button>
+    <button role="tab" data-tab="history" aria-selected="false">🧾<br>ยอดขาย</button>
+  </div>
+
+  <!-- หน้าขายของ -->
+  <section id="sell">
+    <div class="card">
+      <div class="row stack">
+        <button class="scan big" id="scanBtn">📷 เปิดกล้องค้างไว้</button>
+        <input id="codeIn" placeholder="หรือพิมพ์รหัสแล้วกด Enter" inputmode="numeric" aria-label="รหัสสินค้า">
+      </div>
+      <div id="cam" hidden></div>
+      <button class="scan big snap" id="snapBtn" hidden>📸 กดถ่ายแล้วอ่าน</button>
+      <p class="muted" id="camHint" hidden>🟢 กล้องเปิดอยู่ ส่องบาร์โค้ด/QR ผ่านกล้องได้เลย · ชิ้นเดียวกันอีกชิ้น ให้เอาออกจากกล้องก่อนแล้วค่อยส่องใหม่</p>
+    </div>
+    <div class="card"><div class="grid" id="shelf"></div></div>
+    <div class="card">
+      <h2 style="margin:0">🧺 ตะกร้า</h2>
+      <div id="cart"></div>
+      <div class="total">รวม <span id="sum">0</span> บาท</div>
+      <div class="row">
+        <input id="paid" type="number" min="0" placeholder="ลูกค้าจ่าย (บาท)" aria-label="ลูกค้าจ่าย">
+        <div class="big" style="text-align:right">ทอน <b id="change">0</b></div>
+      </div>
+      <div class="row stack" style="margin-top:8px">
+        <button class="del" id="clear">🗑️ ล้าง</button>
+        <button class="go big" id="pay">💰 จ่ายเงิน + พิมพ์สลิป</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- หน้าสินค้า -->
+  <section id="stock" hidden>
+    <form class="card" id="form">
+      <h2 style="margin:0 0 8px" id="formTitle">📝 ลงทะเบียนสินค้า</h2>
+      <label>1. ชื่อสินค้า<input id="fName" required placeholder="เช่น นมจืด"></label>
+      <label>2. บาร์โค้ด / QR code
+        <div class="row"><input id="fCode" required placeholder="สแกน หรือพิมพ์ตัวเลข"><button type="button" class="scan" id="fScan" style="flex:0 0 auto">📷 สแกน</button></div>
+      </label>
+      <div id="fCam" style="margin:8px auto;max-width:420px" hidden></div>
+      <button type="button" class="scan snap" id="fSnapBtn" hidden>📸 กดถ่ายแล้วอ่าน</button>
+      <div id="snapWork" hidden></div>
+      <label>3. ราคา (บาท)<input id="fPrice" type="number" min="0" step="0.25" required placeholder="เช่น 12"></label>
+      <details style="margin-top:8px"><summary class="muted">ตั้งค่าเพิ่มเติม (ไม่ต้องใส่ก็ได้)</summary>
+        <div class="row" style="margin-top:8px"><input id="fEmoji" placeholder="รูป เช่น 🍫" maxlength="4" aria-label="รูปสินค้า"><input id="fStock" type="number" min="0" step="1" placeholder="จำนวนในร้าน (ว่าง = ไม่จำกัด)" aria-label="จำนวนในร้าน"></div>
+      </details>
+      <button class="go big" style="width:100%;margin-top:8px">💾 บันทึกสินค้า</button>
+    </form>
+    <div class="card" id="list"></div>
+  </section>
+
+  <!-- หน้ายอดขาย -->
+  <section id="history" hidden>
+    <div class="card"><div class="total">ขายวันนี้ <span id="today">0</span> บาท</div><div id="sales"></div></div>
+    <button class="del" id="reset" style="width:100%">↩️ ล้างข้อมูลร้านทั้งหมด</button>
+  </section>
+</div>
+
+<div id="slip"></div>
+<div id="toast" role="status"></div>
+
+<script>
+// ===== ขั้น 2: ฐานข้อมูลแบบง่าย (เก็บในเครื่องนี้ด้วย localStorage) =====
+// shortcut: localStorage อยู่แค่เครื่อง/เบราว์เซอร์นี้, อยากให้หลายเครื่องเห็นข้อมูลเดียวกันค่อยย้ายไป Firestore
+var KEY = "kid-shop-db";
+var SAMPLE = { products: [
+  { code: "1001", name: "นมจืด", emoji: "🥛", price: 12, stock: 10 },
+  { code: "1002", name: "ขนมปัง", emoji: "🍞", price: 15, stock: 8 },
+  { code: "1003", name: "ช็อกโกแลต", emoji: "🍫", price: 20, stock: 5 },
+  { code: "1004", name: "น้ำเปล่า", emoji: "💧", price: 7, stock: 20 },
+  { code: "1005", name: "แอปเปิล", emoji: "🍎", price: 10, stock: 6 }
+], sales: [] };
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || SAMPLE; } catch (e) { return SAMPLE; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+var db = load();
+function find(code) { return db.products.filter(function (p) { return p.code === code; })[0]; }
+
+// ===== ตัวช่วย =====
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function baht(n) { return Math.round(n * 100) / 100; }
+function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 1800); }
+function beep(ok) {
+  try { var a = new AudioContext(), o = a.createOscillator(); o.frequency.value = ok ? 880 : 220; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.12); } catch (e) {}
+}
+
+// แท็บ
+document.querySelectorAll("[data-tab]").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll("[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === b); $(x.dataset.tab).hidden = x !== b; });
+    stopCam(); draw();
+    if (b.dataset.tab === "sell" && keepOn) startCam("cam", add); // กลับมาหน้าขาย เปิดกล้องค้างต่อ
+  };
+});
+
+// ===== ขั้น 3: ชั้นวางสินค้า + ตะกร้า =====
+var cart = {}; // { code: จำนวน }
+function cartTotal(c, products) {
+  return baht(Object.keys(c).reduce(function (s, k) { var p = products.filter(function (x) { return x.code === k; })[0]; return s + (p ? p.price * c[k] : 0); }, 0));
+}
+function add(code) {
+  var p = find(code);
+  if (!p) { beep(false); if (confirm("ไม่รู้จักรหัส " + code + "\nเพิ่มเป็นสินค้าใหม่ไหม?")) { openForm({ code: code }); } return; }
+  if (p.stock != null && (cart[code] || 0) >= p.stock) { beep(false); toast("😢 " + p.name + " หมดแล้ว"); return; }
+  cart[code] = (cart[code] || 0) + 1; beep(true); toast(p.emoji + " " + p.name + " +1"); draw();
+}
+function left(p) { return p.stock == null ? "" : " · เหลือ " + p.stock; } // stock ว่าง = ไม่จำกัด
+function draw() {
+  $("shelf").innerHTML = db.products.map(function (p) {
+    return '<button class="prod" data-code="' + esc(p.code) + '"' + (p.stock === 0 ? " disabled" : "") + '><span class="e">' + esc(p.emoji || "📦") + "</span>" + esc(p.name) + "<small>" + p.price + " บาท" + left(p) + "</small></button>";
+  }).join("");
+  $("cart").innerHTML = Object.keys(cart).map(function (k) {
+    var p = find(k);
+    return '<div class="line"><span class="n">' + esc(p.emoji) + " " + esc(p.name) + " × " + cart[k] + "</span><b>" + baht(p.price * cart[k]) + '</b><button data-minus="' + esc(k) + '" aria-label="ลด">➖</button></div>';
+  }).join("") || '<p class="muted">ยังไม่มีของ แตะสินค้าหรือสแกนได้เลย</p>';
+  var sum = cartTotal(cart, db.products);
+  $("sum").textContent = sum;
+  var paid = parseFloat($("paid").value) || 0;
+  $("change").textContent = paid ? baht(paid - sum) : 0;
+  $("list").innerHTML = db.products.map(function (p) {
+    return '<div class="line"><span class="n">' + esc(p.emoji) + " " + esc(p.name) + ' <span class="muted">#' + esc(p.code) + " · " + p.price + " บาท" + left(p) + '</span></span><button data-edit="' + esc(p.code) + '" aria-label="แก้">✏️</button><button class="del" data-delete="' + esc(p.code) + '" aria-label="ลบ">🗑️</button></div>';
+  }).join("");
+  var today = new Date().toDateString(), todays = db.sales.filter(function (s) { return new Date(s.time).toDateString() === today; });
+  $("today").textContent = baht(todays.reduce(function (s, x) { return s + x.total; }, 0));
+  $("sales").innerHTML = db.sales.slice().reverse().map(function (s) {
+    return '<div class="line"><span class="n">' + new Date(s.time).toLocaleString("th-TH") + '<br><span class="muted">' + s.items.map(function (i) { return esc(i.name) + "×" + i.qty; }).join(", ") + "</span></span><b>" + s.total + "</b></div>";
+  }).join("") || '<p class="muted">ยังไม่มีการขาย</p>';
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.code) add(b.dataset.code);
+  if (b.dataset.minus) { if (--cart[b.dataset.minus] <= 0) delete cart[b.dataset.minus]; draw(); }
+  if (b.dataset.edit) openForm(find(b.dataset.edit));
+  if (b.dataset.delete && confirm("ลบสินค้านี้?")) { db.products = db.products.filter(function (p) { return p.code !== b.dataset.delete; }); delete cart[b.dataset.delete]; save(); draw(); }
+});
+$("paid").oninput = draw;
+$("clear").onclick = function () { cart = {}; $("paid").value = ""; draw(); };
+$("codeIn").onkeydown = function (e) { if (e.key === "Enter" && this.value.trim()) { add(this.value.trim()); this.value = ""; } };
+
+// ===== ขั้น 4: เพิ่ม/แก้สินค้า (เขียนลงฐานข้อมูล) =====
+var editing = null;
+function openForm(p) {
+  document.querySelector('[data-tab="stock"]').click();
+  editing = p && find(p.code) ? p.code : null;
+  $("formTitle").textContent = editing ? "✏️ แก้สินค้า" : "📝 ลงทะเบียนสินค้า";
+  $("fCode").value = p ? p.code : ""; $("fName").value = p && p.name || ""; $("fEmoji").value = p && p.emoji || "";
+  $("fPrice").value = p && p.price != null ? p.price : ""; $("fStock").value = p && p.stock != null ? p.stock : "";
+  $("fName").focus();
+}
+$("form").onsubmit = function (e) {
+  e.preventDefault();
+  var p = { code: $("fCode").value.trim(), name: $("fName").value.trim(), emoji: $("fEmoji").value.trim() || "📦", price: baht(+$("fPrice").value), stock: $("fStock").value === "" ? null : Math.floor(+$("fStock").value) };
+  if (p.code !== editing && find(p.code)) { toast("รหัสนี้มีแล้ว"); return; }
+  db.products = db.products.filter(function (x) { return x.code !== editing; }).concat(p);
+  if (editing && editing !== p.code) delete cart[editing];
+  save(); openForm(null); stopCam(); toast("💾 บันทึกแล้ว"); draw();
+};
+
+// ===== ขั้น 5: สแกน QR / บาร์โค้ดด้วยกล้อง =====
+var cam = null, last = "", lastAt = 0, keepOn = false;
+function startCam(boxId, onCode) {
+  if (location.protocol === "file:") { toast("กล้องใช้ได้เมื่อเปิดผ่าน https หรือ localhost"); return; }
+  if (!window.Html5Qrcode) { toast("โหลดตัวสแกนไม่ได้ ต่อเน็ตก่อน"); return; }
+  stopCam();
+  $(boxId).hidden = false;
+  snapFor = { box: boxId, onCode: onCode }; $(boxId === "cam" ? "snapBtn" : "fSnapBtn").hidden = false; // โชว์ปุ่มถ่ายทันที ไม่ต้องรอกล้องพร้อม
+  var F = Html5QrcodeSupportedFormats; // อ่านเฉพาะบาร์โค้ดสินค้า + QR → เร็วและแม่นกว่าอ่านทุกแบบ
+  cam = new Html5Qrcode(boxId, { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE],
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+  cam.start({ facingMode: "environment" }, {
+    fps: 15,
+    qrbox: function (w, h) { return { width: Math.floor(w * 0.9), height: Math.floor(h * 0.6) }; }, // กรอบกว้าง บาร์โค้ดยาวเข้ากรอบง่าย
+    videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] } // กล้องคอมค่าเริ่มต้นความละเอียดต่ำ อ่านแท่งบาร์โค้ดไม่ออก
+  }, function (code) {
+    // ของยังค้างหน้ากล้อง = รหัสเดิมถูกอ่านต่อเนื่อง → นับครั้งเดียว จนกว่าจะเอาออกจากกล้องเกิน 1 วินาที
+    var now = Date.now(), same = code === last && now - lastAt < 1000;
+    last = code; lastAt = now;
+    if (same) return;
+    if (LOGGING) { var lc = grab(boxId); if (lc) logSnap(lc, "live", true, code); }
+    var box = $(boxId); box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300);
+    onCode(code);
+  }).then(function () { if (boxId === "cam") { hint(HINT_ON); $("scanBtn").textContent = "⏹️ ปิดกล้อง"; } })
+    .catch(function (e) {
+      cam = null; keepOn = false; stopCam(); // ยังไม่ได้เริ่ม อย่าสั่ง stop ซ้ำ
+      var msg = /NotAllowed|Permission/i.test(String(e)) ? "เบราว์เซอร์ไม่อนุญาตกล้อง กดรูปกล้อง/แม่กุญแจตรงช่องเว็บ แล้วเลือก อนุญาต"
+              : /NotFound|Requested device not found/i.test(String(e)) ? "ไม่เจอกล้องในเครื่องนี้"
+              : /NotReadable|in use/i.test(String(e)) ? "กล้องถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นก่อน"
+              : "เปิดกล้องไม่ได้ (" + String(e).slice(0, 60) + ")";
+      hint("🔴 " + msg + " · ระหว่างนี้พิมพ์ตัวเลขใต้บาร์โค้ดแล้วกด Enter ได้"); toast("เปิดกล้องไม่ได้");
+    });
+}
+var HINT_ON = $("camHint").textContent;
+function hint(t) { $("camHint").textContent = t; $("camHint").hidden = false; }
+function stopCam() {
+  ["cam", "fCam", "camHint", "snapBtn", "fSnapBtn"].forEach(function (id) { $(id).hidden = true; }); snapFor = null;
+  $("scanBtn").textContent = "📷 เปิดกล้องค้างไว้";
+  if (cam) { var c = cam; cam = null; try { c.stop().then(function () { c.clear(); }).catch(function () {}); } catch (e) {} }
+}
+// กดถ่ายแล้วอ่าน: ถ่ายภาพนิ่งเต็มความละเอียดจากกล้องที่เปิดอยู่ แล้วอ่านทั้งภาพ (คมกว่าอ่านสดทีละเฟรม)
+var snapFor = null, snapReader = null;
+// เก็บ log ภาพไว้วิเคราะห์ว่าทำไมอ่านได้/ไม่ได้ · ส่งเฉพาะตอนรันด้วย scripts/shop-snaplog-server.py ในเครื่อง (เว็บจริงไม่ส่งรูปไปไหน)
+var LOGGING = location.hostname === "127.0.0.1";
+function logSnap(canvas, source, ok, code, err) {
+  if (!LOGGING) return;
+  fetch("/__snaplog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    image: canvas.toDataURL("image/jpeg", 0.92), source: source, ok: ok, code: code || "", error: err ? String(err) : "", w: canvas.width, h: canvas.height
+  }) }).catch(function () { LOGGING = false; }); // เปิดด้วยเซิร์ฟเวอร์อื่น = ไม่มีที่เก็บ หยุดส่ง
+}
+function grab(boxId) {
+  var v = $(boxId) && $(boxId).querySelector("video"); if (!v || !v.videoWidth) return null;
+  var c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); return c;
+}
+var snapBusy = false;
+function setBusy(on) { snapBusy = on; ["snapBtn", "fSnapBtn"].forEach(function (id) { $(id).disabled = on; $(id).textContent = on ? "⏳ กำลังอ่าน…" : "📸 กดถ่ายแล้วอ่าน"; }); }
+function snap() {
+  if (!snapFor || snapBusy) return;
+  var c = grab(snapFor.box); if (!c) { toast("กล้องยังไม่พร้อม"); return; }
+  var box = $(snapFor.box), go = snapFor.onCode;
+  setBusy(true); // กดรัวทำให้ OCR หลายงานแย่งกันตั้งค่า อ่านเพี้ยน
+  box.style.opacity = .4; setTimeout(function () { box.style.opacity = 1; }, 150);
+  if (!snapReader) { var F = Html5QrcodeSupportedFormats; snapReader = new Html5Qrcode("snapWork", { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE], verbose: false }); }
+  c.toBlob(function (b) {
+    snapReader.scanFile(new File([b], "snap.png", { type: "image/png" }), false)
+      .then(function (code) { setBusy(false); logSnap(c, "snap", true, code); box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300); last = code; lastAt = Date.now(); go(code); })
+      .catch(function (e) {
+        logSnap(c, "snap", false, "", e);
+        toast("อ่านแท่งไม่ออก กำลังอ่านตัวเลขใต้บาร์โค้ด…");
+        ocrDigits(c).then(function (code) {
+          setBusy(false);
+          logSnap(c, "ocr", !!code, code, code ? "" : "ocr: no valid EAN/UPC");
+          if (!code) { beep(false); toast("ยังอ่านไม่ออก ถือนิ่ง ๆ ให้บาร์โค้ดตรง ไม่เอียง เห็นตัวเลขชัด แล้วกดใหม่"); return; }
+          box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300); last = code; lastAt = Date.now(); go(code);
+        });
+      });
+  });
+}
+// สำรอง: อ่านแท่งไม่ได้ → OCR ตัวเลขใต้บาร์โค้ด (Tesseract.js โหลดตอนใช้ครั้งแรก ~ไม่กี่ MB) แล้วรับเฉพาะเลขที่เช็กซัมถูก กันอ่านมั่ว
+function eanOk(d) { // EAN-8/UPC-A(12)/EAN-13: หลักสุดท้ายคือเช็กซัม
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(d)) return false;
+  var sum = 0, n = d.length;
+  for (var i = 0; i < n - 1; i++) sum += +d[n - 2 - i] * (i % 2 ? 1 : 3);
+  return (10 - sum % 10) % 10 === +d[n - 1];
+}
+console.assert(eanOk("8850987101021") && !eanOk("8850987101022") && eanOk("96385074"), "eanOk");
+var ocrWorker = null;
+function loadOcr() {
+  if (ocrWorker) return ocrWorker;
+  ocrWorker = new Promise(function (ok, bad) {
+    var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.onload = function () { Tesseract.createWorker("eng").then(function (w) { return w.setParameters({ tessedit_char_whitelist: "0123456789 " }).then(function () { ok(w); }); }).catch(bad); };
+    sc.onerror = bad; document.head.appendChild(sc);
+  });
+  ocrWorker.catch(function () { ocrWorker = null; });
+  return ocrWorker;
+}
+// หาแท่งบาร์โค้ดในภาพ: บริเวณที่ความสว่างเปลี่ยนแนวนอนถี่ แต่แนวตั้งแทบไม่เปลี่ยน → คืนกรอบ {x,y,w,h}
+function findBars(c) {
+  var W = c.width, H = c.height, B = 16, bw = W / B | 0, bh = H / B | 0, x, y, i, j;
+  var d = c.getContext("2d").getImageData(0, 0, W, H).data, e = new Float32Array(bw * bh), s = new Float32Array(bw * bh), max = 0;
+  function g(x, y) { return d[(y * W + x) * 4 + 1]; }
+  for (y = 4; y < bh * B - 4; y += 2) for (x = 4; x < bw * B - 4; x++)
+    e[(y / B | 0) * bw + (x / B | 0)] += Math.abs(g(x + 3, y) - g(x - 3, y)) - 1.5 * Math.abs(g(x, y + 3) - g(x, y - 3));
+  for (y = 1; y < bh - 1; y++) for (x = 2; x < bw - 2; x++) {
+    var t = 0; for (j = -1; j <= 1; j++) for (i = -2; i <= 2; i++) t += Math.max(0, e[(y + j) * bw + x + i]);
+    s[y * bw + x] = t; if (t > max) max = t;
+  }
+  if (!max) return null;
+  var seen = new Uint8Array(bw * bh), regions = [];
+  for (var k = 0; k < s.length; k++) {
+    if (seen[k] || s[k] < max * 0.2) continue;
+    var q = [k], r = { x0: bw, x1: 0, y0: bh, y1: 0, sum: 0 }; seen[k] = 1;
+    while (q.length) {
+      var n = q.pop(); x = n % bw; y = n / bw | 0; r.sum += s[n];
+      r.x0 = Math.min(r.x0, x); r.x1 = Math.max(r.x1, x); r.y0 = Math.min(r.y0, y); r.y1 = Math.max(r.y1, y);
+      [n - 1, n + 1, n - bw, n + bw].forEach(function (z) { if (s[z] >= max * 0.2 && !seen[z]) { seen[z] = 1; q.push(z); } }); // ขอบภาพ s = 0 จึงไม่หลุดแถว
+    }
+    regions.push(r);
+  }
+  regions.sort(function (a, b) { return b.sum - a.sum; });
+  var m = regions[0], h = m.y1 - m.y0 + 1;
+  regions.slice(1).forEach(function (r) { // แท่งจาง ๆ ทำให้บาร์โค้ดขาดเป็น 2 ท่อน → รวมท่อนที่อยู่แถวเดียวกันและชิดกัน
+    var overlap = Math.min(m.y1, r.y1) - Math.max(m.y0, r.y0) + 1, gap = Math.max(r.x0 - m.x1, m.x0 - r.x1);
+    if (overlap >= h * 0.5 && r.y1 - r.y0 < h * 1.4 && gap <= 5 && r.sum > m.sum * 0.05) { m.x0 = Math.min(m.x0, r.x0); m.x1 = Math.max(m.x1, r.x1); }
+  });
+  return { x: m.x0 * B, y: m.y0 * B, w: (m.x1 - m.x0 + 1) * B, h: h * B };
+}
+// ตัดแถบตัวเลขใต้แท่ง (เผื่อซ้ายให้เลขตัวแรก) ขยายเป็นกว้าง 900 ขาวดำ · from = เริ่มตัดที่กี่ส่วนของความสูงแท่ง
+function digitStrip(c, r, from) {
+  var x = Math.max(0, r.x - r.w * 0.14), w = Math.min(c.width - x, r.w * 1.2), y = r.y + r.h * from, h = Math.min(c.height - y, r.w * 0.23), k = 900 / w;
+  var o = document.createElement("canvas"); o.width = 980; o.height = Math.max(1, h * k) + 60;
+  var g = o.getContext("2d"); g.fillStyle = "#ccc"; g.fillRect(0, 0, o.width, o.height);
+  g.imageSmoothingQuality = "high"; g.filter = "grayscale(1) contrast(1.4)"; g.drawImage(c, x, y, w, h, 40, 30, 900, h * k);
+  return o;
+}
+function pickCode(text) {
+  // รับเฉพาะบรรทัดที่เป็นบาร์โค้ดครบพอดี ห้ามหาเลขย่อยในบรรทัดยาว
+  var L = text.split("\n").map(function (l) { return l.replace(/\D/g, ""); });
+  for (var i = 0; i < L.length; i++) {
+    if (eanOk(L[i])) return L[i];
+    var noGuard = L[i].slice(0, 7) + L[i].slice(8); // ขีดคั่นกลางถูกอ่านเป็นเลข (มักเป็น 7) แทรกหลังหลักที่ 7
+    if (L[i].length === 14 && eanOk(noGuard)) return noGuard;
+  }
+  return "";
+}
+console.assert(pickCode("8 8500467337538") === "8850046337538" && pickCode("12 73702467 9") === "", "pickCode");
+// เช็กซัมอย่างเดียวไม่พอ (เลขมั่วผ่านได้ 1 ใน 10) → ต้องอ่านได้เลขเดียวกัน 2 ครั้งจากการตัดคนละแบบ จึงจะรับ
+var OCR_TRIES = [[0.8, "6"], [0.8, "11"], [0.7, "6"], [0.75, "11"], [0.75, "6"], [0.7, "11"], [0.85, "6"]];
+function ocrDigits(c) {
+  return loadOcr().then(function (w) {
+    var r = findBars(c); if (!r) return "";
+    var i = 0, votes = {};
+    function next() {
+      if (i >= OCR_TRIES.length) return "";
+      var t = OCR_TRIES[i++];
+      return w.setParameters({ tessedit_pageseg_mode: t[1] })
+        .then(function () { return w.recognize(digitStrip(c, r, t[0])); })
+        .then(function (res) { var d = pickCode(res.data.text); if (d && (votes[d] = (votes[d] || 0) + 1) === 2) return d; return next(); });
+    }
+    return next();
+  }).catch(function () { return ""; });
+}
+$("snapBtn").onclick = snap; $("fSnapBtn").onclick = snap;
+$("scanBtn").onclick = function () { keepOn = !keepOn; keepOn ? startCam("cam", add) : stopCam(); };
+$("fScan").onclick = function () { startCam("fCam", function (code) { $("fCode").value = code; beep(true); stopCam(); $($("fName").value ? "fPrice" : "fName").focus(); }); };
+
+// ===== ขั้น 6: จ่ายเงิน → ตัดสต๊อก → บันทึกยอดขาย → พิมพ์สลิป =====
+$("pay").onclick = function () {
+  var sum = cartTotal(cart, db.products), paid = parseFloat($("paid").value) || sum;
+  if (!sum) { toast("ตะกร้าว่าง"); return; }
+  if (paid < sum) { beep(false); toast("เงินไม่พอ ขาดอีก " + baht(sum - paid) + " บาท"); return; }
+  var items = Object.keys(cart).map(function (k) { var p = find(k); if (p.stock != null) p.stock -= cart[k]; return { name: p.name, qty: cart[k], price: p.price }; });
+  var sale = { time: Date.now(), items: items, total: sum, paid: paid, change: baht(paid - sum) };
+  db.sales.push(sale); save();
+  $("slip").innerHTML = '<div class="c"><b>🏪 ร้านสะดวกซื้อของฉัน</b><br>' + new Date(sale.time).toLocaleString("th-TH") + "</div><hr><table>" +
+    items.map(function (i) { return "<tr><td>" + esc(i.name) + " x" + i.qty + "</td><td>" + baht(i.price * i.qty) + "</td></tr>"; }).join("") +
+    "</table><hr><table><tr><td><b>รวม</b></td><td><b>" + sale.total + "</b></td></tr><tr><td>รับเงิน</td><td>" + sale.paid + "</td></tr><tr><td>ทอน</td><td>" + sale.change + '</td></tr></table><hr><div class="c">ขอบคุณที่อุดหนุนค่ะ 😊</div>';
+  cart = {}; $("paid").value = ""; draw();
+  window.print();
+};
+$("reset").onclick = function () { if (confirm("ล้างสินค้าและยอดขายทั้งหมด กลับเป็นของตัวอย่าง?")) { localStorage.removeItem(KEY); db = load(); cart = {}; draw(); } };
+
+// ตรวจตัวเองเล็ก ๆ: ราคารวมต้องถูก แม้ราคามีเศษสตางค์
+console.assert(cartTotal({ a: 3 }, [{ code: "a", price: 0.1 }]) === 0.3, "cartTotal ผิด");
+draw();
+</script>
+</body>
+</html>

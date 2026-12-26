@@ -765,6 +765,11 @@ check("HTML: ก่อนครูตรวจไม่หลุดออกห�
 await teacher.call("admin/projects/" + webId + "/review", { status: "approved" });
 check("HTML: อนุมัติแล้วขึ้นเป็นหน้าโปรไฟล์", (await anon.call("portfolio/" + share2)).data.homeProjectId === webId && (await anon.call("portfolio/" + share2 + "/html/" + webId)).data.html === "<h1>hi</h1>");
 check("เด็กลบผลงาน HTML → หายจากหน้าแชร์", (await artist.call("play/projects/" + webId, {}, "DELETE")).status === 200 && (await anon.call("portfolio/" + share2)).data.homeProjectId === null);
+const proxy = { studentId: artistId, title: "ร้านในคาบ", about: "ทำในคาบ", html: "<h1>shop</h1>" };
+check("เด็ก/คนนอกส่งผลงานผ่านทางครูไม่ได้", (await artist.call("admin/projects", proxy)).status === 403 && (await anon.call("admin/projects", proxy)).status === 401);
+check("ครูส่งแทน: ไม่มีนักเรียน → 404, ไม่ใช่หน้าเว็บ → 400", (await teacher.call("admin/projects", { ...proxy, studentId: "nope" })).status === 404 && (await teacher.call("admin/projects", { ...proxy, html: "hello" })).status === 400);
+r = await teacher.call("admin/projects", proxy);
+check("ครูส่งแทน → ขึ้นหน้าแชร์เลย และเด็กลบเองได้", r.data.project?.status === "approved" && !("reviewedBy" in r.data.project) && (await anon.call("portfolio/" + share2)).data.projects.some((x) => x.id === r.data.project.id) && (await artist.call("play/projects/" + r.data.project.id, {}, "DELETE")).status === 200);
 check("เด็กลบผลงานตัวเองได้", (await artist.call("play/projects/" + workId, {}, "DELETE")).status === 200 && (await artist.call("play/projects")).data.projects.length === 0);
 
 // ---------- สอบเข้า ม.1 ----------
@@ -834,7 +839,7 @@ check("PIN reset revokes existing student session", (await kid.call("play/home")
 check("PIN ใหม่ใช้ได้ PIN เก่าใช้ไม่ได้", (await new Client().call("auth/student", { code: creds.studentCode, pin: r.data.pin })).status === 200 && (r.data.pin === creds.pin || (await new Client().call("auth/student", { code: creds.studentCode, pin: creds.pin })).status === 401));
 
 const camera = async (path) => (await fetch(BASE + path)).headers.get("permissions-policy")?.match(/camera=\([^)]*\)/)?.[0];
-check("กล้องเปิดได้เฉพาะหน้าเกม AR", (await camera("/coding/units/index.html")) === "camera=(self)" && (await camera("/coding/a1/index.html")) === "camera=()" && (await camera("/play/projects")) === "camera=()");
+check("กล้องเปิดได้เฉพาะหน้าเกม AR และร้านสะดวกซื้อ", (await camera("/coding/units/index.html")) === "camera=(self)" && (await camera("/coding/shop/index.html")) === "camera=(self)" && (await camera("/coding/shop/demo.html")) === "camera=(self)" && (await camera("/coding/a1/index.html")) === "camera=()" && (await camera("/play/projects")) === "camera=()");
 
 r = await fetch(BASE + "/works/emma-zil/final-v2.mp4", { headers: { Range: "bytes=0-1" } });
 check("วิดีโอผลงานขอทีละช่วงได้ (iPad ต้องใช้)", r.status === 206 && r.headers.get("content-type") === "video/mp4");

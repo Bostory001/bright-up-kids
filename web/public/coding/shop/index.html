@@ -1,419 +1,2663 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ร้านสะดวกซื้อของฉัน · Bright Up Kids</title>
-<!-- ไลบรารีอ่าน QR + บาร์โค้ดจากกล้อง (ใช้ได้ทั้งกล้องมือถือและกล้องคอม) -->
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<style>
-/* ===== ขั้น 1: หน้าตาร้าน ===== */
-:root{--ink:#3b2f1e;--bg:#fff8e7;--line:#f0dfb8;--green:#16a34a;--red:#dc2626;--blue:#2563eb}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Sarabun",sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:720px;margin:auto;padding:12px}
-h1{text-align:center;margin:6px 0 10px;font-size:28px}
-button,input{font:inherit}
-button{min-height:52px;border:0;border-radius:16px;padding:8px 14px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700;cursor:pointer}
-button:active{transform:translateY(2px);box-shadow:none}
-button:focus-visible,input:focus-visible{outline:4px solid #0284c7;outline-offset:2px}
-label{display:block;font-weight:700;margin-top:8px}
-label input{font-weight:400;margin-top:4px}
-input{min-height:52px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;width:100%;background:#fff}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.tabs button[aria-selected=true]{background:#facc15}
-.card{background:#fff;border-radius:20px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-.big{font-size:22px}
-.go{background:var(--green);color:#fff}
-.scan{background:var(--blue);color:#fff}
-.del{background:#fee2e2;color:var(--red);flex:0 0 auto}
-#cam.hit,#fCam.hit{outline:6px solid var(--green)}
-.snap{display:block;width:100%;max-width:420px;margin:4px auto 8px}
-.snap[hidden]{display:none}
-#cam{width:100%;max-width:420px;margin:8px auto;border-radius:16px;overflow:hidden}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.prod{display:flex;flex-direction:column;align-items:center;min-height:110px;font-size:15px}
-.prod .e{font-size:38px}
-.prod small{color:#a16207}
-.prod:disabled{opacity:.4}
-.line{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:2px dashed var(--line)}
-.line .n{flex:1}
-.line button{min-height:44px;min-width:44px;padding:0}
-.total{font-size:30px;font-weight:800;text-align:right;margin:8px 0}
-#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;display:none;z-index:9}
-.muted{color:#8a7a55;font-size:14px}
-[hidden]{display:none!important}
-/* มือถือจอแคบ: ปุ่มใหญ่เรียงลงมาแทนเบียดกัน */
-@media(max-width:480px){.stack{flex-direction:column;align-items:stretch}.stack>*{width:100%}.stack .go{order:-1}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ร้านสะดวกซื้อ MFC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --red-main: #d91e2a;
+      --red-dark: #a6111b;
+      --red-soft: #fff0f1;
+      --black-main: #141414;
+      --black-soft: #262626;
+      --white: #ffffff;
+      --gray-bg: #f4f4f5;
+      --gray-text: #4a4a4a;
+      --gray-border: #d4d4d8;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-card: 0 6px 0 var(--black-main);
+    }
 
-/* ===== ขั้น 6: สลิป (ตอนพิมพ์ ซ่อนทุกอย่าง เหลือแค่สลิปกว้าง 58 มม.) ===== */
-#slip{display:none}
-@media print{
-  @page{size:58mm auto;margin:2mm}
-  body{background:#fff}
-  body>*:not(#slip){display:none!important}
-  #slip{display:block;width:54mm;font:12px/1.4 monospace;color:#000}
-  #slip .c{text-align:center}
-  #slip table{width:100%;border-collapse:collapse}
-  #slip td:last-child{text-align:right}
-  #slip hr{border:0;border-top:1px dashed #000}
-}
-</style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Kanit", "Noto Sans Thai", "Sarabun", sans-serif;
+      background-color: var(--gray-bg);
+      color: var(--black-main);
+      font-size: 18px;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    /* ส่วนหัวร้าน MFC */
+    .store-header {
+      background: linear-gradient(135deg, var(--black-main) 0%, var(--black-soft) 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 20px 16px 22px;
+      border-bottom: 8px solid var(--red-main);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--red-main);
+      color: var(--white);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 8px 26px;
+      border-radius: 999px;
+      border: 3px solid var(--white);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .store-subtitle {
+      margin-top: 10px;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #f5f5f5;
+    }
+
+    /* กล่องเนื้อหาหลัก */
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* กรอบของแต่ละส่วน */
+    .section-card {
+      background-color: var(--white);
+      border: 3px solid var(--black-main);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--black-main);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 4px solid var(--red-main);
+    }
+
+    .section-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--red-main);
+      color: var(--white);
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* แท็บสลับหน้า */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      min-height: 60px;
+      padding: 10px 6px;
+      border: 3px solid var(--black-main);
+      border-radius: 16px;
+      background-color: var(--white);
+      color: var(--black-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 var(--black-main);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    @media (min-width: 520px) {
+      .tab-bar {
+        gap: 12px;
+      }
+
+      .tab-btn {
+        font-size: 1.15rem;
+        flex-direction: row;
+        gap: 8px;
+        padding: 12px 14px;
+      }
+    }
+
+    /* ข้อความแจ้งเตือนผลการจ่ายเงิน */
+    .checkout-message {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      border: 3px solid var(--white);
+    }
+
+    .checkout-message.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red-main);
+      color: var(--red-dark);
+    }
+
+    .checkout-message.is-success {
+      background-color: #f0fdf4;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    /* หน้ายอดขาย */
+    .sales-today-box {
+      background-color: var(--red-soft);
+      border: 3px solid var(--red-main);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sales-today-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .sales-today-amount {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--red-main);
+      line-height: 1.1;
+    }
+
+    .sales-today-count {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-text);
+    }
+
+    .sales-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sale-card {
+      background-color: #fafafa;
+      border: 3px solid var(--black-main);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sale-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--gray-border);
+    }
+
+    .sale-card-time {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gray-text);
+    }
+
+    .sale-card-total {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--red-main);
+    }
+
+    .sale-card-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sale-card-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--black-main);
+    }
+
+    .sale-card-footer {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--gray-text);
+      padding-top: 6px;
+      border-top: 2px dashed var(--gray-border);
+    }
+
+    /* ใบเสร็จจำลอง (popup บนหน้าเว็บ) */
+    .receipt-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(20, 20, 20, 0.72);
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .receipt-modal-card {
+      width: 100%;
+      max-width: 320px;
+      background-color: var(--white);
+      border: 4px solid var(--black-main);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 0 var(--red-main);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .receipt-paper {
+      background-color: #fffef7;
+      border: 2px dashed var(--black-main);
+      border-radius: 10px;
+      padding: 16px 14px;
+      color: var(--black-main);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .receipt-title {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .receipt-time {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--gray-text);
+      margin-bottom: 8px;
+    }
+
+    .receipt-divider {
+      border: none;
+      border-top: 2px dashed #52525b;
+      margin: 8px 0;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .receipt-row.is-total {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--red-main);
+    }
+
+    .receipt-thanks {
+      text-align: center;
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .receipt-close-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 18px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--red-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .receipt-close-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--red-dark);
+    }
+
+    .tab-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--black-main);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--red-main);
+      color: var(--white);
+      border-color: var(--black-main);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ฟอร์มลงทะเบียนสินค้า */
+    .reg-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 14px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--white);
+      color: var(--black-main);
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .form-input:focus {
+      outline: 4px solid #ffd166;
+      outline-offset: 2px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .reg-submit-btn {
+      flex: 1;
+      min-width: 180px;
+      min-height: 62px;
+      padding: 12px 20px;
+      border: 3px solid var(--black-main);
+      border-radius: 16px;
+      background-color: var(--red-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 var(--red-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .reg-submit-btn:hover {
+      background-color: #ef2330;
+    }
+
+    .reg-submit-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--red-dark);
+    }
+
+    .reg-cancel-btn {
+      min-height: 62px;
+      padding: 12px 20px;
+      border: 3px solid var(--black-main);
+      border-radius: 16px;
+      background-color: #f4f4f5;
+      color: var(--black-main);
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 var(--black-main);
+    }
+
+    .reg-cancel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--black-main);
+    }
+
+    .reg-message {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      border: 3px solid var(--black-main);
+    }
+
+    .reg-message.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red-main);
+      color: var(--red-dark);
+    }
+
+    .reg-message.is-success {
+      background-color: #f0fdf4;
+      border-color: #15803d;
+      color: #166534;
+    }
+
+    .reg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reg-item {
+      background-color: #fafafa;
+      border: 3px solid var(--black-main);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reg-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reg-item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .reg-item-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .reg-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .reg-item-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .reg-item-meta {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gray-text);
+      word-break: break-word;
+    }
+
+    .reg-item-price {
+      color: var(--red-main);
+      font-weight: 800;
+    }
+
+    .reg-item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reg-edit-btn,
+    .reg-delete-btn,
+    .reg-confirm-del-btn,
+    .reg-confirm-cancel-btn {
+      min-height: 48px;
+      padding: 8px 16px;
+      border: 3px solid var(--black-main);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 var(--black-main);
+    }
+
+    .reg-edit-btn {
+      background-color: var(--white);
+      color: var(--black-main);
+    }
+
+    .reg-delete-btn,
+    .reg-confirm-del-btn {
+      background-color: var(--red-main);
+      color: var(--white);
+    }
+
+    .reg-confirm-cancel-btn {
+      background-color: var(--white);
+      color: var(--black-main);
+    }
+
+    .reg-edit-btn:active,
+    .reg-delete-btn:active,
+    .reg-confirm-del-btn:active,
+    .reg-confirm-cancel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--black-main);
+    }
+
+    .reg-confirm-box {
+      background-color: var(--red-soft);
+      border: 2px dashed var(--red-main);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reg-confirm-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
+
+    .reg-count-note {
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--gray-text);
+    }
+
+    /* ระบบสแกนกล้อง QR Code / บาร์โค้ด */
+    .scanner-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .camera-toggle-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 18px;
+      border: 3px solid var(--black-main);
+      border-radius: 16px;
+      background-color: var(--black-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 var(--red-main);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .camera-toggle-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--red-main);
+    }
+
+    .camera-toggle-btn.is-open {
+      background-color: var(--red-main);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .manual-code-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--white);
+      color: var(--black-main);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .manual-code-input:focus {
+      outline: 4px solid #ffd166;
+      outline-offset: 2px;
+    }
+
+    .scanner-box {
+      border: 5px solid var(--black-main);
+      border-radius: var(--radius-md);
+      background-color: #111111;
+      overflow: hidden;
+      min-height: 180px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .scanner-box.is-flash {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.45);
+    }
+
+    .scanner-box video {
+      border-radius: 10px;
+    }
+
+    .scanner-status {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      border: 3px solid var(--black-main);
+    }
+
+    .scanner-status.is-ok {
+      background-color: #f0fdf4;
+      border-color: #15803d;
+      color: #166534;
+    }
+
+    .scanner-status.is-error {
+      background-color: var(--red-soft);
+      border-color: var(--red-main);
+      color: var(--red-dark);
+    }
+
+    .unknown-code-box {
+      background-color: #fffbeb;
+      border: 3px solid #d97706;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .unknown-code-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--black-main);
+      word-break: break-word;
+    }
+
+    .unknown-code-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .unknown-add-btn,
+    .unknown-cancel-btn {
+      min-height: 50px;
+      padding: 8px 18px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 var(--black-main);
+    }
+
+    .unknown-add-btn {
+      background-color: var(--red-main);
+      color: var(--white);
+    }
+
+    .unknown-cancel-btn {
+      background-color: var(--white);
+      color: var(--black-main);
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .code-input-row .form-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .reg-scan-btn {
+      min-height: 56px;
+      padding: 10px 16px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--black-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 var(--red-main);
+      white-space: nowrap;
+    }
+
+    .reg-scan-btn.is-open {
+      background-color: var(--red-main);
+      box-shadow: 0 3px 0 var(--red-dark);
+    }
+
+    /* ส่วนที่ 1: ชั้นวางสินค้า */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .product-button {
+      width: 100%;
+      background-color: var(--red-soft);
+      border: 3px solid var(--black-main);
+      border-radius: var(--radius-md);
+      min-height: 168px;
+      padding: 16px 10px;
+      font-family: inherit;
+      color: var(--black-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 var(--black-main);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .product-button:hover {
+      background-color: #ffe2e4;
+    }
+
+    .product-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--black-main);
+    }
+
+    .product-button:focus-visible {
+      outline: 4px solid #ffd166;
+      outline-offset: 3px;
+    }
+
+    .product-button .emoji {
+      font-size: 3.1rem;
+      line-height: 1.05;
+    }
+
+    .product-button .product-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .product-button .product-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--red-main);
+    }
+
+    .product-button .product-stock {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      background-color: var(--black-main);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .product-button.is-empty {
+      background-color: #f4f4f5;
+      border-color: #a1a1aa;
+      box-shadow: 0 4px 0 #a1a1aa;
+      opacity: 0.85;
+    }
+
+    .product-button.is-empty .product-stock {
+      background-color: var(--red-main);
+    }
+
+    .shelf-message {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--red-soft);
+      border: 3px solid var(--red-main);
+      color: var(--red-dark);
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .shelf-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 1.1rem;
+      color: var(--gray-text);
+      font-weight: 500;
+    }
+
+    /* ส่วนที่ 2: ตะกร้า */
+    .hidden {
+      display: none !important;
+    }
+
+    .basket-box {
+      background-color: #fafafa;
+      border: 3px dashed var(--black-main);
+      border-radius: var(--radius-md);
+      min-height: 150px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .basket-box .emoji {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .basket-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .basket-desc {
+      font-size: 1.1rem;
+      color: var(--gray-text);
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: #fafafa;
+      border: 3px solid var(--black-main);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      flex-wrap: wrap;
+    }
+
+    .cart-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .cart-item-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .cart-item-meta {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-text);
+    }
+
+    .cart-item-subtotal {
+      color: var(--red-main);
+      font-weight: 800;
+    }
+
+    .remove-one-btn {
+      min-height: 50px;
+      min-width: 96px;
+      padding: 8px 16px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--red-soft);
+      color: var(--red-dark);
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 var(--black-main);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .remove-one-btn:hover {
+      background-color: #ffd6d9;
+    }
+
+    .remove-one-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--black-main);
+    }
+
+    .basket-summary {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--red-soft);
+      border: 3px solid var(--red-main);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--red-main);
+    }
+
+    .total-label {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .total-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--red-main);
+      line-height: 1.1;
+    }
+
+    .paid-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .paid-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .paid-input {
+      width: 100%;
+      min-height: 60px;
+      padding: 10px 16px;
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      background-color: var(--white);
+      color: var(--black-main);
+      font-family: inherit;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .paid-input:focus {
+      outline: 4px solid #ffd166;
+      outline-offset: 2px;
+    }
+
+    .change-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background-color: var(--white);
+      border: 3px solid var(--black-main);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .change-label {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--black-main);
+    }
+
+    .change-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--gray-text);
+    }
+
+    .change-value.is-ok {
+      color: #15803d;
+    }
+
+    .change-value.is-short {
+      color: var(--red-main);
+    }
+
+    .clear-cart-btn {
+      width: 100%;
+      min-height: 58px;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border: 3px solid var(--black-main);
+      border-radius: 16px;
+      background-color: var(--black-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #52525b;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .clear-cart-btn:hover {
+      background-color: var(--black-soft);
+    }
+
+    .clear-cart-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #52525b;
+    }
+
+    /* ส่วนที่ 3: ปุ่มจ่ายเงิน */
+    .checkout-card {
+      background-color: var(--black-main);
+      border: 3px solid var(--black-main);
+      box-shadow: 0 6px 0 var(--red-dark);
+    }
+
+    .checkout-card .section-title {
+      color: var(--white);
+      border-bottom-color: var(--red-main);
+    }
+
+    .pay-button {
+      width: 100%;
+      min-height: 76px;
+      padding: 16px 24px;
+      border: 3px solid var(--white);
+      border-radius: 18px;
+      background-color: var(--red-main);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 0 var(--red-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .pay-button:hover {
+      background-color: #ef2330;
+    }
+
+    .pay-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--red-dark);
+    }
+
+    .pay-button:focus-visible {
+      outline: 4px solid #ffd166;
+      outline-offset: 4px;
+    }
+
+    .pay-hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 1.08rem;
+      color: #e5e5e5;
+    }
+
+    /* ส่วนท้าย */
+    .store-footer {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 1rem;
+      color: var(--gray-text);
+    }
+
+    /* หน้าจอแท็บเล็ต / คอมพิวเตอร์ */
+    @media (min-width: 600px) {
+      .container {
+        padding: 28px 20px;
+      }
+
+      .section-card {
+        padding: 24px;
+      }
+
+      .shelf-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .brand-badge {
+        font-size: 2.3rem;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🏪 ร้านสะดวกซื้อของฉัน <small style="font-size:12px;color:#999">v7 📸</small></h1>
-  <details style="text-align:center;margin:0 0 8px"><summary class="muted">📱 เปิดในมือถือ (สแกน QR)</summary>
-    <img src="qr.png" width="240" height="240" alt="QR เปิดร้านสะดวกซื้อในมือถือ" loading="lazy" style="max-width:100%;border-radius:12px">
-  </details>
-  <div class="tabs" role="tablist">
-    <button role="tab" data-tab="sell" aria-selected="true">🛒<br>ขายของ</button>
-    <button role="tab" data-tab="stock" aria-selected="false">📝<br>ลงทะเบียน</button>
-    <button role="tab" data-tab="history" aria-selected="false">🧾<br>ยอดขาย</button>
+
+  <!-- หัวร้าน -->
+  <header class="store-header">
+    <div class="brand-badge">
+      <span>🏪</span>
+      <span>MFC</span>
+    </div>
+    <p class="store-subtitle">ร้านสะดวกซื้อแสนสนุก 🎉 ยินดีต้อนรับจ้า</p>
+  </header>
+
+  <main class="container">
+
+    <!-- แท็บสลับหน้า -->
+    <nav class="tab-bar" role="tablist" aria-label="เมนูร้าน MFC">
+      <button
+        type="button"
+        class="tab-btn is-active"
+        id="tab-sales"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-sales"
+      >
+        <span>🛒</span>
+        <span>ตะกร้าขายของ</span>
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        id="tab-register"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-register"
+      >
+        <span>📝</span>
+        <span>ลงทะเบียน</span>
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        id="tab-sales-report"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-sales-report"
+      >
+        <span>📊</span>
+        <span>ยอดขาย</span>
+      </button>
+    </nav>
+
+    <!-- หน้าตะกร้าขายของ -->
+    <div class="tab-panel" id="panel-sales" role="tabpanel" aria-labelledby="tab-sales">
+
+    <!-- ส่วนที่ 1: ชั้นวางสินค้า -->
+    <section class="section-card" aria-labelledby="shelf-heading">
+      <h2 class="section-title" id="shelf-heading">
+        <span class="section-number">1</span>
+        <span>📦 ชั้นวางสินค้า</span>
+      </h2>
+
+      <!-- สแกนด้วยกล้อง / พิมพ์รหัสสำรอง -->
+      <div class="scanner-controls">
+        <button type="button" class="camera-toggle-btn" id="sales-camera-btn">
+          <span>📷</span>
+          <span>เปิดกล้องสแกน</span>
+        </button>
+
+        <div class="scanner-box hidden" id="sales-scanner-box">
+          <div id="sales-scanner-reader"></div>
+        </div>
+
+        <input
+          type="text"
+          id="manual-code-input"
+          class="manual-code-input"
+          placeholder="⌨️ พิมพ์รหัสหรือบาร์โค้ดแล้วกด Enter (สำรอง)"
+          autocomplete="off"
+        />
+
+        <p class="scanner-status hidden" id="sales-scanner-status" role="status"></p>
+
+        <div class="unknown-code-box hidden" id="unknown-code-box" role="alert">
+          <p class="unknown-code-text" id="unknown-code-text"></p>
+          <div class="unknown-code-actions">
+            <button type="button" class="unknown-add-btn" id="unknown-add-btn">✅ เพิ่มเป็นสินค้าใหม่</button>
+            <button type="button" class="unknown-cancel-btn" id="unknown-cancel-btn">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- รายการสินค้าจากฐานข้อมูล localStorage -->
+      <div class="shelf-grid" id="shelf-grid"></div>
+
+      <p class="shelf-message hidden" id="shelf-message" role="alert"></p>
+
+      <p class="shelf-note">✨ ข้อมูลสินค้าถูกบันทึกไว้ในเครื่องแล้ว</p>
+    </section>
+
+    <!-- ส่วนที่ 2: ตะกร้า -->
+    <section class="section-card" aria-labelledby="basket-heading">
+      <h2 class="section-title" id="basket-heading">
+        <span class="section-number">2</span>
+        <span>🛒 ตะกร้าสินค้า</span>
+      </h2>
+
+      <!-- แสดงเมื่อยังไม่มีสินค้าในตะกร้า -->
+      <div class="basket-box" id="basket-empty">
+        <span class="emoji">🛍️</span>
+        <p class="basket-title">ตะกร้ายังว่างอยู่</p>
+        <p class="basket-desc">ยังไม่ได้เลือกสินค้าใส่ตะกร้า</p>
+      </div>
+
+      <!-- แสดงรายการในตะกร้า -->
+      <div class="hidden" id="basket-content">
+        <div class="cart-items" id="cart-items"></div>
+
+        <div class="basket-summary">
+          <div class="total-row">
+            <span class="total-label">รวม</span>
+            <span class="total-value"><span id="cart-total">0</span> บาท</span>
+          </div>
+
+          <div class="paid-group">
+            <label class="paid-label" for="customer-paid">💵 ลูกค้าจ่าย (บาท)</label>
+            <input
+              type="number"
+              id="customer-paid"
+              class="paid-input"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              placeholder="ใส่จำนวนเงินที่ลูกค้าจ่าย"
+            />
+          </div>
+
+          <div class="change-row">
+            <span class="change-label">🪙 ทอน</span>
+            <span class="change-value" id="change-output">— บาท</span>
+          </div>
+        </div>
+
+        <button type="button" class="clear-cart-btn" id="clear-cart-btn">🧹 ล้างตะกร้า</button>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 3: ปุ่มจ่ายเงิน -->
+    <section class="section-card checkout-card" aria-labelledby="checkout-heading">
+      <h2 class="section-title" id="checkout-heading">
+        <span class="section-number">3</span>
+        <span>💳 จ่ายเงิน</span>
+      </h2>
+
+      <button type="button" class="pay-button" id="pay-button">
+        <span>💰</span>
+        <span>จ่ายเงิน</span>
+      </button>
+
+      <p class="checkout-message hidden" id="checkout-message" role="alert"></p>
+
+      <p class="pay-hint">👆 ปุ่มใหญ่กดง่าย พร้อมใช้งานเมื่อมีสินค้า</p>
+    </section>
+
+    </div>
+
+    <!-- หน้าลงทะเบียนสินค้า -->
+    <div class="tab-panel hidden" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+      <section class="section-card" aria-labelledby="register-heading">
+        <h2 class="section-title" id="register-heading">
+          <span>📝</span>
+          <span>ลงทะเบียนสินค้า</span>
+        </h2>
+
+        <form class="reg-form" id="register-form" novalidate>
+          <div class="form-field">
+            <label class="form-label" for="reg-name">1. ชื่อสินค้า</label>
+            <input
+              type="text"
+              id="reg-name"
+              class="form-input"
+              placeholder="เช่น ดินสอ ยางลบ"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="reg-code">2. บาร์โค้ดหรือคิวอาร์โค้ด</label>
+            <div class="code-input-row">
+              <input
+                type="text"
+                id="reg-code"
+                class="form-input"
+                placeholder="เช่น 8851234567890"
+                required
+              />
+              <button type="button" class="reg-scan-btn" id="reg-camera-btn">📷 สแกนรหัส</button>
+            </div>
+            <div class="scanner-box hidden" id="reg-scanner-box">
+              <div id="reg-scanner-reader"></div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="reg-price">3. ราคา</label>
+            <input
+              type="number"
+              id="reg-price"
+              class="form-input"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              placeholder="เช่น 15"
+              required
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="reg-submit-btn" id="reg-submit-btn">💾 บันทึกสินค้า</button>
+            <button type="button" class="reg-cancel-btn hidden" id="reg-cancel-btn">ยกเลิกแก้ไข</button>
+          </div>
+        </form>
+
+        <p class="reg-message hidden" id="reg-message" role="alert"></p>
+      </section>
+
+      <section class="section-card" aria-labelledby="reg-list-heading">
+        <h2 class="section-title" id="reg-list-heading">
+          <span>📋</span>
+          <span>รายการสินค้าในร้าน</span>
+        </h2>
+
+        <p class="reg-count-note" id="reg-count-note"></p>
+        <div class="reg-list" id="reg-list"></div>
+      </section>
+    </div>
+
+    <!-- หน้ายอดขาย -->
+    <div class="tab-panel hidden" id="panel-sales-report" role="tabpanel" aria-labelledby="tab-sales-report">
+      <section class="section-card" aria-labelledby="today-sales-heading">
+        <h2 class="section-title" id="today-sales-heading">
+          <span>💰</span>
+          <span>ยอดขายวันนี้</span>
+        </h2>
+
+        <div class="sales-today-box">
+          <span class="sales-today-label">รวมยอดขายวันนี้</span>
+          <span class="sales-today-amount" id="today-sales-total">0 บาท</span>
+          <span class="sales-today-count" id="today-sales-count">ขายได้ 0 บิล</span>
+        </div>
+      </section>
+
+      <section class="section-card" aria-labelledby="sales-history-heading">
+        <h2 class="section-title" id="sales-history-heading">
+          <span>🧾</span>
+          <span>รายการขายย้อนหลัง</span>
+        </h2>
+
+        <div class="sales-history-list" id="sales-history-list"></div>
+      </section>
+    </div>
+
+    <footer class="store-footer">
+      🏪 ร้าน MFC • เรียนรู้การซื้อขายอย่างสนุก
+    </footer>
+
+  </main>
+
+  <!-- ใบเสร็จจำลอง -->
+  <div id="receipt-modal" class="receipt-modal hidden" role="dialog" aria-modal="true" aria-label="ใบเสร็จจำลอง">
+    <div class="receipt-modal-card">
+      <div id="receipt-paper" class="receipt-paper"></div>
+      <button type="button" class="receipt-close-btn" id="receipt-close-btn">✅ ปิดใบเสร็จ</button>
+    </div>
   </div>
 
-  <!-- หน้าขายของ -->
-  <section id="sell">
-    <div class="card">
-      <div class="row stack">
-        <button class="scan big" id="scanBtn">📷 เปิดกล้องค้างไว้</button>
-        <input id="codeIn" placeholder="หรือพิมพ์รหัสแล้วกด Enter" inputmode="numeric" aria-label="รหัสสินค้า">
-      </div>
-      <div id="cam" hidden></div>
-      <button class="scan big snap" id="snapBtn" hidden>📸 กดถ่ายแล้วอ่าน</button>
-      <p class="muted" id="camHint" hidden>🟢 กล้องเปิดอยู่ ส่องบาร์โค้ด/QR ผ่านกล้องได้เลย · ชิ้นเดียวกันอีกชิ้น ให้เอาออกจากกล้องก่อนแล้วค่อยส่องใหม่</p>
-    </div>
-    <div class="card"><div class="grid" id="shelf"></div></div>
-    <div class="card">
-      <h2 style="margin:0">🧺 ตะกร้า</h2>
-      <div id="cart"></div>
-      <div class="total">รวม <span id="sum">0</span> บาท</div>
-      <div class="row">
-        <input id="paid" type="number" min="0" placeholder="ลูกค้าจ่าย (บาท)" aria-label="ลูกค้าจ่าย">
-        <div class="big" style="text-align:right">ทอน <b id="change">0</b></div>
-      </div>
-      <div class="row stack" style="margin-top:8px">
-        <button class="del" id="clear">🗑️ ล้าง</button>
-        <button class="go big" id="pay">💰 จ่ายเงิน + พิมพ์สลิป</button>
-      </div>
-    </div>
-  </section>
+  <script>
+    // ฐานข้อมูลสินค้า (เก็บใน localStorage)
+    const PRODUCTS_STORAGE_KEY = "mfc_store_products";
 
-  <!-- หน้าสินค้า -->
-  <section id="stock" hidden>
-    <form class="card" id="form">
-      <h2 style="margin:0 0 8px" id="formTitle">📝 ลงทะเบียนสินค้า</h2>
-      <label>1. ชื่อสินค้า<input id="fName" required placeholder="เช่น นมจืด"></label>
-      <label>2. บาร์โค้ด / QR code
-        <div class="row"><input id="fCode" required placeholder="สแกน หรือพิมพ์ตัวเลข"><button type="button" class="scan" id="fScan" style="flex:0 0 auto">📷 สแกน</button></div>
-      </label>
-      <div id="fCam" style="margin:8px auto;max-width:420px" hidden></div>
-      <button type="button" class="scan snap" id="fSnapBtn" hidden>📸 กดถ่ายแล้วอ่าน</button>
-      <div id="snapWork" hidden></div>
-      <label>3. ราคา (บาท)<input id="fPrice" type="number" min="0" step="0.25" required placeholder="เช่น 12"></label>
-      <details style="margin-top:8px"><summary class="muted">ตั้งค่าเพิ่มเติม (ไม่ต้องใส่ก็ได้)</summary>
-        <div class="row" style="margin-top:8px"><input id="fEmoji" placeholder="รูป เช่น 🍫" maxlength="4" aria-label="รูปสินค้า"><input id="fStock" type="number" min="0" step="1" placeholder="จำนวนในร้าน (ว่าง = ไม่จำกัด)" aria-label="จำนวนในร้าน"></div>
-      </details>
-      <button class="go big" style="width:100%;margin-top:8px">💾 บันทึกสินค้า</button>
-    </form>
-    <div class="card" id="list"></div>
-  </section>
+    const DEFAULT_PRODUCTS = [
+      { id: "pen", name: "ปากกา", price: 25, stock: 10, emoji: "🖊️" },
+      { id: "water", name: "น้ำ", price: 20, stock: 10, emoji: "💧" },
+      { id: "puthai", name: "ปูไทย", price: 35, stock: 10, emoji: "🦀" },
+      { id: "euro", name: "ยูโร", price: 10, stock: 10, emoji: "🧁" },
+      { id: "notebook", name: "สมุด", price: 30, stock: 10, emoji: "📓" }
+    ];
 
-  <!-- หน้ายอดขาย -->
-  <section id="history" hidden>
-    <div class="card"><div class="total">ขายวันนี้ <span id="today">0</span> บาท</div><div id="sales"></div></div>
-    <button class="del" id="reset" style="width:100%">↩️ ล้างข้อมูลร้านทั้งหมด</button>
-  </section>
-</div>
+    function loadProducts() {
+      try {
+        const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        // กรณีข้อมูลเดิมอ่านไม่ได้ ให้ใช้สินค้าเริ่มต้น
+      }
 
-<div id="slip"></div>
-<div id="toast" role="status"></div>
+      const initialProducts = DEFAULT_PRODUCTS.map((item) => ({ ...item }));
+      saveProducts(initialProducts);
+      return initialProducts;
+    }
 
-<script>
-// ===== ขั้น 2: ฐานข้อมูลแบบง่าย (เก็บในเครื่องนี้ด้วย localStorage) =====
-// shortcut: localStorage อยู่แค่เครื่อง/เบราว์เซอร์นี้, อยากให้หลายเครื่องเห็นข้อมูลเดียวกันค่อยย้ายไป Firestore
-var KEY = "kid-shop-db";
-var SAMPLE = { products: [
-  { code: "1001", name: "นมจืด", emoji: "🥛", price: 12, stock: 10 },
-  { code: "1002", name: "ขนมปัง", emoji: "🍞", price: 15, stock: 8 },
-  { code: "1003", name: "ช็อกโกแลต", emoji: "🍫", price: 20, stock: 5 },
-  { code: "1004", name: "น้ำเปล่า", emoji: "💧", price: 7, stock: 20 },
-  { code: "1005", name: "แอปเปิล", emoji: "🍎", price: 10, stock: 6 }
-], sales: [] };
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || SAMPLE; } catch (e) { return SAMPLE; } }
-function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
-var db = load();
-function find(code) { return db.products.filter(function (p) { return p.code === code; })[0]; }
+    function saveProducts(products) {
+      localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+    }
 
-// ===== ตัวช่วย =====
-function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-function baht(n) { return Math.round(n * 100) / 100; }
-function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 1800); }
-function beep(ok) {
-  try { var a = new AudioContext(), o = a.createOscillator(); o.frequency.value = ok ? 880 : 220; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.12); } catch (e) {}
-}
+    // ตะกร้าสินค้า (key = product.id, value = จำนวนชิ้นในตะกร้า)
+    let cart = {};
 
-// แท็บ
-document.querySelectorAll("[data-tab]").forEach(function (b) {
-  b.onclick = function () {
-    document.querySelectorAll("[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === b); $(x.dataset.tab).hidden = x !== b; });
-    stopCam(); draw();
-    if (b.dataset.tab === "sell" && keepOn) startCam("cam", add); // กลับมาหน้าขาย เปิดกล้องค้างต่อ
-  };
-});
+    const shelfMessageEl = document.getElementById("shelf-message");
+    const basketEmptyEl = document.getElementById("basket-empty");
+    const basketContentEl = document.getElementById("basket-content");
+    const cartItemsEl = document.getElementById("cart-items");
+    const cartTotalEl = document.getElementById("cart-total");
+    const customerPaidInput = document.getElementById("customer-paid");
+    const changeOutputEl = document.getElementById("change-output");
+    const clearCartBtn = document.getElementById("clear-cart-btn");
 
-// ===== ขั้น 3: ชั้นวางสินค้า + ตะกร้า =====
-var cart = {}; // { code: จำนวน }
-function cartTotal(c, products) {
-  return baht(Object.keys(c).reduce(function (s, k) { var p = products.filter(function (x) { return x.code === k; })[0]; return s + (p ? p.price * c[k] : 0); }, 0));
-}
-function add(code) {
-  var p = find(code);
-  if (!p) { beep(false); if (confirm("ไม่รู้จักรหัส " + code + "\nเพิ่มเป็นสินค้าใหม่ไหม?")) { openForm({ code: code }); } return; }
-  if (p.stock != null && (cart[code] || 0) >= p.stock) { beep(false); toast("😢 " + p.name + " หมดแล้ว"); return; }
-  cart[code] = (cart[code] || 0) + 1; beep(true); toast(p.emoji + " " + p.name + " +1"); draw();
-}
-function left(p) { return p.stock == null ? "" : " · เหลือ " + p.stock; } // stock ว่าง = ไม่จำกัด
-function draw() {
-  $("shelf").innerHTML = db.products.map(function (p) {
-    return '<button class="prod" data-code="' + esc(p.code) + '"' + (p.stock === 0 ? " disabled" : "") + '><span class="e">' + esc(p.emoji || "📦") + "</span>" + esc(p.name) + "<small>" + p.price + " บาท" + left(p) + "</small></button>";
-  }).join("");
-  $("cart").innerHTML = Object.keys(cart).map(function (k) {
-    var p = find(k);
-    return '<div class="line"><span class="n">' + esc(p.emoji) + " " + esc(p.name) + " × " + cart[k] + "</span><b>" + baht(p.price * cart[k]) + '</b><button data-minus="' + esc(k) + '" aria-label="ลด">➖</button></div>';
-  }).join("") || '<p class="muted">ยังไม่มีของ แตะสินค้าหรือสแกนได้เลย</p>';
-  var sum = cartTotal(cart, db.products);
-  $("sum").textContent = sum;
-  var paid = parseFloat($("paid").value) || 0;
-  $("change").textContent = paid ? baht(paid - sum) : 0;
-  $("list").innerHTML = db.products.map(function (p) {
-    return '<div class="line"><span class="n">' + esc(p.emoji) + " " + esc(p.name) + ' <span class="muted">#' + esc(p.code) + " · " + p.price + " บาท" + left(p) + '</span></span><button data-edit="' + esc(p.code) + '" aria-label="แก้">✏️</button><button class="del" data-delete="' + esc(p.code) + '" aria-label="ลบ">🗑️</button></div>';
-  }).join("");
-  var today = new Date().toDateString(), todays = db.sales.filter(function (s) { return new Date(s.time).toDateString() === today; });
-  $("today").textContent = baht(todays.reduce(function (s, x) { return s + x.total; }, 0));
-  $("sales").innerHTML = db.sales.slice().reverse().map(function (s) {
-    return '<div class="line"><span class="n">' + new Date(s.time).toLocaleString("th-TH") + '<br><span class="muted">' + s.items.map(function (i) { return esc(i.name) + "×" + i.qty; }).join(", ") + "</span></span><b>" + s.total + "</b></div>";
-  }).join("") || '<p class="muted">ยังไม่มีการขาย</p>';
-}
-document.addEventListener("click", function (e) {
-  var b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.code) add(b.dataset.code);
-  if (b.dataset.minus) { if (--cart[b.dataset.minus] <= 0) delete cart[b.dataset.minus]; draw(); }
-  if (b.dataset.edit) openForm(find(b.dataset.edit));
-  if (b.dataset.delete && confirm("ลบสินค้านี้?")) { db.products = db.products.filter(function (p) { return p.code !== b.dataset.delete; }); delete cart[b.dataset.delete]; save(); draw(); }
-});
-$("paid").oninput = draw;
-$("clear").onclick = function () { cart = {}; $("paid").value = ""; draw(); };
-$("codeIn").onkeydown = function (e) { if (e.key === "Enter" && this.value.trim()) { add(this.value.trim()); this.value = ""; } };
+    function showShelfMessage(text) {
+      if (!text) {
+        shelfMessageEl.textContent = "";
+        shelfMessageEl.classList.add("hidden");
+        return;
+      }
+      shelfMessageEl.textContent = text;
+      shelfMessageEl.classList.remove("hidden");
+    }
 
-// ===== ขั้น 4: เพิ่ม/แก้สินค้า (เขียนลงฐานข้อมูล) =====
-var editing = null;
-function openForm(p) {
-  document.querySelector('[data-tab="stock"]').click();
-  editing = p && find(p.code) ? p.code : null;
-  $("formTitle").textContent = editing ? "✏️ แก้สินค้า" : "📝 ลงทะเบียนสินค้า";
-  $("fCode").value = p ? p.code : ""; $("fName").value = p && p.name || ""; $("fEmoji").value = p && p.emoji || "";
-  $("fPrice").value = p && p.price != null ? p.price : ""; $("fStock").value = p && p.stock != null ? p.stock : "";
-  $("fName").focus();
-}
-$("form").onsubmit = function (e) {
-  e.preventDefault();
-  var p = { code: $("fCode").value.trim(), name: $("fName").value.trim(), emoji: $("fEmoji").value.trim() || "📦", price: baht(+$("fPrice").value), stock: $("fStock").value === "" ? null : Math.floor(+$("fStock").value) };
-  if (p.code !== editing && find(p.code)) { toast("รหัสนี้มีแล้ว"); return; }
-  db.products = db.products.filter(function (x) { return x.code !== editing; }).concat(p);
-  if (editing && editing !== p.code) delete cart[editing];
-  save(); openForm(null); stopCam(); toast("💾 บันทึกแล้ว"); draw();
-};
+    function getCartTotal() {
+      return products.reduce((sum, product) => {
+        const qty = cart[product.id] || 0;
+        return sum + qty * product.price;
+      }, 0);
+    }
 
-// ===== ขั้น 5: สแกน QR / บาร์โค้ดด้วยกล้อง =====
-var cam = null, last = "", lastAt = 0, keepOn = false;
-function startCam(boxId, onCode) {
-  if (location.protocol === "file:") { toast("กล้องใช้ได้เมื่อเปิดผ่าน https หรือ localhost"); return; }
-  if (!window.Html5Qrcode) { toast("โหลดตัวสแกนไม่ได้ ต่อเน็ตก่อน"); return; }
-  stopCam();
-  $(boxId).hidden = false;
-  snapFor = { box: boxId, onCode: onCode }; $(boxId === "cam" ? "snapBtn" : "fSnapBtn").hidden = false; // โชว์ปุ่มถ่ายทันที ไม่ต้องรอกล้องพร้อม
-  var F = Html5QrcodeSupportedFormats; // อ่านเฉพาะบาร์โค้ดสินค้า + QR → เร็วและแม่นกว่าอ่านทุกแบบ
-  cam = new Html5Qrcode(boxId, { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE],
-    experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
-  cam.start({ facingMode: "environment" }, {
-    fps: 15,
-    qrbox: function (w, h) { return { width: Math.floor(w * 0.9), height: Math.floor(h * 0.6) }; }, // กรอบกว้าง บาร์โค้ดยาวเข้ากรอบง่าย
-    videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] } // กล้องคอมค่าเริ่มต้นความละเอียดต่ำ อ่านแท่งบาร์โค้ดไม่ออก
-  }, function (code) {
-    // ของยังค้างหน้ากล้อง = รหัสเดิมถูกอ่านต่อเนื่อง → นับครั้งเดียว จนกว่าจะเอาออกจากกล้องเกิน 1 วินาที
-    var now = Date.now(), same = code === last && now - lastAt < 1000;
-    last = code; lastAt = now;
-    if (same) return;
-    if (LOGGING) { var lc = grab(boxId); if (lc) logSnap(lc, "live", true, code); }
-    var box = $(boxId); box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300);
-    onCode(code);
-  }).then(function () { if (boxId === "cam") { hint(HINT_ON); $("scanBtn").textContent = "⏹️ ปิดกล้อง"; } })
-    .catch(function (e) {
-      cam = null; keepOn = false; stopCam(); // ยังไม่ได้เริ่ม อย่าสั่ง stop ซ้ำ
-      var msg = /NotAllowed|Permission/i.test(String(e)) ? "เบราว์เซอร์ไม่อนุญาตกล้อง กดรูปกล้อง/แม่กุญแจตรงช่องเว็บ แล้วเลือก อนุญาต"
-              : /NotFound|Requested device not found/i.test(String(e)) ? "ไม่เจอกล้องในเครื่องนี้"
-              : /NotReadable|in use/i.test(String(e)) ? "กล้องถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นก่อน"
-              : "เปิดกล้องไม่ได้ (" + String(e).slice(0, 60) + ")";
-      hint("🔴 " + msg + " · ระหว่างนี้พิมพ์ตัวเลขใต้บาร์โค้ดแล้วกด Enter ได้"); toast("เปิดกล้องไม่ได้");
-    });
-}
-var HINT_ON = $("camHint").textContent;
-function hint(t) { $("camHint").textContent = t; $("camHint").hidden = false; }
-function stopCam() {
-  ["cam", "fCam", "camHint", "snapBtn", "fSnapBtn"].forEach(function (id) { $(id).hidden = true; }); snapFor = null;
-  $("scanBtn").textContent = "📷 เปิดกล้องค้างไว้";
-  if (cam) { var c = cam; cam = null; try { c.stop().then(function () { c.clear(); }).catch(function () {}); } catch (e) {} }
-}
-// กดถ่ายแล้วอ่าน: ถ่ายภาพนิ่งเต็มความละเอียดจากกล้องที่เปิดอยู่ แล้วอ่านทั้งภาพ (คมกว่าอ่านสดทีละเฟรม)
-var snapFor = null, snapReader = null;
-// เก็บ log ภาพไว้วิเคราะห์ว่าทำไมอ่านได้/ไม่ได้ · ส่งเฉพาะตอนรันด้วย scripts/shop-snaplog-server.py ในเครื่อง (เว็บจริงไม่ส่งรูปไปไหน)
-var LOGGING = location.hostname === "127.0.0.1";
-function logSnap(canvas, source, ok, code, err) {
-  if (!LOGGING) return;
-  fetch("/__snaplog", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-    image: canvas.toDataURL("image/jpeg", 0.92), source: source, ok: ok, code: code || "", error: err ? String(err) : "", w: canvas.width, h: canvas.height
-  }) }).catch(function () { LOGGING = false; }); // เปิดด้วยเซิร์ฟเวอร์อื่น = ไม่มีที่เก็บ หยุดส่ง
-}
-function grab(boxId) {
-  var v = $(boxId) && $(boxId).querySelector("video"); if (!v || !v.videoWidth) return null;
-  var c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); return c;
-}
-var snapBusy = false;
-function setBusy(on) { snapBusy = on; ["snapBtn", "fSnapBtn"].forEach(function (id) { $(id).disabled = on; $(id).textContent = on ? "⏳ กำลังอ่าน…" : "📸 กดถ่ายแล้วอ่าน"; }); }
-function snap() {
-  if (!snapFor || snapBusy) return;
-  var c = grab(snapFor.box); if (!c) { toast("กล้องยังไม่พร้อม"); return; }
-  var box = $(snapFor.box), go = snapFor.onCode;
-  setBusy(true); // กดรัวทำให้ OCR หลายงานแย่งกันตั้งค่า อ่านเพี้ยน
-  box.style.opacity = .4; setTimeout(function () { box.style.opacity = 1; }, 150);
-  if (!snapReader) { var F = Html5QrcodeSupportedFormats; snapReader = new Html5Qrcode("snapWork", { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE], verbose: false }); }
-  c.toBlob(function (b) {
-    snapReader.scanFile(new File([b], "snap.png", { type: "image/png" }), false)
-      .then(function (code) { setBusy(false); logSnap(c, "snap", true, code); box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300); last = code; lastAt = Date.now(); go(code); })
-      .catch(function (e) {
-        logSnap(c, "snap", false, "", e);
-        toast("อ่านแท่งไม่ออก กำลังอ่านตัวเลขใต้บาร์โค้ด…");
-        ocrDigits(c).then(function (code) {
-          setBusy(false);
-          logSnap(c, "ocr", !!code, code, code ? "" : "ocr: no valid EAN/UPC");
-          if (!code) { beep(false); toast("ยังอ่านไม่ออก ถือนิ่ง ๆ ให้บาร์โค้ดตรง ไม่เอียง เห็นตัวเลขชัด แล้วกดใหม่"); return; }
-          box.classList.add("hit"); setTimeout(function () { box.classList.remove("hit"); }, 300); last = code; lastAt = Date.now(); go(code);
-        });
+    function updateChangeDisplay() {
+      const total = getCartTotal();
+      const rawValue = customerPaidInput.value.trim();
+
+      changeOutputEl.classList.remove("is-ok", "is-short");
+
+      if (rawValue === "") {
+        changeOutputEl.textContent = "— บาท";
+        return;
+      }
+
+      const paid = Number(rawValue);
+      if (Number.isNaN(paid) || paid < 0) {
+        changeOutputEl.textContent = "กรอกเลขให้ถูกต้อง";
+        changeOutputEl.classList.add("is-short");
+        return;
+      }
+
+      const diff = paid - total;
+      if (diff >= 0) {
+        changeOutputEl.textContent = `${diff} บาท`;
+        changeOutputEl.classList.add("is-ok");
+      } else {
+        changeOutputEl.textContent = `ไม่พอ (ขาด ${Math.abs(diff)} บาท)`;
+        changeOutputEl.classList.add("is-short");
+      }
+    }
+
+    function renderShelf(products) {
+      const shelfGrid = document.getElementById("shelf-grid");
+      shelfGrid.innerHTML = "";
+
+      products.forEach((product) => {
+        const qtyInCart = cart[product.id] || 0;
+        const remaining = product.stock - qtyInCart;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "product-button";
+        if (remaining <= 0) {
+          button.classList.add("is-empty");
+          button.setAttribute("aria-disabled", "true");
+        }
+        button.dataset.productId = product.id;
+
+        const emojiEl = document.createElement("span");
+        emojiEl.className = "emoji";
+        emojiEl.textContent = product.emoji;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "product-name";
+        nameEl.textContent = product.name;
+
+        const priceEl = document.createElement("span");
+        priceEl.className = "product-price";
+        priceEl.textContent = `${product.price} บาท`;
+
+        const stockEl = document.createElement("span");
+        stockEl.className = "product-stock";
+        stockEl.textContent = remaining > 0 ? `เหลือ ${remaining} ชิ้น` : "หมดแล้ว";
+
+        button.append(emojiEl, nameEl, priceEl, stockEl);
+        button.addEventListener("click", () => addToCart(product.id));
+        shelfGrid.appendChild(button);
       });
-  });
-}
-// สำรอง: อ่านแท่งไม่ได้ → OCR ตัวเลขใต้บาร์โค้ด (Tesseract.js โหลดตอนใช้ครั้งแรก ~ไม่กี่ MB) แล้วรับเฉพาะเลขที่เช็กซัมถูก กันอ่านมั่ว
-function eanOk(d) { // EAN-8/UPC-A(12)/EAN-13: หลักสุดท้ายคือเช็กซัม
-  if (!/^(\d{8}|\d{12}|\d{13})$/.test(d)) return false;
-  var sum = 0, n = d.length;
-  for (var i = 0; i < n - 1; i++) sum += +d[n - 2 - i] * (i % 2 ? 1 : 3);
-  return (10 - sum % 10) % 10 === +d[n - 1];
-}
-console.assert(eanOk("8850987101021") && !eanOk("8850987101022") && eanOk("96385074"), "eanOk");
-var ocrWorker = null;
-function loadOcr() {
-  if (ocrWorker) return ocrWorker;
-  ocrWorker = new Promise(function (ok, bad) {
-    var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    sc.onload = function () { Tesseract.createWorker("eng").then(function (w) { return w.setParameters({ tessedit_char_whitelist: "0123456789 " }).then(function () { ok(w); }); }).catch(bad); };
-    sc.onerror = bad; document.head.appendChild(sc);
-  });
-  ocrWorker.catch(function () { ocrWorker = null; });
-  return ocrWorker;
-}
-// หาแท่งบาร์โค้ดในภาพ: บริเวณที่ความสว่างเปลี่ยนแนวนอนถี่ แต่แนวตั้งแทบไม่เปลี่ยน → คืนกรอบ {x,y,w,h}
-function findBars(c) {
-  var W = c.width, H = c.height, B = 16, bw = W / B | 0, bh = H / B | 0, x, y, i, j;
-  var d = c.getContext("2d").getImageData(0, 0, W, H).data, e = new Float32Array(bw * bh), s = new Float32Array(bw * bh), max = 0;
-  function g(x, y) { return d[(y * W + x) * 4 + 1]; }
-  for (y = 4; y < bh * B - 4; y += 2) for (x = 4; x < bw * B - 4; x++)
-    e[(y / B | 0) * bw + (x / B | 0)] += Math.abs(g(x + 3, y) - g(x - 3, y)) - 1.5 * Math.abs(g(x, y + 3) - g(x, y - 3));
-  for (y = 1; y < bh - 1; y++) for (x = 2; x < bw - 2; x++) {
-    var t = 0; for (j = -1; j <= 1; j++) for (i = -2; i <= 2; i++) t += Math.max(0, e[(y + j) * bw + x + i]);
-    s[y * bw + x] = t; if (t > max) max = t;
-  }
-  if (!max) return null;
-  var seen = new Uint8Array(bw * bh), regions = [];
-  for (var k = 0; k < s.length; k++) {
-    if (seen[k] || s[k] < max * 0.2) continue;
-    var q = [k], r = { x0: bw, x1: 0, y0: bh, y1: 0, sum: 0 }; seen[k] = 1;
-    while (q.length) {
-      var n = q.pop(); x = n % bw; y = n / bw | 0; r.sum += s[n];
-      r.x0 = Math.min(r.x0, x); r.x1 = Math.max(r.x1, x); r.y0 = Math.min(r.y0, y); r.y1 = Math.max(r.y1, y);
-      [n - 1, n + 1, n - bw, n + bw].forEach(function (z) { if (s[z] >= max * 0.2 && !seen[z]) { seen[z] = 1; q.push(z); } }); // ขอบภาพ s = 0 จึงไม่หลุดแถว
     }
-    regions.push(r);
-  }
-  regions.sort(function (a, b) { return b.sum - a.sum; });
-  var m = regions[0], h = m.y1 - m.y0 + 1;
-  regions.slice(1).forEach(function (r) { // แท่งจาง ๆ ทำให้บาร์โค้ดขาดเป็น 2 ท่อน → รวมท่อนที่อยู่แถวเดียวกันและชิดกัน
-    var overlap = Math.min(m.y1, r.y1) - Math.max(m.y0, r.y0) + 1, gap = Math.max(r.x0 - m.x1, m.x0 - r.x1);
-    if (overlap >= h * 0.5 && r.y1 - r.y0 < h * 1.4 && gap <= 5 && r.sum > m.sum * 0.05) { m.x0 = Math.min(m.x0, r.x0); m.x1 = Math.max(m.x1, r.x1); }
-  });
-  return { x: m.x0 * B, y: m.y0 * B, w: (m.x1 - m.x0 + 1) * B, h: h * B };
-}
-// ตัดแถบตัวเลขใต้แท่ง (เผื่อซ้ายให้เลขตัวแรก) ขยายเป็นกว้าง 900 ขาวดำ · from = เริ่มตัดที่กี่ส่วนของความสูงแท่ง
-function digitStrip(c, r, from) {
-  var x = Math.max(0, r.x - r.w * 0.14), w = Math.min(c.width - x, r.w * 1.2), y = r.y + r.h * from, h = Math.min(c.height - y, r.w * 0.23), k = 900 / w;
-  var o = document.createElement("canvas"); o.width = 980; o.height = Math.max(1, h * k) + 60;
-  var g = o.getContext("2d"); g.fillStyle = "#ccc"; g.fillRect(0, 0, o.width, o.height);
-  g.imageSmoothingQuality = "high"; g.filter = "grayscale(1) contrast(1.4)"; g.drawImage(c, x, y, w, h, 40, 30, 900, h * k);
-  return o;
-}
-function pickCode(text) {
-  // รับเฉพาะบรรทัดที่เป็นบาร์โค้ดครบพอดี ห้ามหาเลขย่อยในบรรทัดยาว
-  var L = text.split("\n").map(function (l) { return l.replace(/\D/g, ""); });
-  for (var i = 0; i < L.length; i++) {
-    if (eanOk(L[i])) return L[i];
-    var noGuard = L[i].slice(0, 7) + L[i].slice(8); // ขีดคั่นกลางถูกอ่านเป็นเลข (มักเป็น 7) แทรกหลังหลักที่ 7
-    if (L[i].length === 14 && eanOk(noGuard)) return noGuard;
-  }
-  return "";
-}
-console.assert(pickCode("8 8500467337538") === "8850046337538" && pickCode("12 73702467 9") === "", "pickCode");
-// เช็กซัมอย่างเดียวไม่พอ (เลขมั่วผ่านได้ 1 ใน 10) → ต้องอ่านได้เลขเดียวกัน 2 ครั้งจากการตัดคนละแบบ จึงจะรับ
-var OCR_TRIES = [[0.8, "6"], [0.8, "11"], [0.7, "6"], [0.75, "11"], [0.75, "6"], [0.7, "11"], [0.85, "6"]];
-function ocrDigits(c) {
-  return loadOcr().then(function (w) {
-    var r = findBars(c); if (!r) return "";
-    var i = 0, votes = {};
-    function next() {
-      if (i >= OCR_TRIES.length) return "";
-      var t = OCR_TRIES[i++];
-      return w.setParameters({ tessedit_pageseg_mode: t[1] })
-        .then(function () { return w.recognize(digitStrip(c, r, t[0])); })
-        .then(function (res) { var d = pickCode(res.data.text); if (d && (votes[d] = (votes[d] || 0) + 1) === 2) return d; return next(); });
+
+    function renderCart() {
+      const itemsInCart = products.filter((product) => (cart[product.id] || 0) > 0);
+
+      if (itemsInCart.length === 0) {
+        basketEmptyEl.classList.remove("hidden");
+        basketContentEl.classList.add("hidden");
+        cartItemsEl.innerHTML = "";
+        cartTotalEl.textContent = "0";
+        updateChangeDisplay();
+        return;
+      }
+
+      basketEmptyEl.classList.add("hidden");
+      basketContentEl.classList.remove("hidden");
+      cartItemsEl.innerHTML = "";
+
+      itemsInCart.forEach((product) => {
+        const qty = cart[product.id];
+        const lineTotal = qty * product.price;
+
+        const row = document.createElement("div");
+        row.className = "cart-row";
+
+        const info = document.createElement("div");
+        info.className = "cart-item-info";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "cart-item-name";
+        nameEl.textContent = `${product.emoji} ${product.name}`;
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "cart-item-meta";
+        const qtyText = document.createTextNode(`จำนวน ${qty} ชิ้น • `);
+        const subtotalEl = document.createElement("span");
+        subtotalEl.className = "cart-item-subtotal";
+        subtotalEl.textContent = `${lineTotal} บาท`;
+        metaEl.append(qtyText, subtotalEl);
+
+        info.append(nameEl, metaEl);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-one-btn";
+        removeBtn.textContent = "➖ ลบ 1";
+        removeBtn.addEventListener("click", () => removeOneFromCart(product.id));
+
+        row.append(info, removeBtn);
+        cartItemsEl.appendChild(row);
+      });
+
+      cartTotalEl.textContent = String(getCartTotal());
+      updateChangeDisplay();
     }
-    return next();
-  }).catch(function () { return ""; });
-}
-$("snapBtn").onclick = snap; $("fSnapBtn").onclick = snap;
-$("scanBtn").onclick = function () { keepOn = !keepOn; keepOn ? startCam("cam", add) : stopCam(); };
-$("fScan").onclick = function () { startCam("fCam", function (code) { $("fCode").value = code; beep(true); stopCam(); $($("fName").value ? "fPrice" : "fName").focus(); }); };
 
-// ===== ขั้น 6: จ่ายเงิน → ตัดสต๊อก → บันทึกยอดขาย → พิมพ์สลิป =====
-$("pay").onclick = function () {
-  var sum = cartTotal(cart, db.products), paid = parseFloat($("paid").value) || sum;
-  if (!sum) { toast("ตะกร้าว่าง"); return; }
-  if (paid < sum) { beep(false); toast("เงินไม่พอ ขาดอีก " + baht(sum - paid) + " บาท"); return; }
-  var items = Object.keys(cart).map(function (k) { var p = find(k); if (p.stock != null) p.stock -= cart[k]; return { name: p.name, qty: cart[k], price: p.price }; });
-  var sale = { time: Date.now(), items: items, total: sum, paid: paid, change: baht(paid - sum) };
-  db.sales.push(sale); save();
-  $("slip").innerHTML = '<div class="c"><b>🏪 ร้านสะดวกซื้อของฉัน</b><br>' + new Date(sale.time).toLocaleString("th-TH") + "</div><hr><table>" +
-    items.map(function (i) { return "<tr><td>" + esc(i.name) + " x" + i.qty + "</td><td>" + baht(i.price * i.qty) + "</td></tr>"; }).join("") +
-    "</table><hr><table><tr><td><b>รวม</b></td><td><b>" + sale.total + "</b></td></tr><tr><td>รับเงิน</td><td>" + sale.paid + "</td></tr><tr><td>ทอน</td><td>" + sale.change + '</td></tr></table><hr><div class="c">ขอบคุณที่อุดหนุนค่ะ 😊</div>';
-  cart = {}; $("paid").value = ""; draw();
-  window.print();
-};
-$("reset").onclick = function () { if (confirm("ล้างสินค้าและยอดขายทั้งหมด กลับเป็นของตัวอย่าง?")) { localStorage.removeItem(KEY); db = load(); cart = {}; draw(); } };
+    function addToCart(productId) {
+      const product = products.find((item) => item.id === productId);
+      if (!product) return false;
 
-// ตรวจตัวเองเล็ก ๆ: ราคารวมต้องถูก แม้ราคามีเศษสตางค์
-console.assert(cartTotal({ a: 3 }, [{ code: "a", price: 0.1 }]) === 0.3, "cartTotal ผิด");
-draw();
-</script>
+      const currentQty = cart[productId] || 0;
+      if (currentQty >= product.stock) {
+        showShelfMessage(`❌ ${product.name} หมดแล้ว`);
+        return false;
+      }
+
+      showShelfMessage("");
+      cart[productId] = currentQty + 1;
+      renderShelf(products);
+      renderCart();
+      return true;
+    }
+
+    function removeOneFromCart(productId) {
+      const currentQty = cart[productId] || 0;
+      if (currentQty <= 0) return;
+
+      showShelfMessage("");
+      if (currentQty === 1) {
+        delete cart[productId];
+      } else {
+        cart[productId] = currentQty - 1;
+      }
+
+      renderShelf(products);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = {};
+      customerPaidInput.value = "";
+      showShelfMessage("");
+      renderShelf(products);
+      renderCart();
+    }
+
+    customerPaidInput.addEventListener("input", updateChangeDisplay);
+    clearCartBtn.addEventListener("click", clearCart);
+
+    // แท็บสลับหน้าและระบบลงทะเบียนสินค้า
+    const tabSalesBtn = document.getElementById("tab-sales");
+    const tabRegisterBtn = document.getElementById("tab-register");
+    const tabSalesReportBtn = document.getElementById("tab-sales-report");
+    const panelSalesEl = document.getElementById("panel-sales");
+    const panelRegisterEl = document.getElementById("panel-register");
+    const panelSalesReportEl = document.getElementById("panel-sales-report");
+
+    const registerForm = document.getElementById("register-form");
+    const regNameInput = document.getElementById("reg-name");
+    const regCodeInput = document.getElementById("reg-code");
+    const regPriceInput = document.getElementById("reg-price");
+    const regSubmitBtn = document.getElementById("reg-submit-btn");
+    const regCancelBtn = document.getElementById("reg-cancel-btn");
+    const regMessageEl = document.getElementById("reg-message");
+    const regCountNoteEl = document.getElementById("reg-count-note");
+    const regListEl = document.getElementById("reg-list");
+
+    let editingProductId = null;
+    let pendingDeleteId = null;
+
+    function getProductCode(product) {
+      return String(product.barcode || product.id || "").trim();
+    }
+
+    function switchTab(target) {
+      const isSales = target === "sales";
+      const isRegister = target === "register";
+      const isReport = target === "report";
+
+      if (!isSales) {
+        stopSalesScanner();
+      }
+      if (!isRegister) {
+        stopRegScanner();
+      }
+
+      tabSalesBtn.classList.toggle("is-active", isSales);
+      tabSalesBtn.setAttribute("aria-selected", String(isSales));
+      panelSalesEl.classList.toggle("hidden", !isSales);
+
+      tabRegisterBtn.classList.toggle("is-active", isRegister);
+      tabRegisterBtn.setAttribute("aria-selected", String(isRegister));
+      panelRegisterEl.classList.toggle("hidden", !isRegister);
+
+      tabSalesReportBtn.classList.toggle("is-active", isReport);
+      tabSalesReportBtn.setAttribute("aria-selected", String(isReport));
+      panelSalesReportEl.classList.toggle("hidden", !isReport);
+
+      if (isReport) {
+        renderSalesReport();
+      }
+    }
+
+    function showRegMessage(text, type) {
+      regMessageEl.classList.remove("hidden", "is-error", "is-success");
+      if (!text) {
+        regMessageEl.textContent = "";
+        regMessageEl.classList.add("hidden");
+        return;
+      }
+      regMessageEl.textContent = text;
+      regMessageEl.classList.add(type === "success" ? "is-success" : "is-error");
+    }
+
+    function resetRegisterForm() {
+      editingProductId = null;
+      registerForm.reset();
+      regSubmitBtn.textContent = "💾 บันทึกสินค้า";
+      regCancelBtn.classList.add("hidden");
+    }
+
+    function startEditProduct(productId) {
+      const product = products.find((item) => item.id === productId);
+      if (!product) return;
+
+      editingProductId = product.id;
+      pendingDeleteId = null;
+      regNameInput.value = product.name;
+      regCodeInput.value = getProductCode(product);
+      regPriceInput.value = String(product.price);
+      regSubmitBtn.textContent = "💾 บันทึกการแก้ไข";
+      regCancelBtn.classList.remove("hidden");
+      showRegMessage("", "success");
+      renderRegisteredList();
+      regNameInput.focus();
+      registerForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function confirmDeleteProduct(productId) {
+      const index = products.findIndex((item) => item.id === productId);
+      if (index === -1) return;
+
+      const removed = products[index];
+      products.splice(index, 1);
+      saveProducts(products);
+
+      if (cart[productId]) {
+        delete cart[productId];
+      }
+      if (editingProductId === productId) {
+        resetRegisterForm();
+      }
+      pendingDeleteId = null;
+
+      showRegMessage(`🗑️ ลบสินค้า "${removed.name}" เรียบร้อยแล้ว`, "success");
+      renderShelf(products);
+      renderCart();
+      renderRegisteredList();
+    }
+
+    function renderRegisteredList() {
+      regCountNoteEl.textContent = `มีสินค้าทั้งหมด ${products.length} รายการ`;
+      regListEl.innerHTML = "";
+
+      if (products.length === 0) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "basket-box";
+        const emojiEl = document.createElement("span");
+        emojiEl.className = "emoji";
+        emojiEl.textContent = "📦";
+        const titleEl = document.createElement("p");
+        titleEl.className = "basket-title";
+        titleEl.textContent = "ยังไม่มีสินค้าในระบบ";
+        emptyBox.append(emojiEl, titleEl);
+        regListEl.appendChild(emptyBox);
+        return;
+      }
+
+      products.forEach((product) => {
+        const itemEl = document.createElement("div");
+        itemEl.className = "reg-item";
+
+        const topEl = document.createElement("div");
+        topEl.className = "reg-item-top";
+
+        const infoEl = document.createElement("div");
+        infoEl.className = "reg-item-info";
+
+        const emojiEl = document.createElement("span");
+        emojiEl.className = "reg-item-emoji";
+        emojiEl.textContent = product.emoji || "📦";
+
+        const textEl = document.createElement("div");
+        textEl.className = "reg-item-text";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "reg-item-name";
+        nameEl.textContent = product.name;
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "reg-item-meta";
+        const codeText = document.createTextNode(`รหัส: ${getProductCode(product)} • `);
+        const priceEl = document.createElement("span");
+        priceEl.className = "reg-item-price";
+        priceEl.textContent = `${product.price} บาท`;
+        metaEl.append(codeText, priceEl);
+
+        textEl.append(nameEl, metaEl);
+        infoEl.append(emojiEl, textEl);
+
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "reg-item-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "reg-edit-btn";
+        editBtn.textContent = "✏️ แก้ไข";
+        editBtn.addEventListener("click", () => startEditProduct(product.id));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "reg-delete-btn";
+        deleteBtn.textContent = "🗑️ ลบ";
+        deleteBtn.addEventListener("click", () => {
+          pendingDeleteId = product.id;
+          renderRegisteredList();
+        });
+
+        actionsEl.append(editBtn, deleteBtn);
+        topEl.append(infoEl, actionsEl);
+        itemEl.appendChild(topEl);
+
+        if (pendingDeleteId === product.id) {
+          const confirmBox = document.createElement("div");
+          confirmBox.className = "reg-confirm-box";
+
+          const confirmText = document.createElement("span");
+          confirmText.className = "reg-confirm-text";
+          confirmText.textContent = `ยืนยันลบ "${product.name}" ใช่ไหม?`;
+
+          const confirmActions = document.createElement("div");
+          confirmActions.className = "reg-item-actions";
+
+          const confirmYesBtn = document.createElement("button");
+          confirmYesBtn.type = "button";
+          confirmYesBtn.className = "reg-confirm-del-btn";
+          confirmYesBtn.textContent = "ยืนยันลบ";
+          confirmYesBtn.addEventListener("click", () => confirmDeleteProduct(product.id));
+
+          const confirmNoBtn = document.createElement("button");
+          confirmNoBtn.type = "button";
+          confirmNoBtn.className = "reg-confirm-cancel-btn";
+          confirmNoBtn.textContent = "ยกเลิก";
+          confirmNoBtn.addEventListener("click", () => {
+            pendingDeleteId = null;
+            renderRegisteredList();
+          });
+
+          confirmActions.append(confirmYesBtn, confirmNoBtn);
+          confirmBox.append(confirmText, confirmActions);
+          itemEl.appendChild(confirmBox);
+        }
+
+        regListEl.appendChild(itemEl);
+      });
+    }
+
+    registerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = regNameInput.value.trim();
+      const code = regCodeInput.value.trim();
+      const rawPrice = regPriceInput.value.trim();
+
+      if (!name || !code || rawPrice === "") {
+        showRegMessage("⚠️ กรุณากรอกข้อมูลให้ครบทั้ง 3 ช่อง", "error");
+        return;
+      }
+
+      const price = Number(rawPrice);
+      if (Number.isNaN(price)) {
+        showRegMessage("⚠️ กรุณากรอกราคาเป็นตัวเลข", "error");
+        return;
+      }
+
+      if (price < 0) {
+        showRegMessage("⚠️ ราคาติดลบไม่ได้", "error");
+        return;
+      }
+
+      const normalizedCode = code.toLowerCase();
+      const isDuplicate = products.some(
+        (item) => item.id !== editingProductId && getProductCode(item).toLowerCase() === normalizedCode
+      );
+      if (isDuplicate) {
+        showRegMessage(`❌ รหัส "${code}" ซ้ำกับสินค้าที่มีอยู่แล้ว`, "error");
+        return;
+      }
+
+      if (editingProductId) {
+        const target = products.find((item) => item.id === editingProductId);
+        if (target) {
+          target.name = name;
+          target.barcode = code;
+          target.price = price;
+          saveProducts(products);
+          showRegMessage(`✅ แก้ไขสินค้า "${name}" เรียบร้อยแล้ว`, "success");
+        }
+      } else {
+        products.push({
+          id: `prod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          barcode: code,
+          price,
+          stock: 10,
+          emoji: "📦"
+        });
+        saveProducts(products);
+        showRegMessage(`✅ บันทึกสินค้า "${name}" เรียบร้อยแล้ว`, "success");
+      }
+
+      resetRegisterForm();
+      renderShelf(products);
+      renderCart();
+      renderRegisteredList();
+    });
+
+    regCancelBtn.addEventListener("click", () => {
+      resetRegisterForm();
+      showRegMessage("", "success");
+    });
+
+    tabSalesBtn.addEventListener("click", () => switchTab("sales"));
+    tabRegisterBtn.addEventListener("click", () => switchTab("register"));
+    tabSalesReportBtn.addEventListener("click", () => switchTab("report"));
+
+    // ระบบสแกนกล้องด้วย html5-qrcode@2.3.8 และช่องพิมพ์รหัสสำรอง
+    const salesCameraBtn = document.getElementById("sales-camera-btn");
+    const salesScannerBox = document.getElementById("sales-scanner-box");
+    const salesScannerStatus = document.getElementById("sales-scanner-status");
+    const manualCodeInput = document.getElementById("manual-code-input");
+    const unknownCodeBox = document.getElementById("unknown-code-box");
+    const unknownCodeText = document.getElementById("unknown-code-text");
+    const unknownAddBtn = document.getElementById("unknown-add-btn");
+    const unknownCancelBtn = document.getElementById("unknown-cancel-btn");
+
+    const regCameraBtn = document.getElementById("reg-camera-btn");
+    const regScannerBox = document.getElementById("reg-scanner-box");
+
+    let audioCtx = null;
+    let salesScanner = null;
+    let salesScannerRunning = false;
+    let salesScannerBusy = false;
+
+    let regScanner = null;
+    let regScannerRunning = false;
+    let regScannerBusy = false;
+
+    let lastSeenCode = "";
+    let lastSeenAt = 0;
+    let pendingUnknownCode = "";
+    let salesFlashTimer = null;
+    let regFlashTimer = null;
+
+    function getSupportedScanFormats() {
+      if (typeof Html5QrcodeSupportedFormats === "undefined") {
+        return undefined;
+      }
+      return [
+        Html5QrcodeSupportedFormats.QR_CODE,
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.CODE_93,
+        Html5QrcodeSupportedFormats.CODABAR,
+        Html5QrcodeSupportedFormats.ITF
+      ];
+    }
+
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (err) {
+        // ข้ามหากเบราว์เซอร์ไม่รองรับเสียง
+      }
+    }
+
+    function playBeep() {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1100, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } catch (err) {
+        // ข้ามหากเล่นเสียงไม่ได้
+      }
+    }
+
+    function flashScannerBox(boxEl, isReg) {
+      boxEl.classList.remove("is-flash");
+      void boxEl.offsetWidth;
+      boxEl.classList.add("is-flash");
+
+      if (isReg) {
+        clearTimeout(regFlashTimer);
+        regFlashTimer = setTimeout(() => boxEl.classList.remove("is-flash"), 350);
+      } else {
+        clearTimeout(salesFlashTimer);
+        salesFlashTimer = setTimeout(() => boxEl.classList.remove("is-flash"), 350);
+      }
+    }
+
+    function showSalesScannerStatus(text, type) {
+      salesScannerStatus.classList.remove("hidden", "is-ok", "is-error");
+      if (!text) {
+        salesScannerStatus.textContent = "";
+        salesScannerStatus.classList.add("hidden");
+        return;
+      }
+      salesScannerStatus.textContent = text;
+      salesScannerStatus.classList.add(type === "error" ? "is-error" : "is-ok");
+    }
+
+    function showUnknownCodePrompt(code) {
+      pendingUnknownCode = code;
+      unknownCodeText.textContent = `ไม่พบรหัส "${code}" เพิ่มเป็นสินค้าใหม่ไหม?`;
+      unknownCodeBox.classList.remove("hidden");
+    }
+
+    function hideUnknownCodePrompt() {
+      pendingUnknownCode = "";
+      unknownCodeBox.classList.add("hidden");
+    }
+
+    function handleScannedCodeForCart(rawCode) {
+      const code = String(rawCode || "").trim();
+      if (!code) return;
+
+      const normalizedCode = code.toLowerCase();
+      const product = products.find(
+        (item) => getProductCode(item).toLowerCase() === normalizedCode
+      );
+
+      if (!product) {
+        showSalesScannerStatus("", "ok");
+        showUnknownCodePrompt(code);
+        return;
+      }
+
+      hideUnknownCodePrompt();
+      const added = addToCart(product.id);
+      if (added) {
+        playBeep();
+        flashScannerBox(salesScannerBox, false);
+        showSalesScannerStatus(`✅ ใส่ "${product.name}" ลงตะกร้าแล้ว`, "ok");
+      } else {
+        showSalesScannerStatus(`❌ ${product.name} หมดแล้ว`, "error");
+      }
+    }
+
+    function onSalesCameraDecoded(decodedText) {
+      const code = String(decodedText || "").trim();
+      if (!code) return;
+
+      const now = Date.now();
+      if (pendingUnknownCode) {
+        lastSeenCode = code;
+        lastSeenAt = now;
+        return;
+      }
+
+      // ของชิ้นเดิมค้างหน้ากล้องให้นับครั้งเดียว จนกว่าจะเอาออกเกิน 1 วินาที
+      if (code === lastSeenCode && now - lastSeenAt <= 1000) {
+        lastSeenAt = now;
+        return;
+      }
+
+      lastSeenCode = code;
+      lastSeenAt = now;
+      handleScannedCodeForCart(code);
+    }
+
+    function getScanConfig() {
+      return {
+        fps: 10,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const width = Math.min(280, Math.floor(viewfinderWidth * 0.8));
+          const height = Math.min(200, Math.floor(viewfinderHeight * 0.65));
+          return {
+            width: Math.max(150, width),
+            height: Math.max(120, height)
+          };
+        }
+      };
+    }
+
+    async function startHtml5Scanner(scannerInstance, onSuccess) {
+      const config = getScanConfig();
+      const noop = () => {};
+
+      // บนมือถือใช้กล้องหลังก่อน ถ้าไม่ได้ให้ใช้กล้องที่มีอยู่ (เช่น บนคอมพิวเตอร์)
+      try {
+        await scannerInstance.start({ facingMode: "environment" }, config, onSuccess, noop);
+        return;
+      } catch (envErr) {
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) {
+          throw envErr;
+        }
+        await scannerInstance.start(cameras[0].id, config, onSuccess, noop);
+      }
+    }
+
+    async function stopSalesScanner() {
+      if (!salesScannerRunning || !salesScanner) return;
+      try {
+        await salesScanner.stop();
+      } catch (err) {
+        // ข้ามหากกล้องถูกปิดอยู่แล้ว
+      }
+      try {
+        salesScanner.clear();
+      } catch (err) {
+        // ข้ามหากล้างไม่สำเร็จ
+      }
+      salesScannerRunning = false;
+      salesScannerBox.classList.add("hidden");
+      salesCameraBtn.classList.remove("is-open");
+      salesCameraBtn.textContent = "📷 เปิดกล้องสแกน";
+      lastSeenCode = "";
+      lastSeenAt = 0;
+    }
+
+    async function toggleSalesScanner() {
+      if (salesScannerBusy) return;
+      salesScannerBusy = true;
+      unlockAudio();
+
+      try {
+        if (salesScannerRunning) {
+          await stopSalesScanner();
+          return;
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+          showSalesScannerStatus("⚠️ โหลดไลบรารีกล้องไม่ได้ ใช้ช่องพิมพ์รหัสแทนได้", "error");
+          return;
+        }
+
+        await stopRegScanner();
+        salesScannerBox.classList.remove("hidden");
+        salesCameraBtn.classList.add("is-open");
+        salesCameraBtn.textContent = "🛑 ปิดกล้องสแกน";
+        showSalesScannerStatus("กำลังเปิดกล้อง...", "ok");
+
+        const formats = getSupportedScanFormats();
+        salesScanner = new Html5Qrcode(
+          "sales-scanner-reader",
+          formats ? { formatsToSupport: formats } : undefined
+        );
+
+        await startHtml5Scanner(salesScanner, onSalesCameraDecoded);
+        salesScannerRunning = true;
+        showSalesScannerStatus("📷 พร้อมสแกนสินค้าเรื่อย ๆ กดปุ่มอีกครั้งเพื่อปิดกล้อง", "ok");
+      } catch (err) {
+        salesScannerRunning = false;
+        salesScannerBox.classList.add("hidden");
+        salesCameraBtn.classList.remove("is-open");
+        salesCameraBtn.textContent = "📷 เปิดกล้องสแกน";
+        showSalesScannerStatus("⚠️ เปิดกล้องไม่ได้ ใช้ช่องพิมพ์รหัสแล้วกด Enter แทนได้", "error");
+      } finally {
+        salesScannerBusy = false;
+      }
+    }
+
+    async function stopRegScanner() {
+      if (!regScannerRunning || !regScanner) return;
+      try {
+        await regScanner.stop();
+      } catch (err) {
+        // ข้ามหากกล้องถูกปิดอยู่แล้ว
+      }
+      try {
+        regScanner.clear();
+      } catch (err) {
+        // ข้ามหากล้างไม่สำเร็จ
+      }
+      regScannerRunning = false;
+      regScannerBox.classList.add("hidden");
+      regCameraBtn.classList.remove("is-open");
+      regCameraBtn.textContent = "📷 สแกนรหัส";
+    }
+
+    async function toggleRegScanner() {
+      if (regScannerBusy) return;
+      regScannerBusy = true;
+      unlockAudio();
+
+      try {
+        if (regScannerRunning) {
+          await stopRegScanner();
+          return;
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+          showRegMessage("⚠️ โหลดไลบรารีกล้องไม่ได้ กรุณาพิมพ์รหัสแทน", "error");
+          return;
+        }
+
+        await stopSalesScanner();
+        regScannerBox.classList.remove("hidden");
+        regCameraBtn.classList.add("is-open");
+        regCameraBtn.textContent = "🛑 ปิดกล้อง";
+
+        const formats = getSupportedScanFormats();
+        regScanner = new Html5Qrcode(
+          "reg-scanner-reader",
+          formats ? { formatsToSupport: formats } : undefined
+        );
+
+        await startHtml5Scanner(regScanner, async (decodedText) => {
+          const code = String(decodedText || "").trim();
+          if (!code) return;
+          regCodeInput.value = code;
+          playBeep();
+          flashScannerBox(regScannerBox, true);
+          showRegMessage(`✅ สแกนรหัส "${code}" เรียบร้อยแล้ว`, "success");
+          await stopRegScanner();
+          regCodeInput.focus();
+        });
+        regScannerRunning = true;
+      } catch (err) {
+        regScannerRunning = false;
+        regScannerBox.classList.add("hidden");
+        regCameraBtn.classList.remove("is-open");
+        regCameraBtn.textContent = "📷 สแกนรหัส";
+        showRegMessage("⚠️ เปิดกล้องไม่ได้ กรุณาพิมพ์รหัสแทน", "error");
+      } finally {
+        regScannerBusy = false;
+      }
+    }
+
+    salesCameraBtn.addEventListener("click", toggleSalesScanner);
+    regCameraBtn.addEventListener("click", toggleRegScanner);
+
+    manualCodeInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      unlockAudio();
+      const code = manualCodeInput.value.trim();
+      manualCodeInput.value = "";
+      handleScannedCodeForCart(code);
+    });
+
+    unknownAddBtn.addEventListener("click", async () => {
+      const codeToAdd = pendingUnknownCode;
+      hideUnknownCodePrompt();
+      await stopSalesScanner();
+      switchTab("register");
+      resetRegisterForm();
+      regCodeInput.value = codeToAdd;
+      showRegMessage(`📝 กรอกชื่อและราคาสำหรับรหัส "${codeToAdd}" แล้วกดบันทึกสินค้า`, "success");
+      regNameInput.focus();
+    });
+
+    unknownCancelBtn.addEventListener("click", () => {
+      hideUnknownCodePrompt();
+    });
+
+    // ระบบจ่ายเงิน บันทึกการขาย ใบเสร็จจำลอง และแท็บยอดขาย
+    const SALES_STORAGE_KEY = "mfc_store_sales";
+
+    const payButtonEl = document.getElementById("pay-button");
+    const checkoutMessageEl = document.getElementById("checkout-message");
+    const receiptModalEl = document.getElementById("receipt-modal");
+    const receiptPaperEl = document.getElementById("receipt-paper");
+    const receiptCloseBtn = document.getElementById("receipt-close-btn");
+    const todaySalesTotalEl = document.getElementById("today-sales-total");
+    const todaySalesCountEl = document.getElementById("today-sales-count");
+    const salesHistoryListEl = document.getElementById("sales-history-list");
+
+    function loadSales() {
+      try {
+        const saved = localStorage.getItem(SALES_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        // กรณีข้อมูลเดิมอ่านไม่ได้ ให้เริ่มเป็นรายการว่าง
+      }
+      return [];
+    }
+
+    function saveSales(salesList) {
+      localStorage.setItem(SALES_STORAGE_KEY, JSON.stringify(salesList));
+    }
+
+    function getLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatSaleDateTime(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleString("th-TH", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function showCheckoutMessage(text, type) {
+      checkoutMessageEl.classList.remove("hidden", "is-error", "is-success");
+      if (!text) {
+        checkoutMessageEl.textContent = "";
+        checkoutMessageEl.classList.add("hidden");
+        return;
+      }
+      checkoutMessageEl.textContent = text;
+      checkoutMessageEl.classList.add(type === "success" ? "is-success" : "is-error");
+    }
+
+    function buildReceipt(sale) {
+      receiptPaperEl.innerHTML = "";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "receipt-title";
+      titleEl.textContent = "ร้านสะดวกซื้อ MFC";
+
+      const timeEl = document.createElement("div");
+      timeEl.className = "receipt-time";
+      timeEl.textContent = formatSaleDateTime(sale.timestamp);
+
+      const hr1 = document.createElement("hr");
+      hr1.className = "receipt-divider";
+
+      receiptPaperEl.append(titleEl, timeEl, hr1);
+
+      sale.items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "receipt-row";
+
+        const left = document.createElement("span");
+        left.textContent = `${item.name} x${item.qty}`;
+
+        const right = document.createElement("span");
+        right.textContent = `${item.subtotal} บาท`;
+
+        row.append(left, right);
+        receiptPaperEl.appendChild(row);
+      });
+
+      const hr2 = document.createElement("hr");
+      hr2.className = "receipt-divider";
+
+      const totalRow = document.createElement("div");
+      totalRow.className = "receipt-row is-total";
+      const totalL = document.createElement("span");
+      totalL.textContent = "รวม";
+      const totalR = document.createElement("span");
+      totalR.textContent = `${sale.total} บาท`;
+      totalRow.append(totalL, totalR);
+
+      const paidRow = document.createElement("div");
+      paidRow.className = "receipt-row";
+      const paidL = document.createElement("span");
+      paidL.textContent = "รับเงิน";
+      const paidR = document.createElement("span");
+      paidR.textContent = `${sale.paid} บาท`;
+      paidRow.append(paidL, paidR);
+
+      const changeRow = document.createElement("div");
+      changeRow.className = "receipt-row";
+      const changeL = document.createElement("span");
+      changeL.textContent = "ทอน";
+      const changeR = document.createElement("span");
+      changeR.textContent = `${sale.change} บาท`;
+      changeRow.append(changeL, changeR);
+
+      const hr3 = document.createElement("hr");
+      hr3.className = "receipt-divider";
+
+      const thanksEl = document.createElement("div");
+      thanksEl.className = "receipt-thanks";
+      thanksEl.textContent = "ขอบคุณค่ะ";
+
+      receiptPaperEl.append(hr2, totalRow, paidRow, changeRow, hr3, thanksEl);
+    }
+
+    function openReceiptModal() {
+      receiptModalEl.classList.remove("hidden");
+      receiptCloseBtn.focus();
+    }
+
+    function closeReceiptModal() {
+      receiptModalEl.classList.add("hidden");
+    }
+
+    function renderSalesReport() {
+      const todayKey = getLocalDateKey(new Date());
+      const todaySales = sales.filter(
+        (sale) => getLocalDateKey(new Date(sale.timestamp)) === todayKey
+      );
+      const todayTotal = todaySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+
+      todaySalesTotalEl.textContent = `${todayTotal} บาท`;
+      todaySalesCountEl.textContent = `ขายได้ ${todaySales.length} บิล`;
+
+      salesHistoryListEl.innerHTML = "";
+
+      if (sales.length === 0) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "basket-box";
+        const emojiEl = document.createElement("span");
+        emojiEl.className = "emoji";
+        emojiEl.textContent = "🧾";
+        const titleEl = document.createElement("p");
+        titleEl.className = "basket-title";
+        titleEl.textContent = "ยังไม่มีรายการขาย";
+        emptyBox.append(emojiEl, titleEl);
+        salesHistoryListEl.appendChild(emptyBox);
+        return;
+      }
+
+      sales.forEach((sale) => {
+        const card = document.createElement("div");
+        card.className = "sale-card";
+
+        const header = document.createElement("div");
+        header.className = "sale-card-header";
+
+        const timeEl = document.createElement("span");
+        timeEl.className = "sale-card-time";
+        timeEl.textContent = `🕒 ${formatSaleDateTime(sale.timestamp)}`;
+
+        const totalEl = document.createElement("span");
+        totalEl.className = "sale-card-total";
+        totalEl.textContent = `${sale.total} บาท`;
+
+        header.append(timeEl, totalEl);
+
+        const itemsBox = document.createElement("div");
+        itemsBox.className = "sale-card-items";
+
+        sale.items.forEach((item) => {
+          const itemRow = document.createElement("div");
+          itemRow.className = "sale-card-item";
+
+          const left = document.createElement("span");
+          left.textContent = `${item.emoji || "📦"} ${item.name} × ${item.qty}`;
+
+          const right = document.createElement("span");
+          right.textContent = `${item.subtotal} บาท`;
+
+          itemRow.append(left, right);
+          itemsBox.appendChild(itemRow);
+        });
+
+        const footer = document.createElement("div");
+        footer.className = "sale-card-footer";
+        footer.textContent = `รับเงิน ${sale.paid} บาท • ทอน ${sale.change} บาท`;
+
+        card.append(header, itemsBox, footer);
+        salesHistoryListEl.appendChild(card);
+      });
+    }
+
+    function handleCheckout() {
+      const itemsInCart = products.filter((product) => (cart[product.id] || 0) > 0);
+      if (itemsInCart.length === 0) {
+        showCheckoutMessage("⚠️ ยังไม่มีสินค้าในตะกร้า", "error");
+        return;
+      }
+
+      const total = getCartTotal();
+      const rawPaid = customerPaidInput.value.trim();
+      const paid = rawPaid === "" ? 0 : Number(rawPaid);
+
+      if (Number.isNaN(paid) || paid < 0) {
+        showCheckoutMessage("⚠️ กรุณาใส่จำนวนเงินที่ถูกต้อง", "error");
+        customerPaidInput.focus();
+        return;
+      }
+
+      if (paid < total) {
+        const shortage = total - paid;
+        showCheckoutMessage(`❌ เงินไม่พอ ขาดอีก ${shortage} บาท`, "error");
+        customerPaidInput.focus();
+        return;
+      }
+
+      const outOfStockItem = itemsInCart.find((product) => cart[product.id] > product.stock);
+      if (outOfStockItem) {
+        showCheckoutMessage(`❌ ${outOfStockItem.name} เหลือไม่พอ`, "error");
+        return;
+      }
+
+      const change = paid - total;
+      const now = new Date();
+      const sale = {
+        id: `sale_${now.getTime()}`,
+        timestamp: now.toISOString(),
+        items: itemsInCart.map((product) => ({
+          id: product.id,
+          name: product.name,
+          emoji: product.emoji || "📦",
+          price: product.price,
+          qty: cart[product.id],
+          subtotal: cart[product.id] * product.price
+        })),
+        total,
+        paid,
+        change
+      };
+
+      // ตัดจำนวนสินค้าในฐานข้อมูล localStorage
+      itemsInCart.forEach((product) => {
+        product.stock = Math.max(0, product.stock - cart[product.id]);
+      });
+      saveProducts(products);
+
+      // บันทึกการขายลง localStorage
+      sales.unshift(sale);
+      saveSales(sales);
+
+      // แสดงใบเสร็จจำลองและล้างตะกร้า
+      buildReceipt(sale);
+      clearCart();
+      renderRegisteredList();
+      renderSalesReport();
+      showCheckoutMessage(`✅ จ่ายเงินสำเร็จ! ทอน ${change} บาท`, "success");
+      openReceiptModal();
+    }
+
+    payButtonEl.addEventListener("click", handleCheckout);
+    clearCartBtn.addEventListener("click", () => showCheckoutMessage("", "success"));
+    receiptCloseBtn.addEventListener("click", closeReceiptModal);
+    receiptModalEl.addEventListener("click", (event) => {
+      if (event.target === receiptModalEl) {
+        closeReceiptModal();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !receiptModalEl.classList.contains("hidden")) {
+        closeReceiptModal();
+      }
+    });
+
+    const sales = loadSales();
+    const products = loadProducts();
+    renderShelf(products);
+    renderCart();
+    renderRegisteredList();
+    renderSalesReport();
+  </script>
+
 </body>
 </html>

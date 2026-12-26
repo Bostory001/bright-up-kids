@@ -39,6 +39,28 @@ async function setShare(store: Store, studentId: string, body: { on?: unknown; c
   return { shareId: saved?.shareId ?? null };
 }
 
+async function createProject(store: Store, studentId: string, body: Record<string, unknown>, review: Partial<Project> = {}) {
+  const title = str(body.title, "ชื่อผลงาน", 60);
+  const about = str(body.about, "เล่าเรื่องผลงาน", 500);
+  const rawUrl = optStr(body.url, 500);
+  const url = rawUrl ? projectUrl(rawUrl) : undefined;
+  if (url === null) throw new HttpError(400, "ใช้ได้เฉพาะลิงก์จาก Scratch, Code.org, MakeCode หรือเขาวงกตของเรา");
+  const dataUrl = body.image ? str(body.image, "รูปผลงาน", 700_000) : undefined;
+  if (dataUrl && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) throw new HttpError(400, "ไฟล์ต้องเป็นรูปภาพ");
+  const html = body.html ? str(body.html, "โค้ดหน้าเว็บ", MAX_HTML_BYTES) : undefined;
+  if (html && Buffer.byteLength(html) > MAX_HTML_BYTES) throw new HttpError(400, "หน้าเว็บใหญ่เกินไป ลองลดรูปในโค้ดลงนะ");
+  if (html && !/<[a-z!]/i.test(html)) throw new HttpError(400, "โค้ดนี้ยังไม่ใช่หน้าเว็บ (HTML) ลองก๊อปมาใหม่ทั้งหมดนะ");
+  if (html && url) throw new HttpError(400, "เลือกอย่างใดอย่างหนึ่งนะ: ลิงก์ หรือหน้าเว็บ HTML");
+  if (!url && !dataUrl && !html) throw new HttpError(400, "ใส่ลิงก์ หน้าเว็บ หรือรูปผลงานอย่างน้อย 1 อย่างนะ");
+  if ((await store.list<Project>("projects", { studentId })).length >= MAX_PROJECTS) throw new HttpError(400, `เก็บได้ ${MAX_PROJECTS} ชิ้น ลบชิ้นเก่าก่อนนะ`);
+
+  const project: Project = { id: newId(), studentId, title, about, steps: optStr(body.steps, 500), url, hasImage: Boolean(dataUrl), hasHtml: Boolean(html), status: "pending", createdAt: nowIso(), ...review };
+  if (dataUrl) await store.set("project_images", { id: project.id, dataUrl } satisfies ProjectImage);
+  if (html) await store.set("project_html", { id: project.id, html } satisfies ProjectHtml);
+  await store.set("projects", project);
+  return { project: forFamily(project) };
+}
+
 // ---------- นักเรียน ----------
 
 route("GET", "play/projects", STUDENT, async (ctx) => {
@@ -80,29 +102,7 @@ route("POST", "play/portfolio/home", STUDENT, async (ctx) => {
   });
 });
 
-route("POST", "play/projects", STUDENT, async (ctx) => {
-  const student = studentOf(ctx);
-  const { body, store } = ctx;
-  const title = str(body.title, "ชื่อผลงาน", 60);
-  const about = str(body.about, "เล่าเรื่องผลงาน", 500);
-  const rawUrl = optStr(body.url, 500);
-  const url = rawUrl ? projectUrl(rawUrl) : undefined;
-  if (url === null) throw new HttpError(400, "ใช้ได้เฉพาะลิงก์จาก Scratch, Code.org, MakeCode หรือเขาวงกตของเรา");
-  const dataUrl = body.image ? str(body.image, "รูปผลงาน", 700_000) : undefined;
-  if (dataUrl && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) throw new HttpError(400, "ไฟล์ต้องเป็นรูปภาพ");
-  const html = body.html ? str(body.html, "โค้ดหน้าเว็บ", MAX_HTML_BYTES) : undefined;
-  if (html && Buffer.byteLength(html) > MAX_HTML_BYTES) throw new HttpError(400, "หน้าเว็บใหญ่เกินไป ลองลดรูปในโค้ดลงนะ");
-  if (html && !/<[a-z!]/i.test(html)) throw new HttpError(400, "โค้ดนี้ยังไม่ใช่หน้าเว็บ (HTML) ลองก๊อปมาใหม่ทั้งหมดนะ");
-  if (html && url) throw new HttpError(400, "เลือกอย่างใดอย่างหนึ่งนะ: ลิงก์ หรือหน้าเว็บ HTML");
-  if (!url && !dataUrl && !html) throw new HttpError(400, "ใส่ลิงก์ หน้าเว็บ หรือรูปผลงานอย่างน้อย 1 อย่างนะ");
-  if ((await store.list<Project>("projects", { studentId: student.id })).length >= MAX_PROJECTS) throw new HttpError(400, `เก็บได้ ${MAX_PROJECTS} ชิ้น ลบชิ้นเก่าก่อนนะ`);
-
-  const project: Project = { id: newId(), studentId: student.id, title, about, steps: optStr(body.steps, 500), url, hasImage: Boolean(dataUrl), hasHtml: Boolean(html), status: "pending", createdAt: nowIso() };
-  if (dataUrl) await store.set("project_images", { id: project.id, dataUrl } satisfies ProjectImage);
-  if (html) await store.set("project_html", { id: project.id, html } satisfies ProjectHtml);
-  await store.set("projects", project);
-  return { project: forFamily(project) };
-});
+route("POST", "play/projects", STUDENT, async (ctx) => createProject(ctx.store, studentOf(ctx).id, ctx.body));
 
 route("DELETE", "play/projects/:id", STUDENT, async (ctx) => {
   const project = await ctx.store.get<Project>("projects", ctx.params.id);
@@ -140,6 +140,13 @@ route("GET", "admin/projects", STAFF, async ({ store }) => {
       })
       .sort((a, b) => a.label!.localeCompare(b.label!, "th")),
   };
+});
+
+// ครูส่งผลงานแทนเด็ก (เด็กทำในคาบแล้วส่งไฟล์มา) · ครูตรวจแล้วจึงถือว่าอนุมัติเลย
+route("POST", "admin/projects", STAFF, async (ctx) => {
+  const student = await ctx.store.get<Student>("students", str(ctx.body.studentId, "นักเรียน", 40));
+  if (!student?.active) throw new HttpError(404, "ไม่พบนักเรียน");
+  return createProject(ctx.store, student.id, ctx.body, { status: "approved", reviewedBy: staffUser(ctx).id, reviewedAt: nowIso() });
 });
 
 route("GET", "admin/projects/:id/image", STAFF, async ({ store, params }) => imageOf(store, await store.get<Project>("projects", params.id)));

@@ -1,5 +1,5 @@
 """เซิร์ฟเวอร์ทดสอบร้านสะดวกซื้อในเครื่อง + เก็บ log ภาพสแกน
-ใช้:  python scripts/shop-snaplog-server.py   แล้วเปิด http://127.0.0.1:8123/coding/shop/index.html
+ใช้:  python scripts/shop-snaplog-server.py   แล้วเปิด http://127.0.0.1:8123/coding/shop/demo.html
 - เสิร์ฟไฟล์ใน web/public
 - รับ POST /__snaplog จากหน้า shop → เก็บภาพ + ผลอ่านไว้ที่ snaplog/ (ไม่ขึ้น git)
 """
@@ -63,5 +63,5 @@ class H(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("http://127.0.0.1:8123/coding/shop/index.html  log:", LOG, flush=True)
+    print("http://127.0.0.1:8123/coding/shop/demo.html  log:", LOG, flush=True)
     ThreadingHTTPServer(("127.0.0.1", 8123), H).serve_forever()
