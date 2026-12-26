@@ -44,7 +44,7 @@ async function createProject(store: Store, studentId: string, body: Record<strin
   const about = str(body.about, "เล่าเรื่องผลงาน", 500);
   const rawUrl = optStr(body.url, 500);
   const url = rawUrl ? projectUrl(rawUrl) : undefined;
-  if (url === null) throw new HttpError(400, "ใช้ได้เฉพาะลิงก์จาก Scratch, Code.org, MakeCode หรือเขาวงกตของเรา");
+  if (url === null) throw new HttpError(400, "ใช้ได้เฉพาะลิงก์จาก Scratch, Code.org, MakeCode หรือเกม/ร้านในเว็บของเรา");
   const dataUrl = body.image ? str(body.image, "รูปผลงาน", 700_000) : undefined;
   if (dataUrl && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) throw new HttpError(400, "ไฟล์ต้องเป็นรูปภาพ");
   const html = body.html ? str(body.html, "โค้ดหน้าเว็บ", MAX_HTML_BYTES) : undefined;

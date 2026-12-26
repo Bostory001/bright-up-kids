@@ -4,6 +4,8 @@
 export const PROJECT_HOSTS = ["scratch.mit.edu", "studio.code.org", "arcade.makecode.com", "makecode.com"];
 const MAZE = /^#maze=[S.X*]{3,8}(,[S.X*]{3,8}){2,7}$/;
 export const MAZE_PATH = "/coding/a1/index.html";
+// ร้านที่ต้องใช้กล้อง: รันใน iframe sandbox ของพอร์ตเปิดกล้องไม่ได้ จึงเก็บเป็นลิงก์
+const SHOP_PATH = "/coding/shop/index.html";
 
 /** คืนลิงก์ที่เก็บได้ หรือ null ถ้าไม่อนุญาต · ด่านเขาวงกตของเราเก็บเป็น path เพื่อให้เปิดบนโดเมนเดียวกันเสมอ */
 export function projectUrl(raw: string): string | null {
@@ -14,6 +16,7 @@ export function projectUrl(raw: string): string | null {
     return null;
   }
   if (url.pathname.startsWith("/coding/a1")) return MAZE.test(url.hash) ? MAZE_PATH + url.hash : null;
+  if (url.pathname === SHOP_PATH) return SHOP_PATH;
   if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
   return PROJECT_HOSTS.includes(url.hostname) ? url.href : null;
 }

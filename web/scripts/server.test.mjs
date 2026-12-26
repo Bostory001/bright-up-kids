@@ -530,6 +530,8 @@ test("Portfolio: รับเฉพาะลิงก์เว็บผลงา
   const { projectUrl, hasRealName } = await import("../src/lib/portfolio.ts");
   assert.equal(projectUrl("https://scratch.mit.edu/projects/123"), "https://scratch.mit.edu/projects/123");
   assert.equal(projectUrl("http://localhost:3000/coding/a1/#maze=S..,.X.,..*"), "/coding/a1/index.html#maze=S..,.X.,..*");
+  assert.equal(projectUrl("https://x.example/coding/shop/index.html?a=1#b"), "/coding/shop/index.html");
+  assert.equal(projectUrl("https://x.example/coding/shop/other.html"), null);
   for (const bad of ["javascript:alert(1)", "http://scratch.mit.edu/projects/1", "https://scratch.mit.edu.evil.io/", "https://scratch.mit.edu@evil.io/", "https://evil.io/", "//evil.io/x", "https://x.io/coding/a1/#maze=<b>", "data:text/html,x", "not a link"]) {
     assert.equal(projectUrl(bad), null, bad);
   }

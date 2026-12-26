@@ -768,7 +768,7 @@ export interface Project {
   about: string;
   /** ขั้นตอนที่ทำ ลองอะไร แก้อะไร */
   steps?: string;
-  /** ลิงก์เปิดเล่น — เฉพาะเว็บใน PROJECT_HOSTS หรือด่านเขาวงกตของเรา */
+  /** ลิงก์เปิดเล่น — เฉพาะเว็บใน PROJECT_HOSTS หรือด่านเขาวงกต/ร้านสะดวกซื้อของเรา */
   url?: string;
   hasImage: boolean;
   /** เป็นหน้าเว็บ/เกม HTML ที่เก็บโค้ดไว้ในระบบ */
